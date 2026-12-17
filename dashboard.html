@@ -2157,6 +2157,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
 .mm-chart { position: relative; min-height: 260px; }
 .mm-chart svg { display: block; width: 100%; overflow: visible; }
 .mm-chart text { fill: var(--cds-text-secondary); font-size: 12px; font-family: inherit; }
+.mm-chart text.mm-ev { font-size: 11.5px; font-weight: 800; paint-order: stroke; stroke: var(--color-bg); stroke-width: 3px; }
 .mm-tip { position: absolute; pointer-events: none; background: var(--color-bg); border: 1px solid var(--mm-ink); border-radius: 0; padding: 6px 9px; font-size: 13px; color: var(--mm-ink); white-space: nowrap; z-index: 2; font-variant-numeric: tabular-nums; }
 .mm-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; font-weight: 700; color: var(--mm-ink); margin: 6px 0; }
 .mm-swatch { display: inline-block; width: 14px; height: 3px; border-radius: 0; margin-right: 6px; vertical-align: middle; }
@@ -2236,7 +2237,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
     <div class="mm-grid" style="margin-top: var(--cds-gap-lg)">
       <div id="cum-card" data-embeddable>
         <h3>Running total through a match</h3>
-        <p class="mm-muted">Average points per appearance, added up minute by minute. A steep finish means late points; a flat line after a jump means the points came early.</p>
+        <p class="mm-muted">Average points per appearance, added up minute by minute. Goals, assists, cards and clean sheets are named where they landed; point at any dot for every stat in that 5 minutes.</p>
         <div class="mm-legend" data-draw="legend1" data-source="profile"></div>
         <div class="mm-chart" data-draw="cumChart" data-source="profile"></div>
       </div>
@@ -2452,18 +2453,21 @@ dash.calc('profile', {
     for (const name of names) {
       const apps = appearances.filter((r) => r.player === name && M.num(r.gw) >= R.lo && M.num(r.gw) <= R.hi);
       const n = apps.length || 1;
-      const sums = new Map();
+      const sums = new Map(), evs = new Map();
       for (const e of events) {
         if (e.player !== name || M.num(e.gw) < R.lo || M.num(e.gw) > R.hi) continue;
         const k = M.num(e.bucket);
         sums.set(k, (sums.get(k) || 0) + M.num(e.pts));
+        if (!evs.has(k)) evs.set(k, {});
+        M.addEv(evs.get(k), M.parse(e.events));
       }
       let cum = 0;
       for (let k = 0; k <= 90; k += 5) {
         const avg = (sums.get(k) || 0) / n;
         cum += avg;
         const on = k < 90 ? apps.filter((r) => M.overlap(M.num(r.start), M.num(r.end), k, k + 5) > 0).length / n : null;
-        rows.push({ player: name, bucket: k, label: k < 90 ? k + '-' + (k + 5) : 'FT', avg: M.r2(avg), cum: M.r2(cum), on: on === null ? null : M.r2(on), apps: apps.length });
+        const stats = Object.entries(evs.get(k) || {}).filter(([c, v]) => v && c !== 'SubOn' && c !== 'SubOff').map(([c, v]) => c + v).join(' ');
+        rows.push({ player: name, bucket: k, label: k < 90 ? k + '-' + (k + 5) : 'FT', avg: M.r2(avg), cum: M.r2(cum), on: on === null ? null : M.r2(on), apps: apps.length, stats });
       }
     }
     return rows;
@@ -2690,6 +2694,23 @@ dash.calc('team_timing', {
     const names = Array.from(new Set(d.data.map((r) => r.player)));
     return { d, W, H, m, svg, tip, names };
   }
+  // Stat codes in the event data, in the order they are listed.
+  const STAT = [['G', 'goal', 'goals'], ['A', 'assist', 'assists'], ['PKD', 'penalty drawn', 'penalties drawn'], ['PKM', 'penalty missed', 'penalties missed'],
+    ['SOT', 'shot on target', 'shots on target'], ['KP', 'key pass', 'key passes'], ['CoS', 'successful dribble', 'successful dribbles'], ['Cross', 'accurate cross', 'accurate crosses'],
+    ['TkW', 'tackle won', 'tackles won'], ['Int', 'interception', 'interceptions'], ['BS', 'blocked shot', 'blocked shots'], ['AER', 'aerial won', 'aerials won'],
+    ['CLR', 'clearance', 'clearances'], ['CS', 'clean sheet', 'clean sheets'], ['GAO', 'goal conceded', 'goals conceded'], ['DIS', 'dispossessed', 'times dispossessed'],
+    ['YC', 'yellow card', 'yellow cards'], ['RC', 'red card', 'red cards'], ['OG', 'own goal', 'own goals']];
+  const BIG = { G: 'Goal', A: 'Assist', PKD: 'Pen won', PKM: 'Pen miss', CS: 'CS', YC: 'Yellow', RC: 'Red', OG: 'OG' };
+  function statList(str) {
+    const ev = window.MM.parse(str), known = new Set(STAT.map((s) => s[0]));
+    const out = STAT.filter(([c]) => ev[c]).map(([c, one, many]) => (Math.abs(ev[c]) === 1 ? (ev[c] < 0 ? '−1 ' : '') + one : ev[c] + ' ' + many));
+    Object.keys(ev).filter((c) => ev[c] && !known.has(c) && c !== 'SubOn' && c !== 'SubOff').forEach((c) => out.push(ev[c] + ' ' + c));
+    return out.map((t) => t.charAt(0).toUpperCase() + t.slice(1));
+  }
+  function bigLabel(str) {
+    const ev = window.MM.parse(str);
+    return Object.keys(BIG).filter((c) => ev[c] > 0).map((c) => (ev[c] > 1 ? ev[c] + ' ' : '') + BIG[c] + (ev[c] > 1 && c !== 'CS' ? 's' : '')).join(' + ');
+  }
   function place(tip, el, event, html) {
     tip.style('display', null).selectAll('*').remove();
     html.forEach((line, i) => tip.append('div').style('font-weight', i === 0 ? 600 : null).text(line));
@@ -2702,7 +2723,7 @@ dash.calc('team_timing', {
     if (!f) return;
     const { d, W, H, m, svg, tip, names } = f;
     const x = d3.scaleLinear().domain([0, 95]).range([m.l, W - m.r]);
-    const pts = (n) => [{ x: 0, y: 0, label: 'Kick-off' }].concat(d.data.filter((r) => r.player === n).map((r) => ({ x: r.bucket === 90 ? 95 : r.bucket + 5, y: r.cum, label: r.bucket === 90 ? 'after FT corrections' : 'by minute ' + (r.bucket + 5), avg: r.avg })));
+    const pts = (n) => [{ x: 0, y: 0, label: 'Kick-off' }].concat(d.data.filter((r) => r.player === n).map((r) => ({ x: r.bucket === 90 ? 95 : r.bucket + 5, y: r.cum, label: r.bucket === 90 ? 'after FT corrections' : 'by minute ' + (r.bucket + 5), avg: r.avg, stats: r.stats, bucket: r.label, apps: r.apps })));
     const ymax = d3.max(d.data, (r) => r.cum) || 1, ymin = Math.min(0, d3.min(d.data, (r) => r.cum));
     const y = d3.scaleLinear().domain([ymin, ymax]).nice().range([H - m.b, m.t]);
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues([0, 15, 30, 45, 60, 75, 90, 95]).tickFormat((v) => v === 95 ? 'FT' : v + "'")).call((g) => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)')).call((g) => g.selectAll('line').attr('stroke', 'var(--cds-chart-axis)'));
@@ -2712,8 +2733,16 @@ dash.calc('team_timing', {
       const data = pts(n);
       svg.append('path').datum(data).attr('fill', 'none').style('stroke', dash.colors[i]).attr('stroke-width', 2).attr('d', d3.line().x((p) => x(p.x)).y((p) => y(p.y)));
       svg.append('g').selectAll('circle').data(data).join('circle').attr('cx', (p) => x(p.x)).attr('cy', (p) => y(p.y)).attr('r', 3).style('fill', dash.colors[i])
-        .on('pointerenter pointermove', (event, p) => place(tip, el, event, [n, p.label + ': ' + fmtPts(p.y) + ' pts', p.avg !== undefined ? 'this bucket: ' + fmtPts(p.avg) : '']))
+        .on('pointerenter pointermove', (event, p) => place(tip, el, event, [n, p.label + ': ' + fmtPts(p.y) + ' pts',
+          ...(p.avg !== undefined ? [(p.bucket === 'FT' ? 'FT corrections' : p.bucket + "'") + ': ' + (p.avg > 0 ? '+' : '') + fmtPts(p.avg) + ' pts' + (p.apps > 1 ? ' per app' : '')] : []),
+          ...(p.stats ? statList(p.stats).map((t) => '· ' + t) : (p.avg !== undefined ? ['· No stats recorded'] : [])),
+          ...(p.apps > 1 && p.stats ? ['(totals over ' + p.apps + ' apps)'] : [])]))
         .on('pointerleave', () => tip.style('display', 'none'));
+      // Name the big events where they happened.
+      svg.append('g').selectAll('text').data(data.filter((p) => p.stats && bigLabel(p.stats))).join('text')
+        .attr('class', 'mm-ev').attr('x', (p) => Math.min(Math.max(x(p.x), m.l + 20), W - m.r - 20))
+        .attr('y', (p) => i === 0 ? Math.max(y(p.y) - 9, m.t + 9) : Math.min(y(p.y) + 17, H - m.b - 4))
+        .attr('text-anchor', 'middle').style('fill', dash.colors[i]).text((p) => bigLabel(p.stats));
     });
   });
 
@@ -2733,7 +2762,7 @@ dash.calc('team_timing', {
       .attr('y', (r) => y(Math.max(0, r.avg))).attr('height', (r) => Math.max(r.avg === 0 ? 0 : 1, Math.abs(y(r.avg) - y(0))))
       .style('fill', (r) => dash.colors[names.indexOf(r.player)])
       .style('opacity', (r) => (r.on === null || r.on > 0 ? 1 : 0.35))
-      .on('pointerenter pointermove', (event, r) => place(tip, el, event, [r.player, (r.label === 'FT' ? 'FT corrections' : 'Minute ' + r.label) + ': ' + fmtPts(r.avg) + ' pts per app', r.on === null ? '' : 'on the pitch in ' + Math.round(r.on * 100) + '% of appearances']))
+      .on('pointerenter pointermove', (event, r) => place(tip, el, event, [r.player, (r.label === 'FT' ? 'FT corrections' : 'Minute ' + r.label) + ': ' + fmtPts(r.avg) + ' pts per app', r.on === null ? '' : 'on the pitch in ' + Math.round(r.on * 100) + '% of appearances', ...(r.stats ? statList(r.stats).map((t) => '· ' + t) : [])]))
       .on('pointerleave', () => tip.style('display', 'none'));
   });
 
