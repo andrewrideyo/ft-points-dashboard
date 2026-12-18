@@ -1,0 +1,284 @@
+﻿player,team,position,Matches,Minutes,Total FPts,0'-5',5'-10',10'-15',15'-20',20'-25',25'-30',30'-35',35'-40',40'-45',45'-50',50'-55',55'-60',60'-65',65'-70',70'-75',75'-80',80'-85',85'-90',FT
+Nicolas Jackson,AVL,F,1,90.0,40.0,-0.5 (DIS1),,11 (G1 SOT1),1.5 (AER1 CoS1),,,,,,11 (G1 SOT1),,0.5 (AER1),-0.5 (CS1 DIS1),,,,6 (A1),11 (G1 SOT1),
+Martin Odegaard,ARS,M,1,90.0,29.0,,,-0.5 (DIS1),-0.5 (DIS1),,2 (KP1),0 (GAO1),-0.5 (DIS1),0.5 (CoS1 DIS1),11.5 (DIS-1 G1 SOT1),1 (TkW1),-0.5 (DIS1),2 (KP1),,13 (G1 SOT2),,1 (TkW1),,
+Matias Fernandez-Pardo,NEW,F,1,75.0,28.25,11 (G1 SOT1),12 (Cross1 G1 SOT1),2 (KP1),2 (KP1),,,,,-1 (Cross-1),,,0 (CS1),2.25 (KP1),,0 (SubOff1),,,,
+Christos Tzolis,ARS,F,1,81.0,26.0,,8 (A1 PKD1),,,,2 (SOT1),3 (Cross1 GAO1 KP1),0.5 (AER1),,,,1.5 (AER1 CoS1),-1 (CoS-1),3 (Cross1 KP1),9 (A1 KP1 TkW1),,0 (SubOff1),,
+Jean-Philippe Mateta,CRY,F,1,90.0,25.25,,,,,2 (SOT1),,0.5 (AER1),11 (G1 SOT1),0.25,-0.5 (DIS1),,,11 (CS1 G1 SOT1),,,0 (CS-1 GAO1),0.25,0.75 (AER1),
+Dan Ndoye,NOT,F,1,69.0,24.5,0 (GAO1),,-0.5 (DIS1),,,2 (SOT1),,,13 (AER1 DIS1 G1 KP1 SOT1),,8 (A1 KP1),2 (SOT1),0 (GAO1),0 (SubOff1),,,,,
+Diego Gomez,BHA,M,1,88.0,24.25,1.5 (AER1 Int1),,0.25,,8.5 (AER1 A1 KP1),3 (Int1 KP1),-1 (Int-1),,,,1 (TkW1),1 (CS1),8 (A1 KP1),,-1 (CS-1 GAO1),1.25 (BS1),1.25 (BS1),0.5 (AER1 SubOff1),
+Alysson,AVL,F,1,15.0,24.0,,,,,,,,,,,,,,,,0 (SubOn1),23 (CoS1 G2 SOT2),1 (CoS1),
+Justin Kluivert,BOU,M,1,63.0,23.0,3 (Cross1 KP1),2 (GAO1 KP1),2 (KP1),,4 (KP2),,9 (Cross1 A1 KP1),,1 (TkW1),0 (GAO1),0 (GAO1),2 (KP1),0 (SubOff1),,,,,,
+Dan Burn,NEW,D,1,87.0,22.75,3.75 (AER3),,2.25 (AER1 BS1),,-0.5 (AER-1),1.25 (AER1),6 (AER4 TkW1),,0.5,0.25,,5.25 (CS1 Int1 YC1),0.5,,,0.25,2 (AER1 BS1),0 (SubOff1),1.25 (AER1)
+Pascal Gross,BHA,M,1,90.0,22.75,2 (KP1),,,,11 (G1 SOT1),1 (Int1),,1 (Cross1),1 (CoS1),,1 (TkW1),6 (Cross1 CS1 KP1 SOT1),,0.25,-1 (CS-1 GAO1),0.25,0.25,,
+John McGinn,AVL,M,1,90.0,22.5,1 (CoS1),,8 (A1 KP1),1 (Cross1),2 (KP1),,3 (Cross1 KP1),,-0.5 (DIS1),,,2 (SOT1),1 (CS1),,,,2 (KP1),1 (CoS1),2 (KP1)
+Jacob Murphy,NEW,M,1,90.0,22.0,9 (Cross1 A1 KP1),8 (A1 KP1),,2 (SOT1),,,,,,1 (Cross1),,1.5 (AER1 CS1),,1 (Int1),,,-0.5 (DIS1),,
+Dario Osorio,CRY,M,1,76.0,21.75,,,-0.5 (DIS1),2 (KP1),1 (TkW1),,,9 (A1 Int1 KP1),,,,,10 (A1 CS1 CoS1 KP1),,,0.25 (SubOff1),,,
+Liam Delap,NOT,F,1,83.0,21.5,0 (GAO1),,,,,,2 (KP1),,7 (A1 CoS1),0.5 (AER1),11 (G1 SOT1),2 (KP1),-1 (DIS2 GAO1),,,,0 (SubOff1),,
+Johan Manzambi,AVL,M,1,55.0,21.25,,,,11.5 (AER1 G1 SOT1),,,,0.75 (AER1),1.75 (AER2),7.25 (A1 KP1 TkW1 YC1),,0 (SubOff1),,,,,,,
+Ronald Araujo,LIV,D,1,90.0,20.75,1.75 (AER1),,,1 (AER1),3 (AER1 KP1),,1 (Int1),,,,1.25 (AER1),7.5 (AER1 CS1),,0.25,0.25,1.25 (AER1),0.25,3.25 (AER1 SOT1),
+Pedro Neto,CHE,F,1,90.0,19.75,,,1 (CoS1),,8 (A1 KP1),,,,1.75 (AER1 BS1),0 (GAO1),,0 (GAO1),,,8 (A1 KP1),,1 (GAO1 TkW1),,
+Florian Wirtz,LIV,M,1,90.0,19.75,0.25,0.5 (AER1),,1.25 (Int1),,,3 (Cross1 KP1),,1.75 (SOT1),2 (KP1),4 (KP2),1 (CS1),,1 (Int1),1 (CoS1),,,4 (KP1 SOT1),
+Jeremy Doku,MCI,M,1,90.0,19.0,,,2 (CoS1 Int1),,0 (GAO1),,,,4 (CoS4),,8 (A1 KP1),-0.5 (DIS1),,4 (KP2),0 (GAO1),0 (GAO1),,1 (CoS1),0.5 (DIS-1)
+Bruno Fernandes,MUN,M,1,90.0,18.75,,1 (CoS1),2 (KP1),,,,0.25,0 (GAO1),,0.5 (Cross1 DIS1),,,2 (GAO1 SOT1),,,2 (KP1),,11 (Cross3 KP4),
+Riccardo Calafiori,ARS,D,1,70.0,18.75,2 (AER1 BS1),,1 (AER1),,0.5,,0 (GAO1),1 (AER1),2.25 (AER1 TkW1),9 (A1 PKD1),,2 (KP1),,0 (SubOff1),,,,,1 (AER1)
+Jaidon Anthony,BRF,M,1,90.0,18.75,,11 (G1 SOT1),,1 (Cross1),,3 (SOT1 TkW1),0 (AER1 DIS1),,,,,2.25 (CS1 TkW1),,1 (CoS1),,,,0.5,
+Sepp van den Berg,BRF,D,1,90.0,18.5,,,1 (TkW1),,,,2.25 (AER2),,,3.5 (AER2 Int1),,6.5 (CS1),,2.25 (BS2),,0.75 (BS1),,,2.25 (AER1 Int1)
+Tarik Muharemovic,LEE,D,1,90.0,18.25,,2 (AER1 BS1),0.25,,0.25,,3.25 (AER1 SOT1),1.25 (TkW1),0.5 (CoS1 TkW-1),1.25 (AER1),,6 (CS1),,,1.25 (Int1),,,1.25 (AER1),1 (AER1)
+Keane Lewis-Potter,BRF,M,1,75.0,17.5,,,11 (G1 SOT1),,,,,1 (BS1),1 (BS1),2 (KP1),,1.25 (CS1),0.25,1 (Int1),0 (SubOff1),,,,
+Gabriel Gudmundsson,LEE,D,1,90.0,17.5,1 (CoS1),,,,2.25 (AER1 Int1),,,2 (CoS1 TkW1),,,,6 (CS1),1 (TkW1),1 (CoS1),2 (Int1 TkW1),,2 (KP1),0.25,
+Erling Haaland,MCI,F,1,90.0,17.5,,,0.25,1 (CoS1),0 (GAO1),,2 (SOT1),,0.5 (AER1),11 (G1 SOT1),0.75 (AER1),,,2 (SOT1),0 (GAO1),0 (GAO1),,,
+Taylor Harwood-Bellis,AVL,D,1,90.0,17.25,1 (TkW1),0.25,1.25 (AER1),1.25 (AER1),2 (SOT1),1 (AER1),2 (KP1),1 (TkW1),-0.5 (TkW-1),,,,6 (CS1),,1 (BS1),,,1 (AER1),
+Nobel Mendy,HUL,D,1,90.0,17.0,1 (Int1),,,1 (TkW1),1 (BS1),,,0.25,0.25,,,7.5 (BS1 CS1),1.25 (Int1),0.25,,3.25 (Int1 KP1),0.5,0.5,0.25
+Malick Thiaw,NEW,D,1,90.0,16.75,0.25,1.25 (TkW1),,,,0.75,1 (Int1),,3.75 (Cross1 CoS1 KP1),,,6 (CS1),,,1.25 (AER1),2 (AER1 Int1),-0.75 (Int-1),0.25,1 (Int1)
+Tyler Dibling,EVE,M,1,90.0,16.5,,1.5 (AER1 Int1),1 (CoS1),,0 (GAO1),,,,,,,,0 (GAO1),1 (CoS1),13 (CoS1 G1 SOT1 TkW1),,,,
+Luke O'Nien,SUN,D,1,90.0,16.5,1.25 (AER1),1 (TkW1),3.25 (AER1 Int1 TkW1),0.25,1 (BS1),,,1 (AER1),-1.25 (AER-1 GAO1),0.25,-2 (GAO1),-1.5 (YC1),12 (G1 SOT1),1 (AER1),,1 (AER1),0.25,,-1 (TkW-1)
+Lewis Hall,NEW,D,1,90.0,16.25,1.5 (AER1),,,1 (TkW1),,2 (CoS1 TkW1),1 (Int1),,0.25,0.25,2 (KP1),7 (CS1 TkW1),,1 (AER1),1 (AER1),,0.25,,-1 (AER-1)
+Elliot Anderson,MCI,M,1,90.0,15.5,,,,,0 (GAO1),,,,1 (CoS1),2 (KP1),,1 (CoS1),8 (A1 KP1),,0 (GAO1),0 (GAO1),,1.5 (DIS1 KP1),2 (CoS2)
+Kai Havertz,ARS,F,1,81.0,15.25,,11 (G1 SOT1),1.5 (AER1 TkW1),,,0.5 (AER1),0 (GAO1),,,0.5 (AER1),0.75 (AER1),,,0.5 (AER1),,,0 (SubOff1),,0.5 (AER1)
+Ryan Giles,HUL,D,1,67.0,15.25,0.25,,,3 (Cross1 KP1),7 (A1),,,-0.5 (DIS1),1 (Int1),,-2 (YC1),6 (CS1),0.25,0.25 (SubOff1),,,,,
+Luka Vuskovic,BHA,D,1,90.0,15.25,1 (AER1),0.25,1.25 (AER1),,,1 (TkW1),,2.25 (AER2),0.5,1.25 (AER1),,6 (CS1),1.25 (Int1),2.25 (AER1 CoS1),-6 (CS-1 GAO1),2 (BS1),2 (AER1),0.25,
+Iliman Ndiaye,MCI,M,1,45.0,15.0,,,,,,,,,,0 (SubOn1),,11 (G1 SOT1),,,0 (GAO1),0 (GAO1),-0.5 (DIS1),4 (Cross1 CoS1 SOT1),0.5 (CoS1 DIS1)
+Morgan Rogers,CHE,M,1,90.0,14.75,-0.5 (DIS1),0.5 (DIS-1),,,,,,,1.25 (BS1),0 (GAO1),1.5 (AER1 TkW1),0.25 (GAO1),,,11.75 (AER1 G1 SOT1),,0 (GAO1),,
+Declan Rice,ARS,M,1,90.0,14.5,,,,,1.25 (TkW1),,0 (GAO1),1 (CoS1),1 (TkW1),1 (Int1),,,1 (CoS1),0.25,3 (Int1 KP1),,2 (CoS2),4 (KP2),
+Abdul Fatawu,IPS,F,1,90.0,14.0,1 (CoS1 GAO1),1 (AER2 GAO1),0 (GAO1),1 (CoS1),,-0.5 (DIS1),,,,0.5 (AER1),,2 (Cross1 CoS1),2.5 (DIS1 Int1 KP1),,,3 (CoS1 KP1),1 (CoS1),4.5 (Cross1 AER1 CoS1 KP1),-2 (KP-1)
+Bruno Guimaraes,ARS,M,1,88.0,13.75,,,,,,,0 (GAO1),0.5 (AER1),,1 (TkW1),11 (G1 SOT1),,,,,,1.25 (CoS1),0 (SubOff1),
+Charalampos Kostoulas,BHA,F,1,72.0,13.75,0.5 (AER1),,1.25 (Int1),2 (KP1),-2 (KP-1),,,0.5 (CoS1 DIS1),-1 (Int-1),0.5 (BS1 DIS1),,0 (CS1),11 (G1 SOT1),1 (CoS1),0 (CS-1 GAO1 SubOff1),,,,
+Ian Maatsen,AVL,D,1,90.0,13.75,,1 (TkW1),2 (Int1 TkW1),0.25,,2 (BS1 TkW1),,,1.5 (AER1),,,-0.5 (DIS1),7 (CS1 TkW1),,,0.25,0.25,,
+James Tarkowski,EVE,D,1,90.0,13.75,2 (Int1 TkW1),2.5 (Int2),1.25 (Int1),,1 (GAO1 TkW1),1 (BS1),1 (Int1),,0.25,1 (TkW1),-0.75 (TkW-1),,-2 (GAO1),0.5,,,,4 (AER2 Int2),2 (AER2)
+David Affengruber,FUL,D,1,90.0,13.5,,0.5 (GAO1),-0.5 (AER1 GAO1),,,1.25 (TkW1),0.5,1 (TkW1),2 (Int1 TkW1),2.5 (AER1 TkW1),,1 (Int1),2.25 (AER1 BS1),1 (AER-1 SOT1),,1 (AER1),,,1 (AER1)
+Dominik Szoboszlai,LIV,M,1,90.0,13.5,,,,0.5 (AER1),2 (KP1),,,1 (BS1),,,2 (SOT1),1 (CS1),,,,5.5 (Cross1 DIS1 KP2 TkW1),,2 (KP1),-0.5 (DIS1)
+James Hill,BOU,D,1,90.0,13.25,,1.25 (AER1 GAO1),1.25 (TkW1),,,,13 (G1 SOT1 TkW1),0.5,0.25,-0.75 (GAO1 TkW1),-2 (GAO1),,,,-2 (GAO1),,,2.75 (AER1 TkW1),-1 (TkW-1)
+Cole Palmer,CHE,M,1,90.0,13.25,,,,-0.5 (DIS1),1 (Int1),,,,1.5 (DIS-1 TkW1),0 (GAO1),,0 (GAO1),,,1 (CoS1),11 (G1 SOT1),0 (GAO1),-0.25 (DIS1),-0.5 (DIS1)
+Harry Maguire,MUN,D,1,90.0,13.25,,,2 (SOT1),,,1 (Int1),2 (AER2),0 (GAO1),,1 (AER1),,,-0.75 (GAO1 TkW1),,,1 (Cross1),,6 (AER4 KP1),1 (Int1)
+Marcus Rashford,MUN,F,1,45.0,13.0,,,,,,,,,,0 (SubOn1),1 (CoS1),,0 (GAO1),,,8 (A1 KP1),1 (CoS1),2 (KP1),1 (CoS1)
+Tyrone Mings,AVL,D,1,74.0,12.75,,0.25,1.25 (AER1),1.5 (AER1),,0.25,,,0.25,3.25 (AER1 BS2),,,6 (CS1),,,0 (SubOff1),,,
+Jeremy Jacquet,LIV,D,1,90.0,12.75,1.25 (Int1),0.25,2 (CoS2),,,1 (AER1),,,1 (Int1),,1 (TkW1),5.5 (CS1 TkW-1),1.25 (CoS1),,0.25,,,0.25,-1 (Int-1)
+Milos Kerkez,LIV,D,1,90.0,12.75,,1 (AER1),,,,,1 (Int1),,1.25 (AER1),,,9 (CS1 Int1 TkW2),,,0.25,0.25,,,
+Wilson Isidor,SUN,F,1,45.0,12.5,11 (G1 SOT1),0.5 (AER1),,,0.5 (AER1),-0.5 (DIS1),,,1 (AER2 GAO1 SubOff1),,,,,,,,,,
+Michael Kayode,BRF,D,1,90.0,12.5,,,,2 (AER1 TkW1),,,,,,,,6 (CS1),1 (Cross1),2.5 (KP1),,,,1 (CoS1),
+Mikkel Damsgaard,BRF,M,1,86.0,12.5,,-0.5 (DIS1),,,0.5 (AER1),1.5 (AER-1 KP1),-0.5 (DIS1),1 (Cross1),4.25 (CoS1 KP1 TkW1),,,2 (CS1 CoS1),2 (KP1),,2 (KP1),,,0.25 (SubOff1),
+Bryan Mbeumo,MUN,F,1,90.0,12.0,2 (KP1),,,,-0.5 (DIS1),,,-0.5 (DIS1 GAO1),,,,,0 (GAO1 KP1 YC1),-0.5 (DIS1),,11 (G1 SOT1),,0.5 (AER1),
+Nordi Mukiele,SUN,D,1,90.0,12.0,0.25,,1 (TkW1),0.25,,,,,0 (GAO1),,-2 (GAO1),,10 (A1 KP1 TkW1),,1.5 (AER1),1 (AER1),0.25,-0.25 (DIS1 KP1 YC1),
+Victor Torp,COV,M,1,72.0,12.0,,,1 (CoS1 GAO1),1 (GAO1 TkW1),,,1.25 (BS1),,4 (KP2),3.75 (GAO1 KP2),,,,,0 (SubOff1),,,,1 (Cross1)
+John Egan,HUL,D,1,90.0,11.75,,0.25,0.25,1 (AER1),1 (Int1),,-2 (YC1),2 (Int2),0.25,,0.25,7.25 (CS1 TkW1),0.25,,0.25,,0.25,0.75 (TkW1),
+Semi Ajayi,HUL,D,1,90.0,11.75,,,,0.25,,,,,,1 (TkW1),,6 (CS1),0.25,1 (Int1),,0.75,,2.25 (TkW2),0.25
+Romeo Lavia,CHE,M,1,90.0,11.5,,1 (Int1),,1.25 (CoS1),,,2 (BS1 TkW1),,0.5,3 (GAO1 KP1 TkW1),,1 (GAO1 Int1),,,,,0 (GAO1),3 (Int2 TkW1),-0.25
+Oliver McBurnie,HUL,F,1,55.0,11.5,1 (AER2),,,1.5 (AER2),9 (G1 SOT1 YC1),,,,,,,0 (SubOff1),,,,,,,
+Lewie Coyle,HUL,D,1,77.0,11.5,3.25 (Cross1 KP1),,,1 (TkW1),,,,,,,,6 (CS1),0.25,1 (TkW1),,0 (SubOff1),,,
+Sander Berge,FUL,M,1,90.0,11.5,-0.5 (DIS1),1 (GAO1 Int1),1 (CoS1 GAO1),,1 (Int1),0.5 (AER1),,,3 (CoS1 KP1),,,,,0.5 (AER1),,,,5 (CoS1 KP2),
+James Justin,LEE,D,1,90.0,11.25,,,1 (TkW1),,1 (BS1),,,,-0.5 (DIS1),,,6 (CS1),0.75 (AER1 DIS1),,1 (BS1),,2 (BS1 Int1),,
+Maxim De Cuyper,BHA,D,1,90.0,11.25,,,3 (SOT1 TkW1),,1 (Cross1),2 (SOT1),,,0 (CoS1 TkW-1),,2 (KP1),8 (CS1 KP1),,,-6 (CS-1 GAO1),,,1.25 (Int1),
+Mamadou Sangare,BRF,M,1,90.0,11.25,0.5 (AER1),,,1 (TkW1),,,1.25 (Int1),,1 (Int1),0.25,,3.25 (CS1 TkW2),,1 (BS1),2 (SOT1),1 (TkW1),,,
+Micky van de Ven,TOT,D,1,90.0,11.25,2 (Int1 TkW1),,0 (GAO1),1 (BS1),-2 (GAO1),,2 (AER1 CoS1),2 (AER1 Int1),0.25 (AER1 Int-1),0.5,0.25,,2 (KP1),1.25 (AER1),,,,2 (SOT1),
+Tatsuhiro Sakamoto,COV,M,1,72.0,11.0,0.5 (AER1),0.5 (DIS1 Int1),0 (GAO1),0 (GAO1),,4 (Int1 KP1 TkW1),,,1.5 (Cross2 DIS1),0.5 (CoS1 DIS1 GAO1),,,,2 (KP1),2 (KP1),0 (SubOff1),,,0 (CoS1 TkW-1)
+Ben Chilwell,CRY,D,1,90.0,11.0,1 (AER1),1 (AER1),,,2.25 (KP1),,3 (Cross1 KP1),,,,0.25,,6 (CS1),1 (CoS1),,-4.75 (CS-1 GAO1 TkW1),,1.5 (Int1),-0.25
+Enzo Fernandez,MCI,M,1,90.0,11.0,,,1.25 (Int1),1 (Int1),0 (GAO1),,,,,2 (Cross1 Int1),0.25,-0.5 (DIS1),,3 (Cross1 KP1),1 (GAO1 TkW1),0 (GAO1),,5 (Int1 KP1 TkW2),-2 (Int-1 TkW-1)
+Olivier Boscagli,BHA,D,1,80.0,10.5,1 (AER1),,1 (BS1),,1 (Cross1),,,3 (AER1 KP1),5.25 (AER1 Int2 KP1),,,6 (CS1),,,-6 (CS-1 GAO1),0.25,0 (SubOff1),,-1 (Cross-1)
+Nico Gonzalez,NEW,M,1,90.0,10.5,0.25,,,,2 (KP1),1 (Int1),,,1 (TkW1),2 (KP1),1 (Int1),1 (CS1),0.25,,,,1 (Int1),1 (Int1),
+Mohammed Kudus,TOT,M,1,90.0,10.5,,,-0.5 (DIS1 GAO1),,0 (GAO1),,,,,0.5 (AER1),,1 (Cross1),,0.5 (AER1),2 (KP1),1 (CoS1),5 (Cross1 KP1 SOT1),1 (CoS1),0 (Cross1 CoS-1)
+Joelinton,NEW,M,1,60.0,10.5,,,6.5 (AER1 A1),0.5 (AER1),,0.5 (AER1),,,1 (CoS1),1 (Int1),,1 (CS1 SubOff1),,,,,,,
+Jayden Bogle,LEE,D,1,90.0,10.5,,0.5 (AER1 DIS1),,,,-0.5 (DIS1),0.25,1 (TkW1),-0.5 (DIS1),0.25,,6 (CS1),-0.5 (DIS1),1 (Cross1),2 (KP1),,,1 (Int1),
+Joao Gomes,AVL,M,1,83.0,10.25,,1 (SubOn1 TkW1),-1 (TkW-1),8 (A1 KP1),-2 (KP-1),,,,2.25 (AER2 TkW1),,,,,1 (CS1),,,,1 (TkW1),
+Trai Hume,SUN,D,1,90.0,10.25,10 (Cross1 A1 KP1),,,0.25,,1 (Int1),,,0 (GAO1),1 (AER1),-2 (GAO1),,1 (TkW1),,-1 (TkW-1),2 (KP1),0.25,-1.75 (KP-1),-0.5 (DIS1)
+Antonee Robinson,FUL,D,1,90.0,10.25,,0 (GAO1),0 (GAO1 KP1),,1 (Int1),,,,2 (SOT1),0.75 (DIS1 TkW1),,,0.25,,,,,4.25 (Cross2 KP1),2 (AER1 Int1)
+Youri Tielemans,MUN,M,1,62.0,10.25,0.25,,,,2 (SOT1),,2 (KP1),2 (GAO1 TkW2),3 (KP1 TkW1),1 (CoS1),,,0 (GAO1 SubOff1),,,,,,
+Merlin Rohl,EVE,M,1,87.0,10.0,1.25 (BS1),,,0.25,1 (GAO1 TkW1),,,,0.5 (Cross1 DIS1),,-0.5 (DIS1),,0 (GAO1),,8 (A1 KP1),,,0 (SubOff1),-0.5 (DIS1)
+Matt Crooks,HUL,M,1,77.0,10.0,,0.5 (AER1),4 (A1 YC1),,1 (BS1),,1 (TkW1),,0.5 (AER1),,0.75 (AER1),1 (CS1),1 (BS1),,0.25,0 (SubOff1),,,
+Cody Gakpo,LIV,F,1,90.0,10.0,1 (TkW1),0 (AER2 TkW-1),,,,1 (AER2),,-0.5 (DIS1),1 (AER2),,0.5 (CoS1 DIS1),0 (CS1),,0.75 (AER1),0.25,2 (KP1),1.5 (DIS1 KP1),2 (KP1),0.5 (DIS-1)
+Rodrigo Muniz,FUL,F,1,90.0,10.0,0.5 (AER1),0.5 (AER1 GAO1),0.5 (AER1 GAO1),,-0.5 (DIS1),1 (AER1 DIS-1),0.5 (AER1),,,0.5 (AER1),,,,,,0 (AER1 DIS1),,5.5 (AER3 KP1 SOT1),1.5 (AER3)
+Ehor Yarmolyuk,BRF,M,1,45.0,10.0,1 (TkW1),7 (A1 TkW1),,1 (CoS1),1 (TkW1),-1 (TkW-1),,1 (TkW1),0 (SubOff1),,,,,,,,,,
+Axel Disasi,CRY,D,1,90.0,9.75,1 (AER1),,0.25,1 (CoS1),1.25 (TkW1),-1 (TkW-1),,1.25 (AER1),2 (Int2),,0.5,,6.25 (CS1),1.25 (Int1),,-5.75 (CS-1 GAO1),,1.75 (BS1),
+Jarrad Branthwaite,EVE,D,1,90.0,9.75,0.25,2 (AER2),,,0 (GAO1),1 (Int1),1 (Int1),2.25 (BS1 Int1),0.25,,,,-2 (GAO1),1 (AER1),1.25 (AER1),,0.25,2 (KP1),0.5
+Morgan Gibbs-White,NOT,M,1,90.0,9.5,0 (GAO1),,,2 (SOT1),,,2 (KP1),0.25,0.5 (AER1),,,,-0.5 (DIS1 GAO1),0.5 (DIS1 TkW1),1 (CoS1),1.25 (AER1 BS1 DIS1),3 (Cross1 KP1),-0.5 (AER-1),
+Dango Ouattara,BRF,M,1,60.0,9.5,0.5 (AER1),,6.5 (AER1 A1),,,,1 (Cross1),,,0.5 (DIS1 TkW1),,1 (CS1 SubOff1),,,,,,,
+Jules Ahoka,SUN,M,1,90.0,9.5,0.5 (AER1),,,0.25,,3 (Int1 SOT1),,,1 (GAO1 Int1),0.25,0 (GAO1),1 (Cross1),1.5 (AER1 CoS1),,,0.75 (AER1),0.75 (AER1),0.5 (AER1),
+Ferdi Kadioglu,BHA,D,1,79.0,9.25,0.25,1 (AER1),0.25,,,2.25 (KP1),,2 (KP1),-0.25,,,6 (CS1),0.25,,-6 (CS-1 GAO1),2.5 (AER1 Int1),0 (SubOff1),,1 (Cross1)
+Tom Cairney,FUL,M,1,23.0,9.0,,,,,,,,,,,,,,2 (KP1 SubOn1),,2 (KP1),,7 (Cross1 KP3),-2 (KP-1)
+Mohamed Belloumi,HUL,M,1,22.0,9.0,,,,,,,,,,,,,,0 (SubOn1),,2 (SOT1),,6 (Int1 KP1 SOT1 TkW1),1 (BS1)
+Pascal Struijk,BHA,D,1,90.0,9.0,,1.25 (AER1),0.25,,-0.5 (DIS1),0.25,,0 (KP1 YC1),1.5 (AER1),1 (AER1),,6 (CS1),0.5,1 (BS1),-6 (CS-1 GAO1),1.5 (TkW1),,1.25 (TkW1),1 (BS1)
+Ao Tanaka,LEE,M,1,79.0,8.75,,0.25,,,0.5 (AER1),,1 (TkW1),,1 (Int1),,,1 (CS1),3.5 (Cross1 AER1 KP1),0.5 (AER1),0.25,0.75 (AER1 DIS1 SubOff1 TkW1),,,
+Kobbie Mainoo,MUN,M,1,27.0,8.5,,,,,,,,,,,,,1 (SubOn1 TkW1),2 (KP1),,,2 (KP1),4 (CoS2 KP1),-0.5 (DIS1)
+Joseph Gomez,LIV,D,1,79.0,8.5,,1 (TkW1),1 (Int1),,,,,1 (AER1),,,,7.5 (AER1 CS1),,,,-2 (YC1),0 (SubOff1),,
+James Garner,EVE,M,1,90.0,8.25,,,,,0.75 (AER1 GAO1),1 (Int1),,2 (BS1 Int1),,,,,0.5 (DIS1 GAO1 Int1),,,,4 (KP2),,
+Mason Mount,MUN,M,1,90.0,8.25,0.25,,1 (TkW1),-0.5 (DIS1),,-0.5 (DIS1),,0 (GAO1),,,,,2 (GAO1 SOT1),2 (KP1),,4.5 (AER1 KP1 SOT1),,-0.5 (DIS1),
+Nico Elvedi,LEE,D,1,90.0,8.25,,,,,,,0.25,,-0.5 (DIS1),,,6 (CS1),,,1.25 (AER1),,0.25,1 (BS1),
+Josh Acheampong,CHE,D,1,90.0,8.0,,1 (AER1),,4.25 (AER1 Int1 TkW2),,,,,1.75 (BS1),2 (BS1 GAO1 TkW1),,-2 (GAO1),,,,1 (Int1),-2 (GAO1),,2 (CoS1 Int1)
+Emiliano Buendia,AVL,M,1,34.0,7.75,,,,,,,,,,,,0 (SubOn1),-0.5 (DIS1),,,,,8.25 (A1 KP1),
+Tyler Adams,BOU,M,1,90.0,7.75,1 (Int1),2 (GAO1 KP1),1 (TkW1),1 (TkW1),-1 (TkW-1),,,1.25 (Int1),,0 (GAO1),0 (GAO1),,1 (Int1),,0 (GAO1),1.25 (Int1),,0.25,
+Victor Lindelof,AVL,D,1,56.0,7.5,,,2 (AER1 Int1),1 (CoS1),,,2 (KP1),,4 (AER2 Int1),-1.75 (YC1),,0.5 (SubOff1),,,,,,,-0.25
+Pedro Porro,TOT,D,1,90.0,7.5,,,0 (GAO1),,-2 (GAO1),2 (KP1),,1 (TkW1),,,,,2 (KP1),,,,2 (KP1),2 (KP1),0.5 (DIS1 SOT1 TkW1 YC1)
+Oscar Mingueza,CRY,D,1,71.0,7.5,,,,,,,,,,,,,7 (BS1 CS1),0.25 (SubOff1),,,,,0.25
+Dominic Solanke,TOT,F,1,90.0,7.25,,,0 (GAO1),,2 (GAO1 KP1),,,,,0.5,0.75 (AER1),,,,2 (SOT1),2 (SOT1),,,
+Ben White,ARS,D,1,90.0,7.25,,,,,,1.25 (AER1),0 (GAO1),,1 (Cross1),1 (CoS1),1 (TkW1),,,1 (Int1),,,,1 (TkW1),1 (Int1)
+Antonio Silva,BOU,D,1,90.0,7.25,1 (AER1),0 (GAO1),1.25 (AER1),2 (AER1 TkW1),,,,0.5,1.5 (AER1),-1 (AER1 GAO1),-1.75 (GAO1),0.25,1 (TkW1),0.5,-2 (GAO1),2 (AER1 CoS1),1 (TkW1),,1 (AER1)
+Regan Slater,HUL,M,1,90.0,7.0,,,,2 (SOT1),,,,,2 (KP1),,,1 (CS1),,,,,,1 (Int1),1 (TkW1)
+Jack Rudoni,COV,M,1,90.0,7.0,1 (Int1),1.5 (DIS1 KP1),0 (GAO1),0 (GAO1),,,,2 (KP1),1 (TkW1),0 (GAO1),,,,,,1.5 (AER1 Int1),0 (GAO2),0 (GAO1),
+Jaydee Canvot,CRY,D,1,90.0,6.75,1 (Int1),2 (TkW2),,,,,,,,,,,7.25 (CS1 TkW1),1 (Int1),,-6 (CS-1 GAO1),,1.5 (TkW1),
+Cesar Palacios,FUL,M,1,51.0,6.5,-0.5 (DIS1),0 (GAO1),0 (GAO1),,,,1 (TkW1),2 (KP1),4 (CoS1 Int1 SOT1),0 (SubOff1),,,,,,,,,
+Ryan Yates,NOT,M,1,61.0,6.5,0 (GAO1),,,2 (KP1),,2.75 (AER1 TkW2),,0.25,1.5 (AER1 Int1),,,,0 (GAO1 SubOff1),,,,,,
+Boubacar Kamara,AVL,M,1,90.0,6.25,,1.25 (Int1),2 (Int1 TkW1),,,,,,1.5 (AER2),,,0.25,1 (CS1),,,,,0.25,
+Jair Cunha,NOT,D,1,90.0,6.25,0 (GAO1),,,1 (AER1),3.25 (AER1 KP1),,1 (CoS1),1 (Int1),1 (Cross1),,,,-1 (GAO1 TkW1),,,,,,
+Yeremy Pino,CRY,M,1,85.0,6.0,1 (BS1),1 (TkW1),-1 (CoS1 YC1),,,2 (SOT1),2 (Cross1 CoS1),-0.5 (DIS1),0.5 (DIS1 Int1),,0.25,,0.75 (CS1 DIS1),,,0.25 (BS1 CS-1 GAO1),0 (SubOff1),,-0.25
+Harry Wilson,LEE,M,1,77.0,6.0,,,1 (Int1),,,-0.5 (DIS1),,2 (KP1),1 (Int1),1 (Int1),,0.5 (CS1 DIS1),,,,1 (SubOff1 TkW1),,,
+Moises Caicedo,CHE,M,1,75.0,6.0,,,,3 (CoS1 KP1),-1 (CoS-1),,-1 (CoS1 YC1),-1 (CoS-1),3 (CoS1 Int2),1 (GAO1 Int1),,1 (GAO1 TkW1),,1 (BS1),0 (SubOff1),,,,0 (CoS1 Int-1)
+Gonzalo Garcia,FUL,F,1,38.0,6.0,,,,,,,,,,0 (SubOn1),,2 (KP1),,,,,,4 (SOT2),
+Chris Richards,CRY,D,1,90.0,6.0,,,,,,,,1 (TkW1),1 (Int1),,,,6.25 (CS1),1.25 (AER1),,-5.75 (CS-1 GAO1),,2.25 (AER1 BS1),
+Kenny Tete,FUL,D,1,76.0,5.75,1.25 (AER1),0 (GAO1),-1.5 (GAO1),1.5 (AER1),,0.75 (DIS1 Int1),1.25 (Int1),2 (Cross1 CoS1),,,,-1.5 (YC1),1 (Int1),1.25 (AER1),0 (SubOff1),,,,-0.25
+Kevin Danso,SUN,D,1,90.0,5.75,,0.25,,1 (BS1),-1 (BS-1),,,1 (AER1),2.5 (AER1 BS1 GAO1),,-2 (GAO1),,1 (TkW1),,,2 (KP1),1 (Int1),,
+Zian Flemming,IPS,F,1,45.0,5.75,,,,,,,,,,0 (SubOn1),,,0.25,,,2 (SOT1),3.5 (AER1 CoS1 SOT1),,
+James Maddison,TOT,M,1,79.0,5.5,,,0 (GAO1),,3 (GAO1 Int1 KP1),,-0.5 (DIS1),,1 (TkW1),,,,,,2 (KP1),0 (SubOff1),,,
+Julio Enciso,IPS,M,1,72.0,5.5,0 (GAO1),0 (GAO1),2 (GAO1 KP1),,,1 (TkW1),-0.5 (DIS1),,,1 (CoS1),2 (KP1),,,,0 (SubOff1),,,,
+Marcus Tavernier,BOU,M,1,71.0,5.5,,0 (GAO1),,3 (Cross1 KP1),0.5 (DIS1 TkW1),,,1 (Int1),0.5 (CoS1 DIS1),0.5 (CoS1 DIS1 GAO1),0 (GAO1),,,,0 (SubOff1),,,,
+Azor Matusiwa,IPS,M,1,45.0,5.5,,,,,,,,,,0 (SubOn1),1 (Int1),,,0.5 (AER1),,,2 (KP1),2 (KP1),
+Shea Charles,FUL,D,1,66.0,5.5,,0.25 (GAO1),-4 (GAO1 YC1),,2 (KP1),,2.25 (Int1 TkW1),,,2 (KP1),,3 (AER1 SOT1),,0 (SubOff1),,,,,
+Neco Williams,NOT,D,1,90.0,5.5,0 (GAO1),,,1 (TkW1),,,,,1 (Int1),,,,-2 (GAO1),,,1 (Cross1),,4.25 (Cross1 KP1 TkW1),0.25 (AER1 TkW-1)
+Jacob Ramsey,NEW,M,1,87.0,5.5,,,,,3.25 (Cross1 TkW2),0.5 (AER1),0.5 (AER1),,,,,1.25 (CS1),,,,,,0 (SubOff1),
+Rodrigo Bentancur,TOT,M,1,90.0,5.25,,,0 (GAO1),,0 (GAO1),,,,0.25,,,,,0.5 (AER1),,0.5 (AER1),1 (AER2),2 (CoS1 KP1 TkW1 YC1),1 (TkW1)
+Dominic Calvert-Lewin,LEE,F,1,90.0,5.25,-0.5 (DIS1),0.75 (DIS-1),,,,1.5 (AER1 CoS1),,2 (KP1),,,,0 (CS1),0.5 (AER1),,,,,1 (BS1),
+Kiernan Dewsbury-Hall,EVE,M,1,90.0,5.0,,,,,0 (GAO1),0.5 (CoS1 DIS1),,,0.5 (AER1),,,,0 (GAO1),2 (KP1),,,,,2 (KP1)
+Amine Adli,BOU,F,1,18.0,5.0,,,,,,,,,,,,,,,2 (GAO1 KP1 SubOn1),,,3 (Int1 KP1),
+Joshua Zirkzee,MUN,F,1,45.0,4.75,0.25,,,,1.5 (DIS1 KP1),2 (KP1),1 (CoS1),0 (GAO1),,0 (SubOff1),,,,,,,,,
+Ethan Ampadu,LEE,M,1,90.0,4.75,,2 (KP1),-1.75 (KP-1),,0.25,,0.25,,0.75 (AER1),1 (Int1),1 (Int1),1 (CS1),,,,0.25,,,
+Lucas Gourna-Douath,HUL,M,1,90.0,4.75,,,2 (CoS1 TkW1),,,,,,-0.5 (DIS1),,,1 (CS1),1 (BS1),0.25,1 (Int1),,,,
+Florentino,IPS,M,1,87.0,4.5,0 (GAO1),0 (GAO1),2 (GAO1 KP1),,-0.5 (DIS1),0.5 (AER1),2.5 (AER1 CoS2),,,,,0.5 (AER1),,-0.5 (AER-1),,,,0 (SubOff1),
+Vitaly Janelt,BRF,M,1,90.0,4.5,,,0.25,,0.5 (AER1),,,,1 (BS1),,,1.25 (CS1),,0.5 (AER1),,,,,1 (Int1)
+Treymaurice Nyoni,LIV,M,1,90.0,4.5,,,,,,1 (TkW1),,0.25,,,,1 (CS1),,,,,1 (BS1),1.25 (TkW1),
+Nilson Angulo,SUN,M,1,76.0,4.5,,,,2 (KP1),,,,,1 (GAO1 TkW1),,0 (GAO1),,-0.5 (DIS1),1 (Int1),,0 (SubOff1),,,1 (Int1)
+Brian Brobbey,SUN,F,1,45.0,4.5,,,,,,,,,0 (SubOn1),,0 (GAO1),,,2 (KP1),,,1 (BS1),1.5 (AER1 CoS1),
+Alexander Isak,LIV,F,1,79.0,4.5,,,2 (KP1),,2 (SOT1),,,-0.5 (DIS1),1 (TkW1),,,0 (CS1),,-0.5 (DIS1),,0.5 (AER1),0 (SubOff1),,
+Gabriel Magalhaes,ARS,D,1,90.0,4.5,,1 (BS1),,,1 (BS1),,0 (GAO1),,1 (AER1),0.25,0.25,,,,,1 (Int1),,,
+Adam Wharton,CRY,M,1,90.0,4.25,,,,,2 (KP1),,,,,,1 (Int1),,1 (CS1),,,-1 (CS-1 GAO1),,1.25 (BS1),
+Alex Scott,BOU,M,1,90.0,4.25,,0 (GAO1),0.5 (AER1),-0.5 (AER-1),,0.5 (AER1),,0.25,2 (Int1 TkW1),-1 (GAO1 TkW-1),0 (GAO1),0.5,,,1 (Cross1 GAO1),,,1 (Int1),
+Andrew Robertson,TOT,D,1,70.0,4.0,,2 (KP1),0 (GAO1),,-2 (GAO1),,1 (AER1),1 (Int1),,,,2 (KP1),,,0 (SubOff1),,,,
+Chris Rigg,SUN,M,1,90.0,4.0,,,,,,,,1 (CoS1),0.75 (AER1 GAO1),0.25,0 (GAO1),,1 (Int1),,1 (TkW1),,,,
+Hayden Hackney,EVE,M,1,62.0,4.0,,,,,0 (GAO1),2 (KP1),,,,2 (KP1),,,0 (GAO1 SubOff1),,,,,,
+Mathias Jensen,BRF,M,1,45.0,4.0,,,,,,,,,0 (SubOn1),,,,,,1 (Int1),,,3 (BS1 KP1),
+Jack Clarke,IPS,M,1,17.0,4.0,,,,,,,,,,,,,,,0 (SubOn1),2 (KP1),,2 (KP1),
+Harvey Barnes,NEW,M,1,75.0,4.0,,,,-0.5 (DIS1),0.5 (AER1),,1.5 (AER1 CoS1),,2 (KP1),-0.5 (DIS1),,1 (CS1),,,0 (SubOff1),,,,
+Macauley Zepa,FUL,F,1,13.0,4.0,,,,,,,,,,,,,,,0 (SubOn1),,,4 (Cross1 CoS1 KP1),
+Evanilson,BOU,F,1,71.0,4.0,0.5 (AER1),0 (GAO1),2 (KP1),,,,2 (KP1),,-0.5 (DIS1),0 (GAO1),0 (AER1 DIS1 GAO1),,,,0 (SubOff1),,,,
+Destiny Udogie,TOT,D,1,19.0,4.0,,,,,,,,,,,,,,,0 (SubOn1),,1 (CoS1),1 (CoS1),2 (KP1)
+Josko Gvardiol,MCI,D,1,90.0,4.0,,,,,0 (GAO1),,,,1 (AER1),,1 (BS1),,,1 (AER1),-2 (GAO1),-4 (GAO1 YC1),7 (A1),,
+Igor Thiago,BRF,F,1,90.0,4.0,,,,,,,2 (KP1),1 (TkW1),,,,0 (CS1),0.5 (DIS1 TkW1),,,,,,0.5 (AER1)
+Mats Wieffer,BHA,D,1,90.0,4.0,,1 (Int1),,,,2 (BS1 TkW1),1 (TkW1),,1.5 (AER1),,,4 (CS1 YC1),,1 (AER1),-5.75 (CS-1 GAO1),,,0.25,-1 (TkW-1)
+Andrey Santos,MUN,M,1,71.0,4.0,1 (TkW1),,,,,,2 (KP1),0 (GAO1),,1 (TkW1),,,0 (GAO1),0 (SubOff1),,,,,
+Daichi Kamada,CRY,M,1,90.0,3.75,,,0.25,,,,,1 (CoS1),,1 (Int1),1.25 (Int1),,1.25 (CS1),,,1 (CS-1 GAO1 Int1 TkW1),,-2 (YC1),
+Tyrique George,EVE,F,1,27.0,3.5,,,,,,,,,,,,,0 (SubOn1),2 (Cross1 CoS1),1 (TkW1),,1 (CoS1),-0.5 (DIS1),
+Luke Shaw,MUN,D,1,90.0,3.5,,1 (CoS1),,0.25,0.25,,,0 (GAO1),,2 (KP1),,,0 (GAO1 KP1),,,,,,
+Cedric Kipre,IPS,D,1,45.0,3.5,,,,,,,,,,1 (Int1 SubOn1),,,,-1 (Int-1),0.25,-1 (Int1 YC1),1 (TkW1),2.25 (AER1 KP1 TkW-1),1 (AER1)
+Timothy Castagne,FUL,D,1,13.0,3.5,,,,,,,,,,,,,,,0 (SubOn1),2.25 (KP1),,1.25 (TkW1),
+Harrison Armstrong,EVE,M,1,27.0,3.5,,,,,,,,,,,,,0 (SubOn1),,,,2 (SOT1),1 (Cross1),0.5 (AER1)
+Dejan Kulusevski,TOT,M,1,10.0,3.5,,,,,,,,,,,,,,,,0 (SubOn1),1 (CoS1),2.5 (CoS1 DIS1 KP1),
+Jaouen Hadjam,BHA,D,1,9.0,3.25,,,,,,,,,,,,,,,,,1 (Int1 SubOn1),2.25 (AER1 BS1),
+Patrick Dorgu,MUN,D,1,27.0,3.25,,,,,,,,,,,,,0 (SubOn1),2 (SOT1),,,0.25,1 (AER1),
+Rio Ngumoha,LIV,F,1,27.0,3.0,,,,,,,,,,,,,0 (SubOn1),,,,,2 (KP1),1 (TkW1)
+Shea Lacey,MUN,F,1,18.0,3.0,,,,,,,,,,,,,,0 (SubOn1),,2 (SOT1),1 (CoS1),,
+Mathys Tel,TOT,F,1,18.0,3.0,,,,,,,,,,,,,,,2 (CoS2 SubOn1),2 (CoS2),0.5 (AER1),-0.5 (DIS1),-1 (CoS-1)
+Carlos Alcaraz,EVE,M,1,27.0,3.0,,,,,,,,,,,,,0 (SubOn1),-0.5 (DIS1),0.5 (DIS-1),,2 (SOT1),1 (CoS1 KP1 YC1),
+Levi Colwill,CHE,D,1,90.0,3.0,,,,0.25,10 (G1 SOT1 YC1),,1 (Int1),,,0 (GAO1),,-1.5 (GAO1),,,,,-7 (GAO1 OG1),0.25,
+Ayyoub Bouaddi,MCI,M,1,81.0,3.0,,,,,0 (GAO1),,-0.5 (DIS1),0.5 (DIS1 TkW1),0.5 (DIS-1),,,,,2 (SOT1),0 (GAO1),0 (GAO1),0 (SubOff1),,0.5 (AER1)
+Ryan Christie,BOU,M,1,26.0,2.75,,,,,,,,,,,,,0.25 (SubOn1),0.25,0 (GAO1),1 (CoS1),2 (SOT1),-0.75 (Int1 YC1),
+Vitalii Mykolenko,EVE,D,1,90.0,2.75,,,1 (TkW1),1.25 (BS1),-1 (BS-1 GAO1),,,,,,,,-2 (GAO1),1.25 (Cross1),1 (CoS1),,,1 (Int1),0.25
+Marco Palestra,CHE,D,1,75.0,2.75,1 (AER1),,1 (TkW1),,0.25,,,,0.25,0 (GAO1),1 (Int1),-1.75 (GAO1),,,0 (SubOff1),,,,1 (CoS1)
+Eberechi Eze,ARS,M,1,8.0,2.5,,,,,,,,,,,,,,,,,0.5 (DIS1 SubOn1 TkW1),2 (SOT1),
+Luca Williams-Barnett,TOT,M,1,71.0,2.5,,,0 (GAO1),,0 (GAO1),-0.5 (DIS1),,,1 (Cross1),,2 (AER1 DIS1 SOT1),-0.5 (DIS1),0.5 (DIS-1),,0 (SubOff1),,,,
+Ilyas Ansah,HUL,F,1,34.0,2.5,,,,,,,,,,,,0 (SubOn1),0.5 (AER1),,,,,2 (SOT1),
+Rayan,BOU,F,1,81.0,2.5,,0 (GAO1),,,0.5 (AER1),-0.5 (AER-1),2 (SOT1),,0.25,0 (GAO1),0 (GAO1),,,,0.25 (GAO1),,0 (SubOff1),,
+Ibrahim Mbaye,AVL,F,1,74.0,2.5,,,,,3 (KP1 TkW1),,,,-0.5 (DIS1),,,,0 (CS1),,,0 (SubOff1),,,
+Xaver Schlager,NOT,M,1,90.0,2.5,0 (GAO1),0.5 (AER1),,,0.5 (AER1),-0.5 (DIS1),,,1 (CoS1),,,0.25,0 (GAO1),0.5 (AER1),,,,0.25,
+Sorba Thomas,HUL,F,1,68.0,2.5,,,,1 (BS1),,,,1 (CoS1),-0.5 (DIS1),,1 (TkW1),0 (CS1),,0 (SubOff1),,,,,
+Louie Koumas,LIV,F,1,10.0,2.25,,,,,,,,,,,,,,,,,2 (SubOn1 SOT1),0.25,
+Abdukodir Khusanov,MCI,D,1,90.0,2.25,1.25 (TkW1),,,,0 (GAO1),,2.25 (Int2),,,-0.5 (DIS1),2 (AER1 TkW1),1 (Int1),,,-2 (GAO1),-2 (GAO1),,0.25,
+Adrien Truffert,BOU,D,1,90.0,2.25,,0 (GAO1),1 (CoS1),,,,,1.25 (TkW1),1 (TkW1),-3 (GAO1 TkW-1),-0.75 (GAO1 Int1),1 (BS1),,1.25 (BS1),-1 (GAO1 TkW1),1 (CoS1),,-0.5 (DIS1),1 (TkW1)
+Costinha,BHA,D,1,10.0,2.25,,,,,,,,,,,,,,,,,0 (SubOn1),2.25 (TkW2),
+Matty Cash,AVL,D,1,33.0,2.25,,,,,,,,,,,,0 (SubOn1),,,1 (TkW1),,,1.25 (CoS1),
+Malick Fofana,SUN,F,1,50.0,2.25,,,,,,,,0 (SubOn1),1.25 (CoS1 GAO1),,0 (GAO1),,,,,1 (TkW1),,,
+Caleb Yirenkyi,COV,M,1,17.0,2.0,,,,,,,,,,,,,,,0 (SubOn1),2 (KP1),0 (GAO2),0 (GAO1),
+Dara O'Shea,IPS,D,1,90.0,2.0,0 (GAO1),-2 (GAO1),-5 (AER2 GAO1 OG1),1 (Int1),,1 (AER1),1 (AER1),,0 (Int-1 TkW1),1 (AER1),1 (AER1),,1 (AER1),,,1 (AER1),1 (Int1),1 (Int1),
+Fabio Carvalho,BRF,M,1,3.0,2.0,,,,,,,,,,,,,,,,,,2 (KP1 SubOn1),
+William Saliba,ARS,D,1,90.0,2.0,,,,,,,1 (GAO1 Int1),,,0.5 (DIS1 TkW1),,,,,,0.25,0.25,,
+Anan Khalaili,CRY,D,1,18.0,2.0,,,,,,,,,,,,,,0 (SubOn1),,0.5 (GAO1),1 (Int1),0.25,0.25
+Rayan Cherki,MCI,M,1,8.0,2.0,,,,,,,,,2 (KP1),,,,,,,,0 (SubOn1),,
+Marcelino Nunez,IPS,M,1,2.0,2.0,,,,,,,,,,,,,,,,,,2 (KP1 SubOn1),
+Victor Munoz,LIV,F,1,62.0,2.0,,,,,,,,-0.5 (DIS1),2 (SOT1),,,0.5 (CS1),0 (SubOff1),,,,,,
+Sean Longstaff,LEE,M,1,90.0,2.0,,,,,,,,,,,,1 (CS1),,1 (TkW1),,,0.25,-2 (YC1),1.75 (CoS1 Int1)
+Jack Hinshelwood,BHA,M,1,72.0,2.0,,,,,,,,,2 (SOT1),,,1 (CS1),,,-1 (CS-1 GAO1 SubOff1),,,,
+Piero Hincapie,ARS,D,1,19.0,2.0,,,,,,,,,,,,,,0 (SubOn1),1 (TkW1),1 (Int1),,,
+Jacob Greaves,IPS,D,1,90.0,2.0,0 (GAO1),-2 (GAO1),-2 (GAO1),,,1 (CoS1),1.25 (AER1),,,1.5 (AER1),,,,2 (Int1 TkW1),,1 (BS1),0.25,,-1 (CoS-1)
+Ben Doak,BOU,M,1,8.0,1.75,,,,,,,,,,,,,,,,,-0.5 (DIS1 SubOn1),2.25 (CoS1 TkW1),
+Lukas Nmecha,LEE,F,1,12.0,1.75,,,,,,,,,,,,,,,,0 (SubOn1),,0.75 (AER1),1 (TkW1)
+Antoine Semenyo,MCI,F,1,45.0,1.75,,0.75 (AER1),,,0 (GAO1),,,,1 (CoS1),0 (SubOff1),,,,,,,,,
+Callum Hudson-Odoi,NOT,F,1,20.0,1.5,,,,,,,,,,,,,,0 (SubOn1),,,2 (KP1),-0.5 (DIS1),
+Max Dowman,ARS,M,1,18.0,1.5,,,,,,,,,,,,,,,0.5 (DIS1 Int1 SubOn1),,,1 (CoS1),
+Brandon Thomas-Asante,COV,F,1,72.0,1.5,,,0 (GAO1),0.5 (AER1 GAO1),0.5 (AER1),,,,,0 (GAO1),,,,,0 (SubOff1),,,,0.5 (AER1)
+Thierno Barry,EVE,F,1,62.0,1.5,,0.5 (AER1),,,0.5 (AER1 GAO1),,,,,,,0.5 (AER1),0 (GAO1 SubOff1),,,,,,
+Ousmane Diomande,NOT,D,1,90.0,1.5,0 (GAO1),,,,,1 (AER1),1 (AER1),0.5,,0.25,,,-0.5 (AER1 GAO1),,-2 (YC1),,,2.5 (AER1 BS1),-1.25 (AER-1)
+Leif Davis,IPS,D,1,90.0,1.25,0 (GAO1),-2 (GAO1),-2 (GAO1),,1 (Int1),1 (AER1),1 (CoS1),,,,,,1.25 (BS1),,,,,1 (AER1),
+Archie Gray,TOT,M,1,79.0,1.25,,,0.5 (AER1 GAO1),,0 (GAO1),,,,,,,,,,,0.75 (AER1 SubOff1),,,
+Ibrahim Sangare,NOT,M,1,28.0,1.25,,,,,,,,,,,,,1 (SubOn1 TkW1),,,,0.5 (AER1),-1 (BS1 YC1),0.75 (AER1)
+Murillo,NOT,D,1,90.0,1.25,0 (GAO1),,0.25,,,,0.25,,0.25,,,0.25,-2 (GAO1),2 (AER1 Int1),,1 (Int1),-2 (YC1),0.5,0.75 (Int1)
+El Hadji Malick Diouf,BRF,D,1,14.0,1.25,,,,,,,,,,,,,,,0 (SubOn1),1.25 (Int1),,,
+Diogo Dalot,MUN,D,1,86.0,1.25,0.25,-0.5 (DIS1),,,,,1.25 (AER1),0.25 (GAO1),2 (Int1 TkW1),1 (TkW1),,,-2 (GAO1),,,,0 (SubOff1),,-1 (Int-1)
+Manuel Angel,FUL,M,1,13.0,1.0,,,,,,,,,,,,,,,0 (SubOn1),,,1 (BS1),
+Tosin Adarabioyo,TOT,D,1,45.0,1.0,,,0 (GAO1),,-2 (GAO1),2.25 (AER2),0.25,0.25,0.25 (SubOff1),,,,,,,,,,
+Amad Diallo,MUN,M,1,3.0,1.0,,,,,,,,,,,,,,,,,0 (SubOn1),1 (CoS1),
+Chris Wood,NOT,F,1,6.0,1.0,,,,,,,,,,,,,,,,,0 (SubOn1),1 (AER1),
+Jack Grealish,EVE,M,1,62.0,1.0,,,,,0 (GAO1),,1 (Int1),-2 (YC1),1 (CoS1),,,1 (Int1),0 (GAO1 SubOff1),,,,,,
+Jeremie Frimpong,LIV,D,1,10.0,1.0,,,,,,,,,,,,,,,,,3 (Cross1 KP1 SubOn1),-2 (YC1),
+Sidiki Cherif,COV,F,1,17.0,1.0,,,,,,,,,,,,,,,0 (SubOn1),,0 (GAO2),1 (GAO1 Int1),
+David Brooks,BOU,M,1,18.0,1.0,,,,,,,,,,,,,,,0 (GAO1 SubOn1),,1 (TkW1),,
+Viktor Gyokeres,ARS,F,1,8.0,1.0,,,,,,,,,,,,,,,,,-0.5 (DIS1 SubOn1),1.5 (DIS1 SOT1),
+Estevao,CHE,F,1,14.0,1.0,,,,,,,,,,,,,,,0 (SubOn1),,0 (GAO1),1 (Int1),
+Jens Hjerto-Dahl,HUL,M,1,12.0,1.0,,,,,,,,,,,,,,,,0 (SubOn1),,1 (CoS1),
+Joachim Andersen,FUL,D,1,23.0,1.0,,,,,,,,,,,,,0 (SubOn1),1 (AER1),,,,,
+Georginio Rutter,BHA,F,1,17.0,1.0,,,,,,,,,,,,,,,0 (SubOn1),,1 (AER1),,
+Sasa Lukic,IPS,M,1,45.0,0.75,0 (GAO1),0 (GAO1),0 (GAO1),,0.25,,0.5 (AER1),,,0 (SubOff1),,,,,,,,,
+Jorge Cuenca,FUL,D,1,66.0,0.75,1 (Int1),-2 (GAO1 YC1),-2 (GAO1),1.75 (AER1),,1 (Int1),1 (BS1),,,,,,0 (SubOff1),,,,,,
+Aladji Bamba,NEW,M,1,29.0,0.5,,,,,,,,,,,,0 (SubOn1),,,,,0.5 (AER1),,
+Gustavo Hamer,COV,M,1,90.0,0.5,0.25,,0 (GAO1),0 (GAO1),0.25,,,-0.5 (DIS1),1 (Int1),1 (GAO1 Int1),,,1.5 (Cross1 AER1),,-2 (YC1),,0 (GAO2),0 (GAO1),-1 (Cross-1)
+Malo Gusto,CHE,D,1,14.0,0.5,,,,,,,,,,,,,,,0 (SubOn1),,0.25 (GAO1),0.25,
+Alex Iwobi,FUL,M,1,76.0,0.5,,0 (GAO1),-0.5 (DIS1 GAO1),,,,,,2 (KP1),,,-0.5 (DIS1),-0.5 (DIS1),,0 (SubOff1),,,,
+Marc Guehi,MCI,D,1,90.0,0.5,,,0.25,,0 (GAO1),,,,1 (CoS1),1 (BS1),,,1 (TkW1),,-2 (GAO1),-1.75 (GAO1),,,1 (CoS1)
+Yann Gboho,COV,F,1,17.0,0.5,,,,,,,,,,,,,,,,0 (SubOn1),0 (GAO2),0.5 (DIS1 GAO1 Int1),
+William Osula,NEW,F,1,14.0,0.5,,,,,,,,,,,,,,,0 (SubOn1),0.5 (AER1),,,
+Jefferson Lerma,CRY,M,1,13.0,0.5,,,,,,,,,,,,,,,,0 (GAO1 SubOn1),0.5 (AER1),,
+Noni Madueke,ARS,M,1,71.0,0.5,,,,,-1 (DIS2),,0.5 (AER1 GAO1),,1 (CoS1),,,,,,0 (SubOff1),,,,
+Brooke Norton-Cuffy,HUL,D,1,21.0,0.25,,,,,,,,,,,,,,0 (SubOn1),0.25,,,,
+Reinildo,SUN,D,1,90.0,0.25,,0.25,,,,,,,1 (CoS1 GAO1),,-2 (GAO1),,,,,,,1 (Int1),
+Issa Diop,IPS,D,1,45.0,0.25,0 (GAO1),-2 (GAO1),-1 (GAO1 Int1),2.25 (AER2),,2 (AER1 Int1),,,0 (AER1 BS1 YC1),0 (SubOff1),,,,,,,,,-1 (AER-1)
+Daniel Munoz,NOT,D,1,90.0,0.25,0 (GAO1),,,,,,,0.25,,1 (TkW1),1 (AER1),,-2 (GAO1),,,,,,
+Lewis Miley,NEW,M,1,90.0,0.25,,,,,,0.5 (AER1),,,,,,1 (CS1),0.25,,0.5 (DIS1 TkW1),-0.5 (DIS-1 TkW-1),-2 (YC1),0.5,
+Pau Torres,AVL,D,1,15.0,0.25,,,,,,,,,,,,,,,,0 (SubOn1),,0.25,
+Lucas Herrington,HUL,D,1,12.0,0.0,,,,,,,,,,,,,,,,0 (SubOn1),,,
+Bobby Thomas,COV,D,1,90.0,0.0,,,0 (GAO1),-2 (GAO1),0.5,1 (TkW1),1 (BS1),1 (BS1),,-1.75 (GAO1),,,1.75 (AER1),1.25 (AER1),0.25,,-2 (AER1 BS1 GAO2),-2 (GAO1),1 (Int1)
+Bazoumana Toure,NEW,F,1,14.0,0.0,,,,,,,,,,,,,,,0 (SubOn1),,,,
+Emmanuel Emegha,CHE,F,1,25.0,0.0,,,,,0 (SubOff1),,,,,,,,,,,,,,
+Dwight McNeil,CRY,M,1,4.0,0.0,,,,,,,,,,,,,,,,,0 (SubOn1),,
+Ayden Heaven,MUN,D,1,62.0,0.0,,,1 (BS1),0.25,0.25,,,0 (GAO1),0.5,,,,-2 (GAO1 SubOff1),,,,,,
+Kevin,FUL,F,1,76.0,0.0,,1 (CoS1 DIS2 GAO1 TkW1),0 (GAO1),-0.5 (DIS1),,,,,,,,-1 (DIS2),,,0 (SubOff1),,,,0.5 (DIS-1)
+Myles Lewis-Skelly,ARS,M,1,1.0,0.0,,,,,,,,,,,,,,,,,,0 (SubOn1),
+Marcos Senesi,TOT,D,1,45.0,0.0,,,,,,,,,0 (SubOn1),,-2 (YC1),,,,1 (Int1),,1.25 (AER1),-0.5 (DIS1),0.25
+Leon Goretzka,AVL,M,1,6.0,0.0,,0 (SubOff1),,,,,,,,,,,,,,,,,
+Chemsdine Talbi,SUN,F,1,39.0,0.0,,,,,,,,0 (SubOff1),,,,,,,,,,,
+Eli Kroupi,BOU,F,1,26.0,0.0,,,,,,,,,,,,,0 (SubOn1),,0 (GAO1),2 (KP1),-2 (KP-1),,
+Habib Diarra,SUN,M,1,13.0,0.0,,,,,,,,,,,,,,,,0 (SubOn1),,,
+Ilia Gruev,LEE,M,1,10.0,0.0,,,,,,,,,,,,,,,,0 (SubOn1),,,
+Omar Marmoush,TOT,F,1,10.0,0.0,,,,,,,,,,,,,,,,0 (SubOn1),,,
+Sven Botman,NEW,D,1,2.0,0.0,,,,,,,,,,,,,,,,,,0 (SubOn1),
+Yasin Ayari,BHA,M,1,17.0,0.0,,,,,,,,,,,,,,,0 (SubOn1),,,,
+Yoane Wissa,NEW,F,1,2.0,0.0,,,,,,,,,,,,,,,,,,0 (SubOn1),
+Ephron Mason-Clark,COV,M,1,25.0,0.0,,,,,,,,,,,,,,0 (SubOn1),,,0 (GAO2),0 (GAO1),
+Brennan Johnson,EVE,F,1,2.0,0.0,,,,,,,,,,,,,,,,,,0 (SubOn1),
+Michael Svoboda,BHA,D,1,1.0,0.0,,,,,,,,,,,,,,,,,,0 (SubOn1),
+Emersonn,IPS,F,1,45.0,-0.25,0 (GAO1),0 (GAO1),0 (GAO1),-0.5 (DIS1),,,,,0.25,0 (SubOff1),,,,,,,,,
+Ruben Dias,MCI,D,1,90.0,-0.5,,1 (Int1),1 (AER1),1 (TkW1),0 (GAO1),,,0.25,1.25 (Int1),1 (TkW1),,,,,-4 (GAO1 YC1),-2 (GAO1),,,
+Danny Welbeck,CHE,F,1,40.0,-0.75,,,,,0 (SubOn1),,,1 (TkW1),-0.75 (TkW-1),-0.5 (DIS1 GAO1),,0 (GAO1),-0.5 (DIS1 SubOff1),,,,,,
+Abdoul Ouattara,IPS,D,1,90.0,-1.25,0.25 (GAO1),-1.75 (GAO1),-2 (GAO1),,1 (TkW1),,,,0.25,-2 (YC1),,,,2 (KP1),1 (Int1),,,,
+Jay da Silva,COV,D,1,64.0,-1.5,,,0 (GAO1),-2 (GAO1),0.5 (BS1 DIS1),,,1 (CoS1),1 (TkW1),-2 (GAO1),,,,0 (SubOff1),,,,,
+Kevin Schade,BRF,F,1,29.0,-1.75,,,,,,,,,,,,0 (SubOn1),0.5 (AER1),-2 (YC1),-0.5 (DIS1),0.25,,-0.5 (DIS1),0.5 (DIS-1)
+Jordan Henderson,CHE,M,1,24.0,-1.75,,,,,,,,,-1.75 (YC1),,,,0 (SubOn1),,,,0 (GAO1),,
+Adam Smith,BOU,D,1,63.0,-2.75,,0 (GAO1),,,,,,,0.25,-2 (GAO1),-2 (GAO1),2 (BS1 Int1),-1 (Int-1 SubOff1),,,,,,
+Ethan Pinnock,COV,D,1,90.0,-3.0,0.25,0.25,0.25 (GAO1),-2 (GAO1),0.25,,,,2 (AER1 TkW1),-2 (GAO1),,,2 (Int1 TkW1),,1 (Int1),,-3 (AER1 GAO2),-2 (GAO1),
+Stephen Mfuni,COV,D,1,90.0,-3.0,,,0 (GAO1),-1.75 (GAO1),,,1 (BS1),1 (Int1),1.5 (AER1),-2 (GAO1),,,,0.25,-0.5 (DIS1),1.25 (AER1),-3 (GAO2 Int1),-0.75 (AER1 GAO1),
+Pep Chavarria,CHE,D,1,90.0,-3.75,,,,,1 (Int1),,,,0.25,0 (GAO1),,-2 (GAO1),,,,,-2 (GAO1),-1 (BS1 YC1),
+Milan van Ewijk,COV,D,1,90.0,-7.5,0.25,,0 (GAO1),-2 (GAO1),1 (BS1),,,,-2 (YC1),-1 (AER1 GAO1),,,,,,1 (CoS1),-4 (GAO2),-2 (GAO1),1.25 (CoS1)

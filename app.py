@@ -1,10 +1,36 @@
+import re
 from pathlib import Path
- 
+
 import streamlit as st
 import streamlit.components.v1 as components
- 
+
+import minute_data
+
 st.set_page_config(page_title="Minute-by-minute Fantrax points", layout="wide")
- 
-html = Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8")
-components.html(html, height=3200, scrolling=True)
- 
+
+HERE = Path(__file__).parent
+DATA = HERE / "data"   # minute_breakdown_GWxx_5min.csv files, one per gameweek
+
+
+def replace_csv(html: str, block_id: str, csv_text: str) -> str:
+    """Swap the CSV inside <script type="text/csv" id="data-...">."""
+    pattern = re.compile(r'(<script type="text/csv" id="%s">\n)(.*?)(</script>)' % re.escape(block_id), re.S)
+    return pattern.sub(lambda m: m.group(1) + csv_text + m.group(3), html, count=1)
+
+
+@st.cache_data(show_spinner=False)
+def page(stamp: tuple) -> str:
+    """The dashboard with every gameweek in data/. `stamp` (file names, sizes and
+    times) makes the cache refresh when a new or updated file arrives."""
+    html = (HERE / "dashboard.html").read_text(encoding="utf-8")
+    files = minute_data.breakdown_files(str(DATA))
+    if not files:
+        return html   # no data folder yet: show the data already in the page
+    apps, evs = minute_data.build(files)
+    html = replace_csv(html, "data-appearances", minute_data.to_csv(apps, minute_data.APPEARANCE_FIELDS))
+    html = replace_csv(html, "data-events", minute_data.to_csv(evs, minute_data.EVENT_FIELDS))
+    return html
+
+
+stamp = tuple(sorted((p.name, p.stat().st_size, p.stat().st_mtime) for p in DATA.glob("*.csv"))) if DATA.exists() else ()
+components.html(page(stamp), height=3200, scrolling=True)
