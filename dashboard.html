@@ -2207,7 +2207,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
       <option value="auto">Auto (half the window)</option><option value="0">Any</option><option value="30">30</option><option value="60">60</option><option value="90">90</option><option value="180">180</option><option value="270">270</option>
     </select></label>
     <label class="mm-field">Rank by<select class="dash-select" id="mm-rank" aria-label="Rank by">
-      <option value="p90">Points per 90</option><option value="pts">Total points</option><option value="ppa">Points per appearance</option><option value="gp90">Est. ghost points per 90</option>
+      <option value="p90">Points per 90</option><option value="pts">Total points</option><option value="ppa">Points per appearance</option><option value="fps">Points per start</option><option value="gps">Est. ghost points per start</option><option value="gp90">Est. ghost points per 90</option>
     </select></label>
   </section>
 
@@ -2226,7 +2226,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
         <thead><tr>
           <th data-field="player">Player</th><th data-field="team">Team</th><th data-field="position">Pos</th>
           <th data-field="apps" class="mm-num">Apps</th><th data-field="starts" class="mm-num">Starts</th><th data-field="mins" class="mm-num">Mins</th>
-          <th data-field="total" class="mm-num">FPts</th><th data-field="p90" class="mm-num">Pts/90</th><th data-field="gp90" class="mm-num">GPts/90 (est.)</th>
+          <th data-field="total" class="mm-num">FPts</th><th data-field="fps" class="mm-num">FPts/start</th><th data-field="gps" class="mm-num">GPts/start (est.)</th><th data-field="p90" class="mm-num">Pts/90</th><th data-field="gp90" class="mm-num">GPts/90 (est.)</th>
           <th data-field="f45" class="mm-num">1st half /90</th><th data-field="l45" class="mm-num">2nd half /90</th><th data-field="l15" class="mm-num">Last 15 /90</th>
           <th data-field="late" class="mm-num">% pts after 60'</th><th data-field="exit" class="mm-num">Avg exit (starts)</th><th data-field="top">Most frequent stats</th>
         </tr></thead>
@@ -2256,7 +2256,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
       <p class="mm-muted">Ranked by the measure chosen above, among players with enough minutes in the window.</p>
       <div class="mm-scroll">
         <table class="mm-table" data-source="window_table" data-row-key="player">
-          <thead><tr><th data-field="player">Player</th><th data-field="team">Team</th><th data-field="position">Pos</th><th data-field="mins" class="mm-num">Mins</th><th data-field="pts" class="mm-num">Pts</th><th data-field="p90" class="mm-num">Pts/90</th><th data-field="ppa" class="mm-num">Pts/app</th><th data-field="gp90" class="mm-num">GPts/90</th><th data-field="top">Stats in window</th></tr></thead>
+          <thead><tr><th data-field="player">Player</th><th data-field="team">Team</th><th data-field="position">Pos</th><th data-field="mins" class="mm-num">Mins</th><th data-field="pts" class="mm-num">Pts</th><th data-field="p90" class="mm-num">Pts/90</th><th data-field="ppa" class="mm-num">Pts/app</th><th data-field="starts" class="mm-num">Starts</th><th data-field="fps" class="mm-num">Pts/start</th><th data-field="gps" class="mm-num">GPts/start</th><th data-field="gp90" class="mm-num">GPts/90</th><th data-field="top">Stats in window</th></tr></thead>
           <tbody data-draw="bestRows"></tbody>
         </table>
       </div>
@@ -2266,7 +2266,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
       <p class="mm-muted">Same players and measure, from the bottom. Negative numbers here are usually dispossessions, cards and goals conceded.</p>
       <div class="mm-scroll">
         <table class="mm-table" data-source="window_table" data-row-key="player">
-          <thead><tr><th data-field="player">Player</th><th data-field="team">Team</th><th data-field="position">Pos</th><th data-field="mins" class="mm-num">Mins</th><th data-field="pts" class="mm-num">Pts</th><th data-field="p90" class="mm-num">Pts/90</th><th data-field="ppa" class="mm-num">Pts/app</th><th data-field="gp90" class="mm-num">GPts/90</th><th data-field="top">Stats in window</th></tr></thead>
+          <thead><tr><th data-field="player">Player</th><th data-field="team">Team</th><th data-field="position">Pos</th><th data-field="mins" class="mm-num">Mins</th><th data-field="pts" class="mm-num">Pts</th><th data-field="p90" class="mm-num">Pts/90</th><th data-field="ppa" class="mm-num">Pts/app</th><th data-field="starts" class="mm-num">Starts</th><th data-field="fps" class="mm-num">Pts/start</th><th data-field="gps" class="mm-num">GPts/start</th><th data-field="gp90" class="mm-num">GPts/90</th><th data-field="top">Stats in window</th></tr></thead>
           <tbody data-draw="worstRows"></tbody>
         </table>
       </div>
@@ -2303,9 +2303,9 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
       </div>
       <div class="mm-card" id="ghost-card" data-embeddable>
         <h3>Ghost-point floors</h3>
-        <p>Points without goals, assists, clean sheets, goals conceded and cards, per 90. These repeat week to week more reliably than goals do.</p>
+        <p>Points without goals, assists, clean sheets, goals conceded and cards, per start (bench appearances left out). These repeat week to week more reliably than goals do, and per start is the number that holds up as gameweeks are added.</p>
         <table class="mm-table" data-source="insights" data-row-key="list,player">
-          <thead><tr><th data-field="player">Player</th><th data-field="team">Team</th><th data-field="value" class="mm-num">GPts/90</th><th data-field="detail">Detail</th></tr></thead>
+          <thead><tr><th data-field="player">Player</th><th data-field="team">Team</th><th data-field="value" class="mm-num">GPts/start</th><th data-field="detail">Detail</th></tr></thead>
           <tbody data-draw="ghostRows"></tbody>
         </table>
       </div>
@@ -2338,7 +2338,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
   <details id="notes">
     <summary>How the numbers are worked out</summary>
     <p>Each 5-minute bucket holds the points Fantrax added to a player between two snapshots, placed at the match minute when they appeared. Fantrax records stats a little behind play, so an event can land one bucket late. Minutes in a window come from when a player started and finished: starters from 0, subs from the end of the match backwards, and players who came on and went off from the middle of the bucket they came on in.</p>
-    <p>Ghost points (GPts) are estimated from the stat codes: points minus goals (10 for defenders, 9 otherwise), assists (7 for defenders, 6 otherwise), clean sheets (6 defenders, 1 midfielders), goals conceded (minus 2 for defenders), yellow cards (minus 2) and own goals (minus 6). They will differ slightly from the Bantah Board's GPts.</p>
+    <p>Ghost points (GPts) are estimated from the stat codes: points minus goals (10 for defenders, 9 otherwise), assists (7 for defenders, 6 otherwise), clean sheets (6 defenders, 1 midfielders), goals conceded (for defenders and keepers, nothing for the first in a match and minus 2 for each one after), yellow cards (minus 2) and own goals (minus 6). They will differ slightly from the Bantah Board's GPts.</p>
     <p>Goals conceded per block are the most goals conceded any one outfield player of that team was charged with in that bucket.</p>
   </details>
 </div>
@@ -2350,22 +2350,49 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
     'all': [0, 90, true, 'whole match'], '0-15': [0, 15, false, 'first 15 minutes'], '0-30': [0, 30, false, 'first 30 minutes'],
     '0-45': [0, 45, false, 'first half'], '45-90': [45, 90, false, 'second half'], '60-90': [60, 90, false, 'last 30 minutes'], '75-90': [75, 90, false, 'last 15 minutes']
   };
+  // Points that ghost points leave out. Goals conceded are handled separately (see
+  // ghostMap): defenders and keepers get 0 for the first and -2 for each one after.
   const VAL = {
-    D: { G: 10, A: 7, CS: 6, GAO: -2, YC: -2, OG: -6 },
-    M: { G: 9, A: 6, CS: 1, GAO: 0, YC: -2, OG: -6 },
-    F: { G: 9, A: 6, CS: 0, GAO: 0, YC: -2, OG: -6 }
+    G: { G: 10, A: 7, CS: 6, YC: -2, OG: -6 },
+    D: { G: 10, A: 7, CS: 6, YC: -2, OG: -6 },
+    M: { G: 9, A: 6, CS: 1, YC: -2, OG: -6 },
+    F: { G: 9, A: 6, CS: 0, YC: -2, OG: -6 }
   };
   function parse(s) {
     const out = {};
     String(s || '').replace(/([A-Za-z]+)(-?\d+)/g, (m, k, n) => { out[k] = (out[k] || 0) + Number(n); return m; });
     return out;
   }
-  function ghost(pos, pts, ev) {
+  function ghost(pos, pts, ev, gaPts) {
     const v = VAL[pos] || VAL.M;
-    let g = pts;
+    let g = pts - (gaPts || 0);
     for (const k of Object.keys(v)) g -= (ev[k] || 0) * v[k];
     return g;
   }
+  // Goals conceded cost defenders and keepers nothing for the first in a match and
+  // -2 for each one after, so the charge depends on how many came before. Walk each
+  // player's match in bucket order and give every event row its ghost points.
+  const GA_CHARGED = { D: 'GAO', G: 'GA' };
+  const charge = (n) => -2 * Math.max(0, n - 1);
+  const ghostCache = new WeakMap();
+  function ghostMap(events) {
+    if (ghostCache.has(events)) return ghostCache.get(events);
+    const out = new Map(), seen = new Map();
+    const order = events.slice().sort((x, y) => (num(x.gw) - num(y.gw)) || String(x.player).localeCompare(String(y.player)) || (num(x.bucket) - num(y.bucket)));
+    for (const e of order) {
+      const ev = parse(e.events), stat = GA_CHARGED[e.position];
+      let gaPts = 0;
+      if (stat && ev[stat]) {
+        const key = e.gw + '|' + e.player, before = seen.get(key) || 0, after = before + ev[stat];
+        gaPts = charge(after) - charge(before);
+        seen.set(key, after);
+      }
+      out.set(e, ghost(e.position, num(e.pts), ev, gaPts));
+    }
+    ghostCache.set(events, out);
+    return out;
+  }
+
   function overlap(s, e, a, b) { return Math.max(0, Math.min(e, b) - Math.max(s, a)); }
   function range(apps) {
     const list = Array.from(new Set(apps.map((r) => num(r.gw)))).sort((x, y) => x - y);
@@ -2398,22 +2425,23 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
     const b = names.has(p.b) && p.b !== a ? p.b : '';
     return [a, b].filter(Boolean);
   }
-  window.MM = { num, WINS, parse, ghost, overlap, range, win, topEvents, addEv, r1, r2, picks };
+  window.MM = { num, WINS, parse, ghost, ghostMap, overlap, range, win, topEvents, addEv, r1, r2, picks };
 })();
 
 dash.calc('window_table', {
   title: 'Players ranked in the chosen window',
-  description: 'Points, minutes and estimated ghost points inside the chosen match window and gameweeks, for players with enough minutes there, ranked by the chosen measure.',
+  description: 'Points, minutes and estimated ghost points inside the chosen match window and gameweeks, for players with enough minutes there, ranked by the chosen measure. Per-start figures count only matches the player started, divided by his starts.',
   inputs: ['appearances', 'events'],
   fn: (appearances, events) => {
-    const M = window.MM, p = dash.params(), R = M.range(appearances), [a, b, ft] = M.win();
-    const by = new Map();
+    const M = window.MM, p = dash.params(), R = M.range(appearances), [a, b, ft] = M.win(), GH = M.ghostMap(events);
+    const by = new Map(), started = new Set();
     for (const r of appearances) {
       const gw = M.num(r.gw);
       if (gw < R.lo || gw > R.hi) continue;
       if (p.pos && r.position !== p.pos) continue;
-      const o = by.get(r.player) || { player: r.player, team: r.team, position: r.position, apps: 0, mins: 0, pts: 0, gpts: 0, ev: {} };
+      const o = by.get(r.player) || { player: r.player, team: r.team, position: r.position, apps: 0, starts: 0, mins: 0, pts: 0, gpts: 0, sPts: 0, sGpts: 0, ev: {} };
       o.team = r.team; o.apps += 1;
+      if (r.started === 'yes') { o.starts += 1; started.add(r.gw + '|' + r.player); }
       o.mins += M.overlap(M.num(r.start), M.num(r.end), a, b);
       by.set(r.player, o);
     }
@@ -2423,8 +2451,9 @@ dash.calc('window_table', {
       const k = M.num(e.bucket);
       const inside = k >= 90 ? ft : (k >= a && k < b);
       if (!inside) continue;
-      const ev = M.parse(e.events), pts = M.num(e.pts);
-      o.pts += pts; o.gpts += M.ghost(e.position, pts, ev); M.addEv(o.ev, ev);
+      const ev = M.parse(e.events), pts = M.num(e.pts), g = GH.get(e);
+      o.pts += pts; o.gpts += g; M.addEv(o.ev, ev);
+      if (started.has(e.gw + '|' + e.player)) { o.sPts += pts; o.sGpts += g; }
     }
     const minm = (p.minm === 'auto' || p.minm == null || p.minm === '') ? (b - a) / 2 : +p.minm;
     const rows = [];
@@ -2433,9 +2462,12 @@ dash.calc('window_table', {
       const row = {
         player: o.player, team: o.team, position: o.position, apps: o.apps, mins: Math.round(o.mins),
         pts: M.r2(o.pts), p90: M.r1(o.pts / o.mins * 90), ppa: M.r1(o.pts / o.apps), gp90: M.r1(o.gpts / o.mins * 90),
+        starts: o.starts, fps: o.starts ? M.r2(o.sPts / o.starts) : null, gps: o.starts ? M.r2(o.sGpts / o.starts) : null,
         top: M.topEvents(o.ev, 4)
       };
       row.rank = row[p.rank] !== undefined && p.rank !== 'top' ? row[p.rank] : row.p90;
+      // Ranking per start leaves out players who only came off the bench.
+      if (row.rank === null) continue;
       rows.push(row);
     }
     rows.sort((x, y) => (y.rank - x.rank) || (y.pts - x.pts));
@@ -2476,21 +2508,23 @@ dash.calc('profile', {
 
 dash.calc('profile_stats', {
   title: 'Summary for the chosen players',
-  description: 'Appearances, minutes, points and points per 90 in each half and the last 15 minutes, share of points after 60 minutes and average exit minute when starting, for the player(s) picked in the player view.',
+  description: 'Appearances, minutes, points per start and estimated ghost points per start (matches started only, divided by starts), points per 90 in each half and the last 15 minutes, share of points after 60 minutes and average exit minute when starting, for the player(s) picked in the player view.',
   inputs: ['appearances', 'events'],
   fn: (appearances, events) => {
-    const M = window.MM, R = M.range(appearances), names = M.picks(appearances, events, R);
+    const M = window.MM, R = M.range(appearances), names = M.picks(appearances, events, R), GH = M.ghostMap(events);
     const rows = [];
     for (const name of names) {
       const apps = appearances.filter((r) => r.player === name && M.num(r.gw) >= R.lo && M.num(r.gw) <= R.hi);
       if (!apps.length) continue;
       const mins = (a, b) => apps.reduce((s, r) => s + M.overlap(M.num(r.start), M.num(r.end), a, b), 0);
       const pts = { all: 0, h1: 0, h2: 0, l15: 0, late: 0, reg: 0 };
-      let gpts = 0; const ev = {};
+      const startedGws = new Set(apps.filter((r) => r.started === 'yes').map((r) => String(r.gw)));
+      let gpts = 0, sPts = 0, sGpts = 0; const ev = {};
       for (const e of events) {
         if (e.player !== name || M.num(e.gw) < R.lo || M.num(e.gw) > R.hi) continue;
-        const k = M.num(e.bucket), v = M.num(e.pts), parsed = M.parse(e.events);
-        pts.all += v; gpts += M.ghost(e.position, v, parsed); M.addEv(ev, parsed);
+        const k = M.num(e.bucket), v = M.num(e.pts), parsed = M.parse(e.events), g = GH.get(e);
+        pts.all += v; gpts += g; M.addEv(ev, parsed);
+        if (startedGws.has(String(e.gw))) { sPts += v; sGpts += g; }
         if (k < 90) pts.reg += v;
         if (k < 45) pts.h1 += v;
         if (k >= 45 && k < 90) pts.h2 += v;
@@ -2502,7 +2536,8 @@ dash.calc('profile_stats', {
       const last = apps[apps.length - 1];
       rows.push({
         player: name, team: last.team, position: last.position, apps: apps.length, starts: starts.length, mins: Math.round(total),
-        total: M.r2(pts.all), p90: total ? M.r1(pts.all / total * 90) : null, gp90: total ? M.r1(gpts / total * 90) : null,
+        total: M.r2(pts.all), fps: starts.length ? M.r2(sPts / starts.length) : null, gps: starts.length ? M.r2(sGpts / starts.length) : null,
+        p90: total ? M.r1(pts.all / total * 90) : null, gp90: total ? M.r1(gpts / total * 90) : null,
         f45: m1 ? M.r1(pts.h1 / m1 * 90) : null, l45: m2 ? M.r1(pts.h2 / m2 * 90) : null, l15: m15 ? M.r1(pts.l15 / m15 * 90) : null,
         late: pts.reg > 0 ? Math.min(100, Math.round(pts.late / pts.reg * 100)) : null,
         exit: starts.length ? Math.round(starts.reduce((s, r) => s + M.num(r.end), 0) / starts.length) : null,
@@ -2518,15 +2553,15 @@ dash.calc('insights', {
   description: 'Four short lists from whole matches in the chosen gameweeks and position: share of points after 60 minutes, average exit minute of starters, points per 90 off the bench, and estimated ghost points per 90.',
   inputs: ['appearances', 'events'],
   fn: (appearances, events) => {
-    const M = window.MM, p = dash.params(), R = M.range(appearances);
+    const M = window.MM, p = dash.params(), R = M.range(appearances), GH = M.ghostMap(events);
     const by = new Map();
     const inRange = (r) => M.num(r.gw) >= R.lo && M.num(r.gw) <= R.hi && (!p.pos || r.position === p.pos);
-    const subApp = new Set();
+    const subApp = new Set(), startApp = new Set();
     for (const r of appearances) {
       if (!inRange(r)) continue;
-      const o = by.get(r.player) || { player: r.player, team: r.team, apps: 0, starts: 0, mins: 0, exitSum: 0, subApps: 0, subMins: 0, subPts: 0, reg: 0, late: 0, all: 0, gpts: 0 };
+      const o = by.get(r.player) || { player: r.player, team: r.team, apps: 0, starts: 0, mins: 0, exitSum: 0, subApps: 0, subMins: 0, subPts: 0, reg: 0, late: 0, all: 0, gpts: 0, sGpts: 0 };
       o.team = r.team; o.apps += 1; o.mins += M.num(r.minutes);
-      if (r.started === 'yes') { o.starts += 1; o.exitSum += M.num(r.end); }
+      if (r.started === 'yes') { o.starts += 1; o.exitSum += M.num(r.end); startApp.add(r.gw + '|' + r.player); }
       else { o.subApps += 1; o.subMins += M.num(r.minutes); subApp.add(r.gw + '|' + r.player); }
       by.set(r.player, o);
     }
@@ -2534,7 +2569,9 @@ dash.calc('insights', {
       const o = by.get(e.player);
       if (!o || M.num(e.gw) < R.lo || M.num(e.gw) > R.hi) continue;
       const k = M.num(e.bucket), v = M.num(e.pts);
-      o.all += v; o.gpts += M.ghost(e.position, v, M.parse(e.events));
+      const g = GH.get(e);
+      o.all += v; o.gpts += g;
+      if (startApp.has(e.gw + '|' + e.player)) o.sGpts += g;
       if (k < 90) o.reg += v;
       if (k >= 60 && k < 90) o.late += v;
       if (subApp.has(e.gw + '|' + e.player)) o.subPts += v;
@@ -2547,8 +2584,8 @@ dash.calc('insights', {
       (o) => Math.round(o.exitSum / o.starts), (o) => M.r1(o.all / Math.max(o.mins, 1) * 90) + ' pts/90 while on');
     push('sub', all.filter((o) => o.subApps > 0 && o.subMins >= 15).sort((x, y) => y.subPts / y.subMins - x.subPts / x.subMins),
       (o) => M.r1(o.subPts / o.subMins * 90), (o) => M.r2(o.subPts) + ' pts in ' + Math.round(o.subMins) + ' mins off the bench');
-    push('ghost', all.filter((o) => o.mins >= 60).sort((x, y) => y.gpts / y.mins - x.gpts / x.mins),
-      (o) => M.r1(o.gpts / o.mins * 90), (o) => M.r1(o.gpts) + ' est. GPts in ' + Math.round(o.mins) + ' mins');
+    push('ghost', all.filter((o) => o.starts > 0).sort((x, y) => (y.sGpts / y.starts) - (x.sGpts / x.starts)),
+      (o) => M.r2(o.sGpts / o.starts), (o) => o.starts + (o.starts === 1 ? ' start' : ' starts') + ', ' + M.r1(o.gpts / Math.max(o.mins, 1) * 90) + ' GPts/90');
     return out;
   }
 });
@@ -2584,7 +2621,7 @@ dash.calc('team_timing', {
 
 <script>
 (function () {
-  const RANK_LABEL = { p90: 'points per 90', pts: 'points', ppa: 'points per appearance', gp90: 'estimated ghost points per 90' };
+  const RANK_LABEL = { p90: 'points per 90', pts: 'points', ppa: 'points per appearance', gp90: 'estimated ghost points per 90', fps: 'points per start', gps: 'estimated ghost points per start' };
   const fmt1 = d3.format('.1f');
   const fmtPts = (v) => (v === null || v === undefined || v === '' ? '—' : (Math.round(v * 100) % 100 === 0 ? String(Math.round(v)) : String(Math.round(v * 100) / 100)));
   const show = (v, f) => (v === null || v === undefined || v === '' ? '—' : (f ? f(v) : String(v)));
@@ -2647,12 +2684,12 @@ dash.calc('team_timing', {
   // Player summary
   dash.draw('statsRows', (tb) => {
     const d = dash.data('profile_stats');
-    if (d.status === 'error') return fail(tb, 15, 'The player data did not load.');
+    if (d.status === 'error') return fail(tb, 17, 'The player data did not load.');
     if (d.status !== 'ok') return tb.replaceChildren();
     tb.replaceChildren(...d.data.map((r, i) => {
       const tr = document.createElement('tr');
       const cells = [
-        [r.player], [r.team], [r.position], [r.apps, 1], [r.starts, 1], [r.mins, 1], [fmtPts(r.total), 1], [show(r.p90, fmt1), 1], [show(r.gp90, fmt1), 1],
+        [r.player], [r.team], [r.position], [r.apps, 1], [r.starts, 1], [r.mins, 1], [fmtPts(r.total), 1], [show(r.fps, fmtPts), 1], [show(r.gps, fmtPts), 1], [show(r.p90, fmt1), 1], [show(r.gp90, fmt1), 1],
         [show(r.f45, fmt1), 1], [show(r.l45, fmt1), 1], [show(r.l15, fmt1), 1], [show(r.late), 1], [show(r.exit), 1], [r.top || '—']
       ];
       cells.forEach(([v, n], j) => {
@@ -2772,7 +2809,7 @@ dash.calc('team_timing', {
       const tr = document.createElement('tr');
       tr.className = 'mm-click'; tr.dataset.key = encodeURIComponent(r.player);
       tr.tabIndex = 0;
-      [[r.player], [r.team], [r.position], [r.mins, 1], [fmtPts(r.pts), 1], [fmt1(r.p90), 1], [fmt1(r.ppa), 1], [fmt1(r.gp90), 1], [r.top || '—']].forEach(([v, n]) => {
+      [[r.player], [r.team], [r.position], [r.mins, 1], [fmtPts(r.pts), 1], [fmt1(r.p90), 1], [fmt1(r.ppa), 1], [r.starts, 1], [show(r.fps, fmtPts), 1], [show(r.gps, fmtPts), 1], [fmt1(r.gp90), 1], [r.top || '—']].forEach(([v, n]) => {
         const td = document.createElement('td'); td.textContent = String(v); if (n) td.className = 'mm-num'; tr.appendChild(td);
       });
       tr.addEventListener('click', () => window.MMview.loadPlayer(r.player));
@@ -2782,16 +2819,16 @@ dash.calc('team_timing', {
   }
   dash.draw('bestRows', (tb) => {
     const d = dash.data('window_table');
-    if (d.status === 'error') return fail(tb, 9, 'The player data did not load.');
+    if (d.status === 'error') return fail(tb, 12, 'The player data did not load.');
     if (d.status !== 'ok') return tb.replaceChildren();
-    if (!d.data.length) return fail(tb, 9, 'Nobody has enough minutes in this window. Lower the minimum minutes.');
+    if (!d.data.length) return fail(tb, 12, 'Nobody has enough minutes in this window. Lower the minimum minutes.');
     board(tb, d.data.slice(0, 12));
   });
   dash.draw('worstRows', (tb) => {
     const d = dash.data('window_table');
-    if (d.status === 'error') return fail(tb, 9, 'The player data did not load.');
+    if (d.status === 'error') return fail(tb, 12, 'The player data did not load.');
     if (d.status !== 'ok') return tb.replaceChildren();
-    if (!d.data.length) return fail(tb, 9, 'Nobody has enough minutes in this window. Lower the minimum minutes.');
+    if (!d.data.length) return fail(tb, 12, 'Nobody has enough minutes in this window. Lower the minimum minutes.');
     board(tb, d.data.slice(-12).reverse());
   });
 
@@ -2816,7 +2853,7 @@ dash.calc('team_timing', {
   insight('lateRows', 'late', (v) => String(v));
   insight('hookRows', 'hook', (v) => String(v));
   insight('subRows', 'sub', fmt1);
-  insight('ghostRows', 'ghost', fmt1);
+  insight('ghostRows', 'ghost', fmtPts);
 
   // Team timing
   function timing(name, pre) {
