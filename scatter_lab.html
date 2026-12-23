@@ -449,7 +449,10 @@ PLACEHOLDER
       .on('pointerenter', (ev, d) => {
         tip.replaceChildren();
         const b = document.createElement('b'); b.textContent = d.Player; tip.append(b);
-        const lines = [`${d.Team} · ${d.Pos} · ${d.Starts} starts, ${d.Min} min`, `${cfg.xl}: ${f2(d[cfg.x])}`, `${cfg.yl}: ${f2(d[cfg.y])}`, `FPts/start ${f2(d.PPS)} · GPts/start ${f2(d.GPPS)}`];
+        const lines = [`${d.Team} · ${d.Pos} · ${d.Starts} starts, ${d.Min} min`, `${cfg.xl}: ${f2(d[cfg.x])}`, `${cfg.yl}: ${f2(d[cfg.y])}`];
+        // Add the per-start points this chart's axes don't already show.
+        const rest = [['PPS', 'FPts/start'], ['GPPS', 'GPts/start']].filter(([k]) => k !== cfg.x && k !== cfg.y).map(([k, l]) => `${l} ${f2(d[k])}`);
+        if (rest.length) lines.push(rest.join(' · '));
         if (cfg.more) lines.splice(2, 0, cfg.more(d));
         lines.forEach(t => { const dv = document.createElement('div'); dv.textContent = t; tip.append(dv); });
         tip.hidden = false;
