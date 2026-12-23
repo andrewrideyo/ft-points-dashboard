@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fantrax scatter lab</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+/* Stand-in for the claude.ai dashboard runtime, so this file runs anywhere. */
+(function () {
+  const SRC = {}, CALCS = {}, DRAWS = [], ONDATA = [], cache = {};
+  let params = { gwFrom: 1, gwTo: 99, pos: '', minStarts: 5, pin: '' };
+  const parseCsv = (id) => {
+    const el = document.getElementById('data-' + id);
+    const rows = d3.csvParse(el.textContent.trim());
+    rows.forEach((r) => { for (const k in r) if (r[k] === '') r[k] = null; });
+    return rows;
+  };
+  window.dash = {
+    colors: ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'],
+    data(id) {
+      if (SRC[id] === undefined && document.getElementById('data-' + id)) SRC[id] = parseCsv(id);
+      if (SRC[id]) return { status: 'ok', data: SRC[id], columns: SRC[id].columns, message: '', refreshing: false, truncated: false };
+      const c = CALCS[id];
+      if (!c) return { status: 'missing', data: [], message: 'No source ' + id };
+      if (!(id in cache)) {
+        const ins = c.inputs.map((i) => { const d = dash.data(i); return d.data; });
+        try { cache[id] = c.fn(...ins); } catch (e) { console.error(id, e); cache[id] = null; }
+      }
+      return { status: cache[id] === null ? 'error' : 'ok', data: cache[id] ?? [], refreshing: false, truncated: false };
+    },
+    calc(id, def) { CALCS[id] = def; },
+    loader() {},
+    draw(name, fn) {
+      if (fn === undefined) return render(name);
+      DRAWS.push({ name, fn, made: new WeakMap() });
+    },
+    onData(fn) { ONDATA.push(fn); },
+    params() { return { ...params }; },
+    setParams(o) { params = { ...params, ...o }; for (const k in cache) delete cache[k]; render(); },
+    resetParams() { params = {}; for (const k in cache) delete cache[k]; render(); },
+    setLink() {}, refresh() {},
+  };
+  function render(only) {
+    if (!only) ONDATA.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
+    DRAWS.forEach((d) => {
+      if (only && d.name !== only) return;
+      document.querySelectorAll('[data-draw="' + d.name + '"]').forEach((el) => {
+        try {
+          if (typeof d.fn === 'function') d.fn(el);
+          else {
+            if (!d.made.has(el)) { el.replaceChildren(); d.made.set(el, d.fn.mount ? d.fn.mount(el) : undefined); }
+            d.fn.update && d.fn.update(el, d.made.get(el));
+          }
+        } catch (e) { console.error(d.name, e); }
+        el.classList.remove('dash-skeleton');
+      });
+    });
+  }
+  window.__dashRender = render;
+  let w = 0, t;
+  addEventListener('resize', () => { if (innerWidth === w) return; w = innerWidth; clearTimeout(t); t = setTimeout(render, 120); });
+  addEventListener('DOMContentLoaded', () => { w = innerWidth; render(); });
+})();
+
+</script>
+<style>
+:root { --color-fg:#101418; --color-fg-muted:#5b6672; --color-bg:#ffffff; --color-panel:#f2f4f5; --color-border-line:#e1e5e8;
+  --color-ok:#1a7f37; --color-bad:#c62828; --cds-chart-axis:#9aa3ab; --cds-chart-grid:#eceff1; --cds-chart-reference:#8a939b;
+  --cds-text-secondary:#5b6672; --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:16px; --cds-gap-lg:24px; --cds-gap-xl:40px; }
+html, body { margin:0; background:var(--color-bg); color:var(--color-fg); }
+body { padding: 24px clamp(14px, 3vw, 32px) 48px; }
+.mm { max-width: 1240px; margin: 0 auto; }
+.dash-select { font: inherit; font-size: 15px; color: var(--color-fg); background-color: var(--color-bg); border: 1px solid var(--color-fg-muted); border-radius: 3px; padding: 8px 10px; min-height: 42px; }
+:root { --font-anthropic-serif: Georgia, 'Times New Roman', serif; --cds-font-size-caption:13px; --cds-font-size-body:15px; --cds-font-size-heading:18px; --cds-font-size-title:30px;
+  --cds-font-weight-medium:600; --cds-pad-lg:18px; --cds-radius:6px; --cds-surface-popover:#ffffff; --cds-border:#d5dade; --cds-shadow-popover:0 4px 14px rgba(0,0,0,.12); }
+body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+</style>
+</head>
+<body>
+<script type="text/csv" id="data-gw_rows">
+PLACEHOLDER
+</script>
+<div class="mm">
+<style>
+.fsl{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.fsl-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.fsl-lede{margin:0;color:var(--color-fg)}
+.fsl-sub{margin:0;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.fsl-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:flex-end}
+.fsl-controls label{display:flex;flex-direction:column;gap:var(--cds-gap-xs);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fsl-input{font:inherit;font-size:var(--cds-font-size-body);padding:6px 8px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-bg);color:var(--color-fg);min-width:200px}
+.fsl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:var(--cds-gap-lg)}
+.fsl-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0}
+.fsl-card h2{margin:0;font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)}
+.fsl-card p{margin:0}
+.fsl-why{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.fsl-axis{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
+.fsl-chart{position:relative;min-height:340px;width:100%}
+.fsl-chart svg{display:block;width:100%}
+.fsl-chart .tick text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.fsl-chart .domain,.fsl-chart .tick line{stroke:var(--cds-chart-axis)}
+.fsl-chart .grid line{stroke:var(--cds-chart-grid)}
+.fsl-chart .avg{stroke:var(--cds-chart-reference);stroke-dasharray:4 4}
+.fsl-chart .lbl{font-size:11px;fill:var(--color-fg);paint-order:stroke;stroke:var(--color-panel);stroke-width:3px;pointer-events:none}
+.fsl-chart .lbl.pin{font-weight:600}
+.fsl-chart .dot{cursor:pointer}
+.fsl-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);line-height:1.4;max-width:240px;z-index:2}
+.fsl-tip b{font-weight:600}
+.fsl-quads{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--cds-gap-xs) var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0;padding:0;list-style:none}
+.fsl-quads b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.fsl-legend{display:flex;gap:var(--cds-gap-md);flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fsl-sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.fsl-err{color:var(--color-bad)}
+.fsl-notes summary{cursor:pointer}
+.fsl-notes{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fsl-notes ul{margin:var(--cds-gap-sm) 0 0;padding-left:1.2em}
+@media print{.fsl-card{break-inside:avoid}}
+</style>
+
+<div class="fsl">
+  <header id="intro">
+    <h1 class="fsl-title">Fantrax scatter lab, 2026/27</h1>
+    <p class="fsl-lede" id="takeaway">Over GW<span data-draw="gwfrom">—</span>–<span data-draw="gwto">—</span>, the player owed the most points is <b data-draw="buyname" data-source="players" data-field="Player">—</b> (<span data-draw="buyowed" data-source="players" data-field="OwedPS">—</span> XXPts above FPts per start), and the one running furthest ahead of his numbers is <b data-draw="hotname" data-source="players" data-field="Player">—</b> (<span data-draw="hotowed" data-source="players" data-field="OwedPS">—</span> per start).</p>
+    <p class="fsl-sub">Default Fantrax scoring, from The Draft Society scouting app's By Gameweek tables. Per-start numbers count only matches a player started; per-90 numbers use all his minutes.</p>
+  </header>
+
+  <div class="fsl-controls" id="controls">
+    <label>From
+      <select class="dash-select" id="gwFrom" aria-label="From gameweek">
+      </select>
+    </label>
+    <label>To
+      <select class="dash-select" id="gwTo" aria-label="To gameweek">
+      </select>
+    </label>
+    <label>Position
+      <select class="dash-select" id="pos" aria-label="Position">
+        <option value="">All outfield</option><option value="D">Defenders</option><option value="M">Midfielders</option><option value="F">Forwards</option>
+      </select>
+    </label>
+    <label>Minimum starts
+      <select class="dash-select" id="minStarts" aria-label="Minimum starts">
+        <option>1</option><option>3</option><option>5</option><option>8</option><option>10</option>
+      </select>
+    </label>
+    <label>Highlight players (comma-separated)
+      <input class="fsl-input" id="pin" list="fsl-players" placeholder="e.g. Gross, De Cuyper" aria-label="Highlight players">
+      <datalist id="fsl-players" data-draw="playerlist" data-source="players"></datalist>
+    </label>
+  </div>
+
+  <div class="fsl-legend" id="legend">
+    <span><i class="fsl-sw" data-sw="D"></i>Defender</span>
+    <span><i class="fsl-sw" data-sw="M"></i>Midfielder</span>
+    <span><i class="fsl-sw" data-sw="F"></i>Forward</span>
+    <span><i class="fsl-sw" data-sw="pin"></i>Highlighted</span>
+    <span>Dashed lines = average of the players shown</span>
+  </div>
+
+  <div class="fsl-grid">
+    <section class="fsl-card" id="owed" data-embeddable>
+      <h2>Who is owed points?</h2>
+      <p class="fsl-why">Key passes per 90 against XXPts minus FPts per start. Above the line, a player has scored fewer points than his underlying numbers say.</p>
+      <p class="fsl-axis">↑ XXPts − FPts per start (owed points)</p>
+      <div class="fsl-chart" data-draw="chart-owed" data-source="players"></div>
+      <p class="fsl-axis">→ Key passes per 90</p>
+      <ul class="fsl-quads">
+        <li><b>Top right:</b> creating and unlucky. Buy low.</li>
+        <li><b>Top left:</b> unlucky, but the creation isn't there either.</li>
+        <li><b>Bottom right:</b> creating and cashing in.</li>
+        <li><b>Bottom left:</b> scoring above his numbers without making chances. Sell high.</li>
+      </ul>
+    </section>
+
+    <section class="fsl-card" id="floor" data-embeddable>
+      <h2>Floor or fireworks?</h2>
+      <p class="fsl-why">Ghost points per start against FPts per start. The gap between them is what goals, assists and clean sheets added.</p>
+      <p class="fsl-axis">↑ FPts per start</p>
+      <div class="fsl-chart" data-draw="chart-floor" data-source="players"></div>
+      <p class="fsl-axis">→ Ghost points (GPts) per start</p>
+      <ul class="fsl-quads">
+        <li><b>Top right:</b> high floor and high output. The keepers.</li>
+        <li><b>Top left:</b> points leaning on goals and assists. Expect swings.</li>
+        <li><b>Bottom right:</b> a steady floor that results haven't topped up yet.</li>
+        <li><b>Bottom left:</b> neither. Streaming material at best.</li>
+      </ul>
+    </section>
+
+    <section class="fsl-card" id="cleartrap" data-embeddable>
+      <h2>The clearance trap (defenders)</h2>
+      <p class="fsl-why">Clearances are worth 0.25 FPts and a defender's aerial win is worth 1. A busy centre-back without the aerials scores less than he looks.</p>
+      <p class="fsl-axis">↑ Aerials won per 90</p>
+      <div class="fsl-chart" data-draw="chart-cleartrap" data-source="players"></div>
+      <p class="fsl-axis">→ Clearances per 90</p>
+      <ul class="fsl-quads">
+        <li><b>Top right:</b> busy and winning in the air. The floor guys.</li>
+        <li><b>Top left:</b> aerial points without the clearance volume.</li>
+        <li><b>Bottom right:</b> the trap. Volume that Fantrax barely pays for.</li>
+        <li><b>Bottom left:</b> quiet defenders.</li>
+      </ul>
+    </section>
+
+    <section class="fsl-card" id="defeng" data-embeddable>
+      <h2>Defensive ghost-point engine</h2>
+      <p class="fsl-why">Tackles won, interceptions and blocked shots (1 FPt each) per 90, against ghost points per start. Defenders and midfielders.</p>
+      <p class="fsl-axis">↑ Ghost points (GPts) per start</p>
+      <div class="fsl-chart" data-draw="chart-defeng" data-source="players"></div>
+      <p class="fsl-axis">→ TkW + Int + BS per 90</p>
+      <ul class="fsl-quads">
+        <li><b>Top right:</b> defensive actions turning into a real floor.</li>
+        <li><b>Top left:</b> the floor comes from elsewhere (aerials, key passes, crosses).</li>
+        <li><b>Bottom right:</b> plenty of 1-point actions, little else.</li>
+        <li><b>Bottom left:</b> low-floor players.</li>
+      </ul>
+    </section>
+
+    <section class="fsl-card" id="create" data-embeddable>
+      <h2>Volume or quality of creation?</h2>
+      <p class="fsl-why">Key passes per 90 (2 FPts each) against expected assists per 90. Volume pays every week; xA is where the 6-7 point assists come from.</p>
+      <p class="fsl-axis">↑ xA per 90</p>
+      <div class="fsl-chart" data-draw="chart-create" data-source="players"></div>
+      <p class="fsl-axis">→ Key passes per 90</p>
+      <ul class="fsl-quads">
+        <li><b>Top right:</b> lots of chances, and good ones.</li>
+        <li><b>Top left:</b> few chances, but big ones.</li>
+        <li><b>Bottom right:</b> volume of low-value passes. Fine for the floor.</li>
+        <li><b>Bottom left:</b> not a creator.</li>
+      </ul>
+    </section>
+
+    <section class="fsl-card" id="dribble" data-embeddable>
+      <h2>Do his dribbles pay?</h2>
+      <p class="fsl-why">Successful dribbles (+1 FPt) against times dispossessed (−0.5 FPts), per 90. Above the line the dispossessions cost more than they look.</p>
+      <p class="fsl-axis">↑ Dispossessed per 90</p>
+      <div class="fsl-chart" data-draw="chart-dribble" data-source="players"></div>
+      <p class="fsl-axis">→ Successful dribbles (CoS) per 90</p>
+      <ul class="fsl-quads">
+        <li><b>Top right:</b> high-volume carriers who give some of it back.</li>
+        <li><b>Top left:</b> losing the ball without the dribble points.</li>
+        <li><b>Bottom right:</b> clean dribblers. Net positive.</li>
+        <li><b>Bottom left:</b> not a dribbler.</li>
+      </ul>
+    </section>
+
+    <section class="fsl-card" id="finish" data-embeddable>
+      <h2>Finishing luck (midfielders and forwards)</h2>
+      <p class="fsl-why">Expected goals per 90 against goals per 90. Above the diagonal a player is scoring more than his chances suggest.</p>
+      <p class="fsl-axis">↑ Goals per 90</p>
+      <div class="fsl-chart" data-draw="chart-finish" data-source="players"></div>
+      <p class="fsl-axis">→ xG per 90 (dotted diagonal = goals equal xG)</p>
+      <ul class="fsl-quads">
+        <li><b>Above the diagonal:</b> finishing hot. Goal points may cool off.</li>
+        <li><b>Below the diagonal:</b> getting the chances, not the goals. Buy low.</li>
+      </ul>
+    </section>
+  </div>
+
+  <details class="fsl-notes" id="notes">
+    <summary>How these numbers are worked out</summary>
+    <ul>
+      <li>Rows are each player's Fantrax line for each gameweek he played in, 2026/27, from <code>data/fantrax_gw_2026-27.csv</code> (exported from The Draft Society scouting app's By Gameweek page). This file currently runs to GW<span id="maxgw">—</span>.</li>
+      <li>FPts, GPts and XXPts per start = the points from matches he started, divided by his starts. Bench appearances are left out.</li>
+      <li>Owed points = XXPts per start minus FPts per start. XXPts puts goals, assists, clean sheets and ghost points at expected value.</li>
+      <li>Per-90 figures use every minute he played, starts and sub appearances.</li>
+      <li>Keepers are left out: none of these stats describe what earns them points.</li>
+      <li>GW3 has two rows with missing cells in the app (Tyrick Mitchell and Cody Gakpo). The club is the one the app lists now; about 70 players who have since left or barely played have no club shown.</li>
+      <li>Labels go on the players furthest from the average, plus anyone you highlight. Point at a dot for its numbers.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(function(){
+  const COLS = ['GS','Min','FPts','GPts','XXPts','G','AT','xG','xA','KP','SOT','CoS','TkW','Int','CLR','AER','BS','ACNC','DIS'];
+  dash.calc('players', {
+    inputs: ['gw_rows'],
+    title: 'Players over the chosen gameweeks',
+    description: 'Each outfield player\'s totals across the chosen gameweeks, turned into per-start and per-90 rates.',
+    fn: (gw_rows) => {
+      const p = dash.params();
+      const maxGw = d3.max(gw_rows, r => +r.GW) || 1;
+      let from = Math.max(1, +p.gwFrom || 1), to = Math.min(maxGw, +p.gwTo || maxGw);
+      if (from > to) { const t = from; from = to; to = t; }
+      const by = new Map();
+      for (const r of gw_rows) {
+        const gw = +r.GW;
+        if (!(gw >= from && gw <= to) || r.Pos === 'G') continue;
+        let a = by.get(r.Player);
+        if (!a) { a = {Player: r.Player, Pos: r.Pos, Team: r.Team || '—', apps: 0, sF: 0, sG: 0, sX: 0, lastGw: 0}; COLS.forEach(c => a[c] = 0); by.set(r.Player, a); }
+        a.apps += 1;
+        if (gw >= a.lastGw) { a.lastGw = gw; a.Pos = r.Pos; if (r.Team) a.Team = r.Team; }
+        COLS.forEach(c => { const v = +r[c]; if (isFinite(v)) a[c] += v; });
+        if (+r.GS === 1) { a.sF += +r.FPts || 0; a.sG += +r.GPts || 0; a.sX += +r.XXPts || 0; }
+      }
+      const rd = v => Math.round(v * 100) / 100;
+      const out = [];
+      for (const a of by.values()) {
+        if (a.Min <= 0) continue;
+        const n = a.Min / 90, st = a.GS;
+        out.push({
+          Player: a.Player, Pos: a.Pos, Team: a.Team, Starts: st, Apps: a.apps, Min: a.Min,
+          FPts: rd(a.FPts),
+          PPS: st ? rd(a.sF / st) : null, GPPS: st ? rd(a.sG / st) : null, XXPPS: st ? rd(a.sX / st) : null,
+          OwedPS: st ? rd((a.sX - a.sF) / st) : null,
+          KP90: rd(a.KP / n), xA90: rd(a.xA / n), xG90: rd(a.xG / n), G90: rd(a.G / n),
+          CLR90: rd(a.CLR / n), AER90: rd(a.AER / n), DEF90: rd((a.TkW + a.Int + a.BS) / n),
+          CoS90: rd(a.CoS / n), DIS90: rd(a.DIS / n)
+        });
+      }
+      out.sort((x, y) => d3.ascending(x.Player, y.Player));
+      return out;
+    }
+  });
+
+  const POSC = {D: () => dash.colors[0], M: () => dash.colors[1], F: () => dash.colors[2], pin: () => dash.colors[3]};
+  document.querySelectorAll('[data-sw]').forEach(el => { el.style.background = POSC[el.dataset.sw](); });
+
+  const ctrlIds = ['gwFrom', 'gwTo', 'pos', 'minStarts'];
+  const ROWS = dash.data('gw_rows').data;
+  const MAXGW = d3.max(ROWS, r => +r.GW) || 1;
+  document.querySelectorAll('#maxgw').forEach(el => { el.textContent = MAXGW; });
+  ['gwFrom', 'gwTo'].forEach(id => document.querySelectorAll('#' + id).forEach(el => {
+    el.replaceChildren(...d3.range(1, MAXGW + 1).map(g => new Option(g)));
+  }));
+  const DEF = {gwFrom: 1, gwTo: MAXGW, pos: '', minStarts: 5, pin: ''};
+  const cur = () => { const o = Object.assign({}, DEF, dash.params()); o.gwFrom = Math.max(1, Math.min(MAXGW, +o.gwFrom || 1)); o.gwTo = Math.max(1, Math.min(MAXGW, +o.gwTo || MAXGW)); return o; };
+  ctrlIds.forEach(id => document.querySelectorAll('#' + id).forEach(el => {
+    el.addEventListener('change', () => {
+      const v = id === 'pos' ? (el.value || '') : Number(el.value);
+      dash.setParams({[id]: v});
+    });
+  }));
+  document.querySelectorAll('#pin').forEach(el => {
+    let t;
+    el.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => dash.setParams({pin: el.value}), 250); });
+  });
+  dash.onData(() => {
+    const p = cur();
+    ctrlIds.forEach(id => document.querySelectorAll('#' + id).forEach(el => { if (document.activeElement !== el) el.value = String(p[id]); }));
+    document.querySelectorAll('#pin').forEach(el => { if (document.activeElement !== el) el.value = p.pin || ''; });
+  });
+
+  const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const pinList = () => (cur().pin || '').split(',').map(norm).filter(Boolean);
+  const isPinned = (pl, pins) => pins.some(q => norm(pl).includes(q));
+  const enc = v => String(v).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+
+  function pool(allowed) {
+    const d = dash.data('players');
+    if (d.status !== 'ok' || !Array.isArray(d.data)) return null;
+    const p = cur(), min = +p.minStarts || 1;
+    return d.data.filter(r => r.Starts >= min && allowed.includes(r.Pos) && (!p.pos || r.Pos === p.pos) && r.PPS !== null);
+  }
+
+  // takeaway
+  const pickBuy = () => { const r = pool(['D', 'M', 'F']); return r && r.length ? d3.greatest(r, x => x.OwedPS) : null; };
+  const pickHot = () => { const r = pool(['D', 'M', 'F']); return r && r.length ? d3.least(r, x => x.OwedPS) : null; };
+  const fmt = d3.format('+.2f');
+  function word(el, row, field, f) {
+    if (!row) { el.textContent = '—'; el.removeAttribute('data-where'); return; }
+    el.textContent = f ? f(row[field]) : row[field];
+    el.setAttribute('data-where', 'Player=' + enc(row.Player));
+  }
+  dash.draw('gwfrom', el => { el.textContent = String(Math.min(+cur().gwFrom, +cur().gwTo)); });
+  dash.draw('gwto', el => { el.textContent = String(Math.max(+cur().gwFrom, +cur().gwTo)); });
+  dash.draw('buyname', el => word(el, pickBuy(), 'Player'));
+  dash.draw('buyowed', el => word(el, pickBuy(), 'OwedPS', fmt));
+  dash.draw('hotname', el => word(el, pickHot(), 'Player'));
+  dash.draw('hotowed', el => word(el, pickHot(), 'OwedPS', fmt));
+
+  dash.draw('playerlist', el => {
+    const d = dash.data('players');
+    el.replaceChildren(...(d.status === 'ok' ? d.data : []).map(r => new Option(r.Player)));
+  });
+
+  const CH = {
+    owed: {x: 'KP90', y: 'OwedPS', pos: ['D', 'M', 'F'], xl: 'KP/90', yl: 'Owed/start', zeroY: true},
+    floor: {x: 'GPPS', y: 'PPS', pos: ['D', 'M', 'F'], xl: 'GPts/start', yl: 'FPts/start'},
+    cleartrap: {x: 'CLR90', y: 'AER90', pos: ['D'], xl: 'CLR/90', yl: 'AER/90'},
+    defeng: {x: 'DEF90', y: 'GPPS', pos: ['D', 'M'], xl: 'TkW+Int+BS/90', yl: 'GPts/start'},
+    create: {x: 'KP90', y: 'xA90', pos: ['D', 'M', 'F'], xl: 'KP/90', yl: 'xA/90'},
+    dribble: {x: 'CoS90', y: 'DIS90', pos: ['D', 'M', 'F'], xl: 'CoS/90', yl: 'DIS/90'},
+    finish: {x: 'xG90', y: 'G90', pos: ['M', 'F'], xl: 'xG/90', yl: 'G/90', diag: true}
+  };
+
+  function drawChart(el, cfg) {
+    const rows = pool(cfg.pos);
+    const st = dash.data('players').status;
+    el.replaceChildren();
+    if (!rows) {
+      const p = document.createElement('p');
+      if (st === 'error') { p.className = 'fsl-err'; p.textContent = 'This chart could not load its data.'; }
+      else p.textContent = '—';
+      el.append(p); return;
+    }
+    if (!rows.length) { const p = document.createElement('p'); p.textContent = 'No players match these filters.'; el.append(p); return; }
+    const W = Math.max(280, el.clientWidth), H = Math.round(Math.min(520, Math.max(320, W * 0.68)));
+    const m = {t: 10, r: 14, b: 26, l: 40};
+    const xs = rows.map(r => r[cfg.x]), ys = rows.map(r => r[cfg.y]);
+    const xExt = d3.extent(xs), yExt = d3.extent(ys);
+    if (cfg.diag) { const mx = Math.max(xExt[1], yExt[1]); xExt[0] = 0; yExt[0] = 0; xExt[1] = Math.max(xExt[1], 0.05); yExt[1] = mx; }
+    const x = d3.scaleLinear().domain(xExt).nice().range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain(yExt).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', `Scatter of ${cfg.xl} against ${cfg.yl} for ${rows.length} players`);
+    const nt = Math.max(3, Math.min(8, Math.floor(W / 80)));
+    svg.append('g').attr('class', 'grid').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(nt).tickSize(-(H - m.t - m.b)).tickFormat('')).call(g => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(nt));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6));
+    const mx = d3.mean(xs), my = d3.mean(ys);
+    svg.append('line').attr('class', 'avg').attr('x1', x(mx)).attr('x2', x(mx)).attr('y1', m.t).attr('y2', H - m.b);
+    if (cfg.zeroY && y.domain()[0] < 0 && y.domain()[1] > 0) svg.append('line').attr('class', 'avg').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0));
+    else svg.append('line').attr('class', 'avg').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(my)).attr('y2', y(my));
+    if (cfg.diag) { const top = Math.min(x.domain()[1], y.domain()[1]); svg.append('line').attr('class', 'avg').style('stroke-dasharray', '1 3').attr('x1', x(0)).attr('y1', y(0)).attr('x2', x(top)).attr('y2', y(top)); }
+
+    const pins = pinList();
+    const sorted = rows.slice().sort((a, b) => (isPinned(a.Player, pins) ? 1 : 0) - (isPinned(b.Player, pins) ? 1 : 0));
+    const tip = document.createElement('div'); tip.className = 'fsl-tip'; tip.hidden = true; el.append(tip);
+    const f2 = d3.format('.2f');
+    svg.append('g').selectAll('circle').data(sorted).join('circle')
+      .attr('class', 'dot').attr('cx', d => x(d[cfg.x])).attr('cy', d => y(d[cfg.y]))
+      .attr('r', d => isPinned(d.Player, pins) ? 6 : 4)
+      .style('fill', d => isPinned(d.Player, pins) ? POSC.pin() : POSC[d.Pos]())
+      .style('fill-opacity', d => pins.length && !isPinned(d.Player, pins) ? 0.35 : 0.8)
+      .style('stroke', 'var(--color-panel)').style('stroke-width', 1)
+      .on('pointerenter', (ev, d) => {
+        tip.replaceChildren();
+        const b = document.createElement('b'); b.textContent = d.Player; tip.append(b);
+        const lines = [`${d.Team} · ${d.Pos} · ${d.Starts} starts, ${d.Min} min`, `${cfg.xl}: ${f2(d[cfg.x])}`, `${cfg.yl}: ${f2(d[cfg.y])}`, `FPts/start ${f2(d.PPS)} · GPts/start ${f2(d.GPPS)}`];
+        lines.forEach(t => { const dv = document.createElement('div'); dv.textContent = t; tip.append(dv); });
+        tip.hidden = false;
+        const px = x(d[cfg.x]), py = y(d[cfg.y]);
+        const scale = el.clientWidth / W;
+        tip.style.left = Math.min(px * scale + 10, el.clientWidth - 230) + 'px';
+        tip.style.top = Math.max(0, py * scale - 10) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+
+    // labels: pinned + most extreme
+    const sx = d3.deviation(xs) || 1, sy = d3.deviation(ys) || 1;
+    const k = W < 500 ? 6 : 10;
+    const ranked = rows.slice().sort((a, b) => {
+      const da = Math.hypot((a[cfg.x] - mx) / sx, (a[cfg.y] - my) / sy), db = Math.hypot((b[cfg.x] - mx) / sx, (b[cfg.y] - my) / sy);
+      return db - da;
+    });
+    const cand = rows.filter(r => isPinned(r.Player, pins)).concat(ranked.filter(r => !isPinned(r.Player, pins)).slice(0, k));
+    const placed = [];
+    const lg = svg.append('g');
+    const short = n => { const p = n.split(' '); return p.length > 1 ? p.slice(1).join(' ') : n; };
+    for (const r of cand) {
+      const name = short(r.Player), w = name.length * 6.2 + 4, h = 13;
+      const px = x(r[cfg.x]), py = y(r[cfg.y]);
+      const opts = [[px + 7, py + 4], [px - 7 - w, py + 4], [px - w / 2, py - 8], [px - w / 2, py + 16]];
+      for (const [lx, ly] of opts) {
+        const box = {x0: lx, x1: lx + w, y0: ly - h + 3, y1: ly + 3};
+        if (box.x0 < m.l || box.x1 > W - m.r || box.y0 < 0 || box.y1 > H - m.b) continue;
+        if (placed.some(q => !(box.x1 < q.x0 || box.x0 > q.x1 || box.y1 < q.y0 || box.y0 > q.y1))) continue;
+        placed.push(box);
+        lg.append('text').attr('class', 'lbl' + (isPinned(r.Player, pins) ? ' pin' : '')).attr('x', lx).attr('y', ly).text(name);
+        break;
+      }
+    }
+  }
+  Object.keys(CH).forEach(id => dash.draw('chart-' + id, el => drawChart(el, CH[id])));
+})();
+</script>
+
+</div>
+</body>
+</html>
