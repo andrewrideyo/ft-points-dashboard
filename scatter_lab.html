@@ -98,6 +98,9 @@ PLACEHOLDER
 .fsl-card h2{margin:0;font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)}
 .fsl-card p{margin:0}
 .fsl-why{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.fsl-find{display:flex;flex-direction:column;gap:var(--cds-gap-xs)}
+.fsl-find .fsl-input{width:100%;max-width:280px;box-sizing:border-box}
+.fsl-found{font-size:var(--cds-font-size-caption);color:var(--color-fg);line-height:1.4;min-height:1.4em}
 .fsl-axis{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
 .fsl-chart{position:relative;min-height:340px;width:100%}
 .fsl-chart svg{display:block;width:100%}
@@ -161,6 +164,7 @@ PLACEHOLDER
     <span><i class="fsl-sw" data-sw="pin"></i>Pinned</span>
     <span>Dashed lines = average of the players shown</span>
     <span>Click a dot to keep his name on every chart; click again to remove it</span>
+    <span>Each chart's search box finds a player on that chart only</span>
   </div>
 
   <div class="fsl-grid">
@@ -406,8 +410,51 @@ PLACEHOLDER
     finish: {x: 'xG90', y: 'G90', pos: ['M', 'F'], xl: 'xG/90', yl: 'G/90', diag: true}
   };
 
-  function drawChart(el, cfg) {
+  // One search box per chart. It marks players on that chart only and leaves the pins alone.
+  const FIND = {};
+  const POSN = {D: 'defenders', M: 'midfielders', F: 'forwards'};
+  Object.keys(CH).forEach(id => {
+    const card = document.getElementById(id);
+    const row = document.createElement('div'); row.className = 'fsl-find';
+    const box = document.createElement('input');
+    box.type = 'search'; box.className = 'fsl-input'; box.id = 'find-' + id; box.placeholder = 'Find a player';
+    box.autocomplete = 'off'; box.setAttribute('list', 'fsl-players');
+    box.setAttribute('aria-label', 'Find a player on: ' + card.querySelector('h2').textContent);
+    const out = document.createElement('div'); out.className = 'fsl-found'; out.id = 'found-' + id; out.setAttribute('aria-live', 'polite');
+    row.append(box, out);
+    card.querySelector('.fsl-axis').before(row);
+    box.addEventListener('input', () => { FIND[id] = box.value; dash.draw('chart-' + id); });
+  });
+  function matches(list, q) {
+    const exact = FULL.has(q);
+    return list.filter(r => { const n = norm(r.Player); return exact ? n === q : n.includes(q); });
+  }
+  // Returns the names found on this chart (null when the box is empty) and says what was found, or why not.
+  function findOn(id, cfg, rows) {
+    const out = document.getElementById('found-' + id), q = norm(FIND[id]);
+    if (q.length < 2) { out.textContent = ''; return null; }
+    const f2 = d3.format('.2f'), hit = matches(rows || [], q);
+    if (hit.length === 1) {
+      const d = hit[0];
+      out.textContent = `${d.Player} (${d.Team}): ${cfg.xl} ${f2(d[cfg.x])} · ${cfg.yl} ${f2(d[cfg.y])}`;
+    } else if (hit.length) {
+      out.textContent = `${hit.length} players match: ${hit.slice(0, 6).map(d => d.Player).join(', ')}${hit.length > 6 ? '…' : ''}`;
+    } else {
+      const p = cur(), off = matches(dash.data('players').data || [], q);
+      const names = [...new Set(matches(ROWS, q).map(r => r.Player))];
+      if (!names.length) out.textContent = 'No player by that name in the data.';
+      else if (names.length > 1) out.textContent = `${names.length} players match, but none are on this chart with the current filters.`;
+      else if (!off.length) out.textContent = matches(ROWS, q).some(r => r.Pos === 'G') ? `${names[0]} is a keeper, and keepers aren't charted.` : `${names[0]} didn't play in GW${Math.min(p.gwFrom, p.gwTo)}–${Math.max(p.gwFrom, p.gwTo)}.`;
+      else if (!cfg.pos.includes(off[0].Pos)) out.textContent = `${names[0]} isn't here: this chart only covers ${cfg.pos.map(k => POSN[k]).join(' and ')}.`;
+      else if (p.pos && off[0].Pos !== p.pos) out.textContent = `${names[0]} is hidden by the Position filter.`;
+      else out.textContent = `${names[0]} has ${off[0].Starts} start${off[0].Starts === 1 ? '' : 's'}, below the minimum of ${p.minStarts}.`;
+    }
+    return new Set(hit.map(d => d.Player));
+  }
+
+  function drawChart(el, cfg, id) {
     const rows = pool(cfg.pos);
+    const found = findOn(id, cfg, rows), hit = d => !!found && found.has(d.Player);
     const st = dash.data('players').status;
     el.replaceChildren();
     if (!rows) {
@@ -437,15 +484,18 @@ PLACEHOLDER
     if (cfg.diag) { const top = Math.min(x.domain()[1], y.domain()[1]); svg.append('line').attr('class', 'avg').style('stroke-dasharray', '1 3').attr('x1', x(0)).attr('y1', y(0)).attr('x2', x(top)).attr('y2', y(top)); }
 
     const pins = pinList();
-    const sorted = rows.slice().sort((a, b) => (isPinned(a.Player, pins) ? 1 : 0) - (isPinned(b.Player, pins) ? 1 : 0));
+    const marked = d => hit(d) || isPinned(d.Player, pins);
+    const dim = pins.length || (found && found.size);
+    const rank = d => hit(d) ? 2 : isPinned(d.Player, pins) ? 1 : 0;
+    const sorted = rows.slice().sort((a, b) => rank(a) - rank(b));
     const tip = document.createElement('div'); tip.className = 'fsl-tip'; tip.hidden = true; el.append(tip);
     const f2 = d3.format('.2f');
     svg.append('g').selectAll('circle').data(sorted).join('circle')
       .attr('class', 'dot').attr('cx', d => x(d[cfg.x])).attr('cy', d => y(d[cfg.y]))
-      .attr('r', d => isPinned(d.Player, pins) ? 6 : 4)
+      .attr('r', d => hit(d) ? 7 : isPinned(d.Player, pins) ? 6 : 4)
       .style('fill', d => isPinned(d.Player, pins) ? POSC.pin() : POSC[d.Pos]())
-      .style('fill-opacity', d => pins.length && !isPinned(d.Player, pins) ? 0.35 : 0.8)
-      .style('stroke', 'var(--color-panel)').style('stroke-width', 1)
+      .style('fill-opacity', d => hit(d) ? 1 : dim && !marked(d) ? (found && found.size ? 0.2 : 0.35) : 0.8)
+      .style('stroke', d => hit(d) ? 'var(--color-fg)' : 'var(--color-panel)').style('stroke-width', d => hit(d) ? 2 : 1)
       .on('pointerenter', (ev, d) => {
         tip.replaceChildren();
         const b = document.createElement('b'); b.textContent = d.Player; tip.append(b);
@@ -471,12 +521,14 @@ PLACEHOLDER
       const da = Math.hypot((a[cfg.x] - mx) / sx, (a[cfg.y] - my) / sy), db = Math.hypot((b[cfg.x] - mx) / sx, (b[cfg.y] - my) / sy);
       return db - da;
     });
-    const cand = rows.filter(r => isPinned(r.Player, pins)).concat(ranked.filter(r => !isPinned(r.Player, pins)).slice(0, k));
+    // While searching, name the players found (up to 12) and the pins, and drop the rest so the spot stands out.
+    const hits = rows.filter(hit).slice(0, 12);
+    const cand = hits.concat(rows.filter(r => !hit(r) && isPinned(r.Player, pins)), hits.length ? [] : ranked.filter(r => !marked(r)).slice(0, k));
     const placed = [];
     const lg = svg.append('g');
     const short = n => { const p = n.split(' '); return p.length > 1 ? p.slice(1).join(' ') : n; };
     for (const r of cand) {
-      const pin = isPinned(r.Player, pins);
+      const pin = marked(r);
       const name = pin ? r.Player : short(r.Player), w = name.length * (pin ? 6.8 : 6.2) + 4, h = 13;
       const px = x(r[cfg.x]), py = y(r[cfg.y]);
       const opts = [[px + 7, py + 4], [px - 7 - w, py + 4], [px - w / 2, py - 8], [px - w / 2, py + 16]];
@@ -495,7 +547,7 @@ PLACEHOLDER
       lg.append('text').attr('class', 'lbl' + (pin ? ' pin' : '')).attr('x', spot[0]).attr('y', spot[1]).text(name);
     }
   }
-  Object.keys(CH).forEach(id => dash.draw('chart-' + id, el => drawChart(el, CH[id])));
+  Object.keys(CH).forEach(id => dash.draw('chart-' + id, el => drawChart(el, CH[id], id)));
 })();
 </script>
 
