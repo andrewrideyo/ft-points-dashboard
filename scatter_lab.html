@@ -89,6 +89,20 @@ PLACEHOLDER
 .fsl-sub{margin:0;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
 .fsl-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:flex-end}
 .fsl-controls label{display:flex;flex-direction:column;gap:var(--cds-gap-xs);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fsl-gw{display:flex;flex-direction:column;gap:var(--cds-gap-xs);font-size:var(--cds-font-size-body);color:var(--color-fg);width:260px;max-width:100%;font-variant-numeric:tabular-nums}
+.fsl-minnote{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.fsl-range{position:relative;height:42px;cursor:pointer;touch-action:pan-y}
+.fsl-range::before,.fsl-fill{content:"";position:absolute;top:18px;height:6px;border-radius:3px;pointer-events:none}
+.fsl-range::before{left:0;right:0;background:var(--cds-border)}
+.fsl-fill{background:var(--color-ok)}
+.fsl-range input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
+.fsl-range input::-webkit-slider-runnable-track{background:none;border:0}
+.fsl-range input::-moz-range-track{background:none;border:0}
+.fsl-range input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--color-ok);box-sizing:border-box;cursor:grab}
+.fsl-range input::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--color-ok);box-sizing:border-box;cursor:grab}
+.fsl-range input:focus-visible{outline:none}
+.fsl-range input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(26,127,55,.35)}
+.fsl-range input:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px rgba(26,127,55,.35)}
 .fsl-pinrow{display:flex;gap:var(--cds-gap-sm)}
 .fsl-clear{font:inherit;font-size:var(--cds-font-size-body);padding:6px 12px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-bg);color:var(--color-fg);cursor:pointer}
 .fsl-clear:disabled{color:var(--color-fg-muted);cursor:default;opacity:.6}
@@ -127,19 +141,19 @@ PLACEHOLDER
 <div class="fsl">
   <header id="intro">
     <h1 class="fsl-title">Fantrax scatter lab, 2026/27</h1>
-    <p class="fsl-lede" id="takeaway">Over GW<span data-draw="gwfrom">—</span>–<span data-draw="gwto">—</span>, the player owed the most points is <b data-draw="buyname" data-source="players" data-field="Player">—</b> (<span data-draw="buyowed" data-source="players" data-field="OwedPS">—</span> XXPts above FPts per start), and the one running furthest ahead of his numbers is <b data-draw="hotname" data-source="players" data-field="Player">—</b> (<span data-draw="hotowed" data-source="players" data-field="OwedPS">—</span> per start).</p>
+    <p class="fsl-lede" id="takeaway">Over GW<span data-draw="gwfrom">—</span><span data-draw="gwto"></span>, the player owed the most points is <b data-draw="buyname" data-source="players" data-field="Player">—</b> (<span data-draw="buyowed" data-source="players" data-field="OwedPS">—</span> XXPts above FPts per start), and the one running furthest ahead of his numbers is <b data-draw="hotname" data-source="players" data-field="Player">—</b> (<span data-draw="hotowed" data-source="players" data-field="OwedPS">—</span> per start).</p>
     <p class="fsl-sub">Default Fantrax scoring, from The Draft Society scouting app's By Gameweek tables. Per-start numbers count only matches a player started; per-90 numbers use all his minutes.</p>
   </header>
 
   <div class="fsl-controls" id="controls">
-    <label>From
-      <select class="dash-select" id="gwFrom" aria-label="From gameweek">
-      </select>
-    </label>
-    <label>To
-      <select class="dash-select" id="gwTo" aria-label="To gameweek">
-      </select>
-    </label>
+    <div class="fsl-gw" role="group" aria-label="Gameweek range">
+      <span><span id="gwlabel">GW</span><span class="fsl-minnote" id="minnote" hidden></span></span>
+      <div class="fsl-range" id="gwrange">
+        <i class="fsl-fill"></i>
+        <input type="range" id="gwFrom" min="1" step="1" aria-label="Gameweek range, first end">
+        <input type="range" id="gwTo" min="1" step="1" aria-label="Gameweek range, second end">
+      </div>
+    </div>
     <label>Position
       <select class="dash-select" id="pos" aria-label="Position">
         <option value="">All outfield</option><option value="D">Defenders</option><option value="M">Midfielders</option><option value="F">Forwards</option>
@@ -327,15 +341,42 @@ PLACEHOLDER
   const POSC = {D: () => dash.colors[0], M: () => dash.colors[1], F: () => dash.colors[2], pin: () => dash.colors[3]};
   document.querySelectorAll('[data-sw]').forEach(el => { el.style.background = POSC[el.dataset.sw](); });
 
-  const ctrlIds = ['gwFrom', 'gwTo', 'pos', 'minStarts'];
+  const ctrlIds = ['pos', 'minStarts'];
   const ROWS = dash.data('gw_rows').data;
   const MAXGW = d3.max(ROWS, r => +r.GW) || 1;
   document.querySelectorAll('#maxgw').forEach(el => { el.textContent = MAXGW; });
-  ['gwFrom', 'gwTo'].forEach(id => document.querySelectorAll('#' + id).forEach(el => {
-    el.replaceChildren(...d3.range(1, MAXGW + 1).map(g => new Option(g)));
-  }));
   const DEF = {gwFrom: 1, gwTo: MAXGW, pos: '', minStarts: 5, pin: ''};
-  const cur = () => { const o = Object.assign({}, DEF, dash.params()); o.gwFrom = Math.max(1, Math.min(MAXGW, +o.gwFrom || 1)); o.gwTo = Math.max(1, Math.min(MAXGW, +o.gwTo || MAXGW)); return o; };
+  const cur = () => { const o = Object.assign({}, DEF, dash.params()); o.gwFrom = Math.max(1, Math.min(MAXGW, +o.gwFrom || 1)); o.gwTo = Math.max(1, Math.min(MAXGW, +o.gwTo || MAXGW));
+    if (o.gwFrom > o.gwTo) [o.gwFrom, o.gwTo] = [o.gwTo, o.gwFrom];
+    // Nobody can start more matches than there are gameweeks chosen, so the minimum is capped there.
+    o.need = Math.min(+o.minStarts || 1, o.gwTo - o.gwFrom + 1);
+    return o; };
+  // Gameweek slider. The two ends are interchangeable, so either can be dragged past the other.
+  const ends = ['gwFrom', 'gwTo'].map(id => document.getElementById(id));
+  ends.forEach((el, i) => { el.max = MAXGW; el.value = i ? MAXGW : 1; });
+  function paintRange() {
+    const [a, b] = ends.map(el => +el.value).sort((m, n) => m - n), span = Math.max(1, MAXGW - 1);
+    const at = v => `calc(11px + (100% - 22px) * ${(v - 1) / span})`;
+    const fill = document.querySelector('.fsl-fill');
+    fill.style.left = at(a); fill.style.right = `calc(100% - (11px + (100% - 22px) * ${(b - 1) / span}))`;
+    document.getElementById('gwlabel').textContent = a === b ? `GW ${a}` : `GW ${a} – ${b}`;
+    return [a, b];
+  }
+  let frame = 0;
+  function rangeMoved() {
+    paintRange();
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; const [a, b] = paintRange(); const p = cur(); if (p.gwFrom !== a || p.gwTo !== b) dash.setParams({gwFrom: a, gwTo: b}); });
+  }
+  ends.forEach(el => el.addEventListener('input', rangeMoved));
+  // Clicking the bar itself moves the nearer end there.
+  document.getElementById('gwrange').addEventListener('click', ev => {
+    if (ends.includes(ev.target)) return;
+    const box = ev.currentTarget.getBoundingClientRect();
+    const v = Math.max(1, Math.min(MAXGW, Math.round(1 + (ev.clientX - box.left - 11) / (box.width - 22) * (MAXGW - 1))));
+    const near = Math.abs(+ends[0].value - v) <= Math.abs(+ends[1].value - v) ? ends[0] : ends[1];
+    near.value = v; near.focus({focusVisible: false}); rangeMoved();
+  });
+  paintRange();
   ctrlIds.forEach(id => document.querySelectorAll('#' + id).forEach(el => {
     el.addEventListener('change', () => {
       const v = id === 'pos' ? (el.value || '') : Number(el.value);
@@ -350,6 +391,7 @@ PLACEHOLDER
     const p = cur();
     ctrlIds.forEach(id => document.querySelectorAll('#' + id).forEach(el => { if (document.activeElement !== el) el.value = String(p[id]); }));
     document.querySelectorAll('#pin').forEach(el => { if (document.activeElement !== el) el.value = p.pin || ''; });
+    document.querySelectorAll('#minnote').forEach(el => { el.hidden = p.need >= +p.minStarts; el.textContent = ` · minimum starts now ${p.need}`; });
     document.querySelectorAll('#pinclear').forEach(el => { el.disabled = !(p.pin || '').trim(); });
   });
 
@@ -375,7 +417,7 @@ PLACEHOLDER
   function pool(allowed) {
     const d = dash.data('players');
     if (d.status !== 'ok' || !Array.isArray(d.data)) return null;
-    const p = cur(), min = +p.minStarts || 1;
+    const p = cur(), min = p.need;
     return d.data.filter(r => r.Starts >= min && allowed.includes(r.Pos) && (!p.pos || r.Pos === p.pos) && r.PPS !== null);
   }
 
@@ -389,7 +431,7 @@ PLACEHOLDER
     el.setAttribute('data-where', 'Player=' + enc(row.Player));
   }
   dash.draw('gwfrom', el => { el.textContent = String(Math.min(+cur().gwFrom, +cur().gwTo)); });
-  dash.draw('gwto', el => { el.textContent = String(Math.max(+cur().gwFrom, +cur().gwTo)); });
+  dash.draw('gwto', el => { const p = cur(); el.textContent = p.gwTo > p.gwFrom ? '–' + p.gwTo : ''; });
   dash.draw('buyname', el => word(el, pickBuy(), 'Player'));
   dash.draw('buyowed', el => word(el, pickBuy(), 'OwedPS', fmt));
   dash.draw('hotname', el => word(el, pickHot(), 'Player'));
@@ -444,10 +486,10 @@ PLACEHOLDER
       const names = [...new Set(matches(ROWS, q).map(r => r.Player))];
       if (!names.length) out.textContent = 'No player by that name in the data.';
       else if (names.length > 1) out.textContent = `${names.length} players match, but none are on this chart with the current filters.`;
-      else if (!off.length) out.textContent = matches(ROWS, q).some(r => r.Pos === 'G') ? `${names[0]} is a keeper, and keepers aren't charted.` : `${names[0]} didn't play in GW${Math.min(p.gwFrom, p.gwTo)}–${Math.max(p.gwFrom, p.gwTo)}.`;
+      else if (!off.length) out.textContent = matches(ROWS, q).some(r => r.Pos === 'G') ? `${names[0]} is a keeper, and keepers aren't charted.` : `${names[0]} didn't play in GW${p.gwFrom}${p.gwTo > p.gwFrom ? '–' + p.gwTo : ''}.`;
       else if (!cfg.pos.includes(off[0].Pos)) out.textContent = `${names[0]} isn't here: this chart only covers ${cfg.pos.map(k => POSN[k]).join(' and ')}.`;
       else if (p.pos && off[0].Pos !== p.pos) out.textContent = `${names[0]} is hidden by the Position filter.`;
-      else out.textContent = `${names[0]} has ${off[0].Starts} start${off[0].Starts === 1 ? '' : 's'}, below the minimum of ${p.minStarts}.`;
+      else out.textContent = `${names[0]} has ${off[0].Starts} start${off[0].Starts === 1 ? '' : 's'}, below the minimum of ${p.need}.`;
     }
     return new Set(hit.map(d => d.Player));
   }
