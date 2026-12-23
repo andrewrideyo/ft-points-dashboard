@@ -207,8 +207,8 @@ PLACEHOLDER
     </section>
 
     <section class="fsl-card" id="defeng" data-embeddable>
-      <h2>Defensive ghost-point engine</h2>
-      <p class="fsl-why">Points per 90 from aerials, tackles won, interceptions and blocked shots, against ghost points per start. Each is worth 1 FPt, except a midfielder's aerial win (0.5). Aerials are a centre-back's best route to a big floor: point at a dot to see how much of his total they make up.</p>
+      <h2>Defensive ghost-point engine (defenders)</h2>
+      <p class="fsl-why">Points per 90 from aerials, tackles won, interceptions and blocked shots, against ghost points per start. Each is worth 1 FPt to a defender. Aerials are a centre-back's best route to a big floor: point at a dot to see how much of his total they make up.</p>
       <p class="fsl-axis">↑ Ghost points (GPts) per start</p>
       <div class="fsl-chart" data-draw="chart-defeng" data-source="players"></div>
       <p class="fsl-axis">→ Points from AER + TkW + Int + BS per 90</p>
@@ -268,7 +268,7 @@ PLACEHOLDER
       <li>FPts, GPts and XXPts per start = the points from matches he started, divided by his starts. Bench appearances are left out.</li>
       <li>Owed points = XXPts per start minus FPts per start. XXPts puts goals, assists, clean sheets and ghost points at expected value.</li>
       <li>Per-90 figures use every minute he played, starts and sub appearances.</li>
-      <li>Defensive points per 90 = tackles won, interceptions, blocked shots and aerials won at their Fantrax value (1 each; aerials 1 for defenders, 0.5 for midfielders). Clearances are left out because they pay only 0.25.</li>
+      <li>Defensive points per 90 = tackles won, interceptions, blocked shots and aerials won at a defender's Fantrax value (1 each). Clearances are left out because they pay only 0.25.</li>
       <li>Keepers are left out: none of these stats describe what earns them points.</li>
       <li>GW3 has two rows with missing cells in the app (Tyrick Mitchell and Cody Gakpo). The club is the one the app lists now; about 70 players who have since left or barely played have no club shown.</li>
       <li>Labels go on the players furthest from the average, plus anyone you pin. Point at a dot for its numbers.</li>
@@ -310,8 +310,8 @@ PLACEHOLDER
           PPS: st ? rd(a.sF / st) : null, GPPS: st ? rd(a.sG / st) : null, XXPPS: st ? rd(a.sX / st) : null,
           OwedPS: st ? rd((a.sX - a.sF) / st) : null,
           KP90: rd(a.KP / n), xA90: rd(a.xA / n), xG90: rd(a.xG / n), G90: rd(a.G / n),
-          CLR90: rd(a.CLR / n), AER90: rd(a.AER / n), DEF90: rd((a.TkW + a.Int + a.BS + a.AER * (a.Pos === 'D' ? 1 : 0.5)) / n),
-          AERP90: rd(a.AER * (a.Pos === 'D' ? 1 : 0.5) / n),
+          CLR90: rd(a.CLR / n), AER90: rd(a.AER / n), DEF90: rd((a.TkW + a.Int + a.BS + a.AER) / n),
+          AERP90: rd(a.AER / n),
           CoS90: rd(a.CoS / n), DIS90: rd(a.DIS / n)
         });
       }
@@ -400,7 +400,7 @@ PLACEHOLDER
     owed: {x: 'KP90', y: 'OwedPS', pos: ['D', 'M', 'F'], xl: 'KP/90', yl: 'Owed/start', zeroY: true},
     floor: {x: 'GPPS', y: 'PPS', pos: ['D', 'M', 'F'], xl: 'GPts/start', yl: 'FPts/start'},
     cleartrap: {x: 'CLR90', y: 'AER90', pos: ['D'], xl: 'CLR/90', yl: 'AER/90'},
-    defeng: {x: 'DEF90', y: 'GPPS', pos: ['D', 'M'], xl: 'Def. pts/90', yl: 'GPts/start', more: d => `Aerials: ${d3.format('.2f')(d.AERP90)} of those pts`},
+    defeng: {x: 'DEF90', y: 'GPPS', pos: ['D'], xl: 'Def. pts/90', yl: 'GPts/start', more: d => `Aerials: ${d3.format('.2f')(d.AERP90)} of those pts`},
     create: {x: 'KP90', y: 'xA90', pos: ['D', 'M', 'F'], xl: 'KP/90', yl: 'xA/90'},
     dribble: {x: 'CoS90', y: 'DIS90', pos: ['D', 'M', 'F'], xl: 'CoS/90', yl: 'DIS/90'},
     finish: {x: 'xG90', y: 'G90', pos: ['M', 'F'], xl: 'xG/90', yl: 'G/90', diag: true}
