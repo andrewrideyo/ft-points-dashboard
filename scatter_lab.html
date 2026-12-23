@@ -89,6 +89,9 @@ PLACEHOLDER
 .fsl-sub{margin:0;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
 .fsl-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:flex-end}
 .fsl-controls label{display:flex;flex-direction:column;gap:var(--cds-gap-xs);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fsl-pinrow{display:flex;gap:var(--cds-gap-sm)}
+.fsl-clear{font:inherit;font-size:var(--cds-font-size-body);padding:6px 12px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-bg);color:var(--color-fg);cursor:pointer}
+.fsl-clear:disabled{color:var(--color-fg-muted);cursor:default;opacity:.6}
 .fsl-input{font:inherit;font-size:var(--cds-font-size-body);padding:6px 8px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-bg);color:var(--color-fg);min-width:200px}
 .fsl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:var(--cds-gap-lg)}
 .fsl-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0}
@@ -144,8 +147,9 @@ PLACEHOLDER
         <option>1</option><option>3</option><option>5</option><option>8</option><option>10</option>
       </select>
     </label>
-    <label>Highlight players (comma-separated)
-      <input class="fsl-input" id="pin" list="fsl-players" placeholder="e.g. Gross, De Cuyper" aria-label="Highlight players">
+    <label>Pinned players (click dots, or type names with commas)
+      <span class="fsl-pinrow"><input class="fsl-input" id="pin" list="fsl-players" placeholder="e.g. Gross, De Cuyper" aria-label="Pinned players">
+      <button type="button" class="fsl-clear" id="pinclear" disabled>Clear</button></span>
       <datalist id="fsl-players" data-draw="playerlist" data-source="players"></datalist>
     </label>
   </div>
@@ -154,8 +158,9 @@ PLACEHOLDER
     <span><i class="fsl-sw" data-sw="D"></i>Defender</span>
     <span><i class="fsl-sw" data-sw="M"></i>Midfielder</span>
     <span><i class="fsl-sw" data-sw="F"></i>Forward</span>
-    <span><i class="fsl-sw" data-sw="pin"></i>Highlighted</span>
+    <span><i class="fsl-sw" data-sw="pin"></i>Pinned</span>
     <span>Dashed lines = average of the players shown</span>
+    <span>Click a dot to keep his name on every chart; click again to remove it</span>
   </div>
 
   <div class="fsl-grid">
@@ -265,7 +270,7 @@ PLACEHOLDER
       <li>Per-90 figures use every minute he played, starts and sub appearances.</li>
       <li>Keepers are left out: none of these stats describe what earns them points.</li>
       <li>GW3 has two rows with missing cells in the app (Tyrick Mitchell and Cody Gakpo). The club is the one the app lists now; about 70 players who have since left or barely played have no club shown.</li>
-      <li>Labels go on the players furthest from the average, plus anyone you highlight. Point at a dot for its numbers.</li>
+      <li>Labels go on the players furthest from the average, plus anyone you pin. Point at a dot for its numbers.</li>
     </ul>
   </details>
 </div>
@@ -339,11 +344,26 @@ PLACEHOLDER
     const p = cur();
     ctrlIds.forEach(id => document.querySelectorAll('#' + id).forEach(el => { if (document.activeElement !== el) el.value = String(p[id]); }));
     document.querySelectorAll('#pin').forEach(el => { if (document.activeElement !== el) el.value = p.pin || ''; });
+    document.querySelectorAll('#pinclear').forEach(el => { el.disabled = !(p.pin || '').trim(); });
   });
 
   const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const pinList = () => (cur().pin || '').split(',').map(norm).filter(Boolean);
-  const isPinned = (pl, pins) => pins.some(q => norm(pl).includes(q));
+  // A full name (what a click adds) matches only that player; part of a name matches anyone containing it.
+  const FULL = new Set(ROWS.map(r => norm(r.Player)));
+  const isPinned = (pl, pins) => { const n = norm(pl); return pins.some(q => FULL.has(q) ? n === q : n.includes(q)); };
+  function setPins(text) {
+    document.querySelectorAll('#pin').forEach(el => { el.value = text; });
+    dash.setParams({pin: text});
+  }
+  function togglePin(player) {
+    const box = document.querySelector('#pin');
+    const parts = (box ? box.value : cur().pin || '').split(',').map(t => t.trim()).filter(Boolean);
+    const on = isPinned(player, parts.map(norm));
+    const next = on ? parts.filter(t => !isPinned(player, [norm(t)])) : parts.concat(player);
+    setPins(next.join(', '));
+  }
+  document.querySelectorAll('#pinclear').forEach(el => el.addEventListener('click', () => setPins('')));
   const enc = v => String(v).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
 
   function pool(allowed) {
@@ -435,7 +455,8 @@ PLACEHOLDER
         tip.style.left = Math.min(px * scale + 10, el.clientWidth - 230) + 'px';
         tip.style.top = Math.max(0, py * scale - 10) + 'px';
       })
-      .on('pointerleave', () => { tip.hidden = true; });
+      .on('pointerleave', () => { tip.hidden = true; })
+      .on('click', (ev, d) => togglePin(d.Player));
 
     // labels: pinned + most extreme
     const sx = d3.deviation(xs) || 1, sy = d3.deviation(ys) || 1;
@@ -449,17 +470,23 @@ PLACEHOLDER
     const lg = svg.append('g');
     const short = n => { const p = n.split(' '); return p.length > 1 ? p.slice(1).join(' ') : n; };
     for (const r of cand) {
-      const name = short(r.Player), w = name.length * 6.2 + 4, h = 13;
+      const pin = isPinned(r.Player, pins);
+      const name = pin ? r.Player : short(r.Player), w = name.length * (pin ? 6.8 : 6.2) + 4, h = 13;
       const px = x(r[cfg.x]), py = y(r[cfg.y]);
       const opts = [[px + 7, py + 4], [px - 7 - w, py + 4], [px - w / 2, py - 8], [px - w / 2, py + 16]];
-      for (const [lx, ly] of opts) {
-        const box = {x0: lx, x1: lx + w, y0: ly - h + 3, y1: ly + 3};
-        if (box.x0 < m.l || box.x1 > W - m.r || box.y0 < 0 || box.y1 > H - m.b) continue;
-        if (placed.some(q => !(box.x1 < q.x0 || box.x0 > q.x1 || box.y1 < q.y0 || box.y0 > q.y1))) continue;
-        placed.push(box);
-        lg.append('text').attr('class', 'lbl' + (isPinned(r.Player, pins) ? ' pin' : '')).attr('x', lx).attr('y', ly).text(name);
-        break;
+      const inside = ([lx, ly]) => lx >= m.l && lx + w <= W - m.r && ly - h + 3 >= 0 && ly + 3 <= H - m.b;
+      const box = ([lx, ly]) => ({x0: lx, x1: lx + w, y0: ly - h + 3, y1: ly + 3});
+      const free = o => { const b = box(o); return !placed.some(q => !(b.x1 < q.x0 || b.x0 > q.x1 || b.y1 < q.y0 || b.y0 > q.y1)); };
+      let spot = opts.find(o => inside(o) && free(o));
+      if (!spot && pin) {
+        // A pinned name always shows: step up or down to the nearest gap, else overlap.
+        const lx = Math.max(m.l, Math.min(W - m.r - w, px + 7)), tries = [];
+        for (let k = 1; k <= 12; k++) tries.push([lx, py + 4 - k * 7], [lx, py + 4 + k * 7]);
+        spot = tries.find(o => inside(o) && free(o)) || [lx, Math.max(h, Math.min(H - m.b - 3, py + 4))];
       }
+      if (!spot) continue;
+      placed.push(box(spot));
+      lg.append('text').attr('class', 'lbl' + (pin ? ' pin' : '')).attr('x', spot[0]).attr('y', spot[1]).text(name);
     }
   }
   Object.keys(CH).forEach(id => dash.draw('chart-' + id, el => drawChart(el, CH[id])));
