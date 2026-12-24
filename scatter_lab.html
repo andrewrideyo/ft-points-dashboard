@@ -175,7 +175,6 @@ PLACEHOLDER
     <span><i class="fsl-sw" data-sw="D"></i>Defender</span>
     <span><i class="fsl-sw" data-sw="M"></i>Midfielder</span>
     <span><i class="fsl-sw" data-sw="F"></i>Forward</span>
-    <span><i class="fsl-sw" data-sw="pin"></i>Pinned</span>
     <span>Dashed lines = average of the players shown</span>
     <span>Click a dot to keep his name on every chart; click again to remove it</span>
     <span>Each chart's search box finds a player on that chart only</span>
@@ -371,7 +370,7 @@ PLACEHOLDER
     }
   });
 
-  const POSC = {D: () => dash.colors[1], M: () => dash.colors[0], F: () => dash.colors[2], pin: () => '#c2189b'};
+  const POSC = {D: () => dash.colors[1], M: () => dash.colors[0], F: () => dash.colors[2]};
   document.querySelectorAll('[data-sw]').forEach(el => { el.style.background = POSC[el.dataset.sw](); });
 
   const ctrlIds = ['pos', 'minStarts'];
@@ -570,8 +569,8 @@ PLACEHOLDER
     svg.append('g').selectAll('circle').data(sorted).join('circle')
       .attr('class', 'dot').attr('cx', d => x(d[cfg.x])).attr('cy', d => y(d[cfg.y]))
       .attr('r', d => hit(d) ? 7 : isPinned(d.Player, pins) ? 6 : 4)
-      .style('fill', d => isPinned(d.Player, pins) ? POSC.pin() : POSC[d.Pos]())
-      .style('fill-opacity', d => hit(d) ? 1 : dim && !marked(d) ? (found && found.size ? 0.2 : 0.35) : 0.8)
+      .style('fill', d => POSC[d.Pos]())
+      .style('fill-opacity', d => marked(d) ? 1 : dim ? (found && found.size ? 0.2 : 0.35) : 0.8)
       .style('stroke', d => hit(d) ? 'var(--color-fg)' : 'var(--color-panel)').style('stroke-width', d => hit(d) ? 2 : 1)
       .on('pointerenter', (ev, d) => {
         tip.replaceChildren();
