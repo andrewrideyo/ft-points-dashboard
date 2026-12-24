@@ -371,7 +371,7 @@ PLACEHOLDER
     }
   });
 
-  const POSC = {D: () => dash.colors[0], M: () => dash.colors[1], F: () => dash.colors[2], pin: () => dash.colors[3]};
+  const POSC = {D: () => dash.colors[1], M: () => dash.colors[0], F: () => dash.colors[2], pin: () => '#c2189b'};
   document.querySelectorAll('[data-sw]').forEach(el => { el.style.background = POSC[el.dataset.sw](); });
 
   const ctrlIds = ['pos', 'minStarts'];
