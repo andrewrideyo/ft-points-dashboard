@@ -80,6 +80,8 @@ FIXTURES_CSV
 .gk-table th{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);text-align:right;padding:6px 10px;border-bottom:1px solid var(--cds-border);vertical-align:bottom}
 .gk-table td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
 .gk-table .l{text-align:left}
+.gk-table .grp th{border-bottom:0;padding-bottom:0;text-align:right;font-weight:400}
+.gk-table .grp .l{text-align:left}
 .gk-table td.big{font-weight:600}
 .gk-table small{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin-left:4px}
 .gk-tag{display:inline-block;font-size:var(--cds-font-size-caption);padding:1px 8px;border-radius:10px;border:1px solid}
@@ -96,15 +98,19 @@ FIXTURES_CSV
   <header>
     <h1 class="fsl-title">Goalkeepers, 2026/27</h1>
     <p class="fsl-lede" id="lede"></p>
-    <p class="fsl-sub">Chase save volume: how many shots a keeper is about to face, and how good those shots tend to be.</p>
+    <p class="fsl-sub">Chase save volume: how many shots, and shots on target, a keeper is about to face, and how good they tend to be.</p>
   </header>
 
   <section class="fsl-card" id="stream">
     <h2>Who to stream</h2>
-    <p class="fsl-why">Projected shots faced, from how many the keeper's team allows, how many the opponent takes, and home or away. Use the opponent's xG per shot to split close calls: lower is better.</p>
-    <div class="fsl-controls"><label>Gameweek<select class="dash-select" id="gw"></select></label></div>
+    <p class="fsl-why">Projected shots and shots on target faced, from what the keeper's team allows and the opponent takes this season, and home or away. Shots on target also allow for fixture difficulty: harder fixtures bring more saves but fewer clean sheets. Use the opponent's xG per shot to split close calls: lower is better.</p>
+    <div class="fsl-controls"><label>Gameweek<select class="dash-select" id="gw"></select></label>
+      <label>Rank by<select class="dash-select" id="by"><option value="on">Shots on target</option><option value="proj">All shots</option></select></label></div>
     <div class="gk-wrap"><table class="gk-table">
-      <thead><tr><th class="l">Keeper</th><th class="l">Fixture</th><th>Projected<br>shots faced</th><th class="l">Matchup</th><th>FPts<br>/start</th><th>Saves<br>/start</th><th>Team<br>allows</th><th>Opponent<br>takes</th><th>Opponent<br>xG/shot</th></tr></thead>
+      <thead>
+        <tr class="grp"><th class="l" colspan="2"></th><th colspan="2">Projected to face</th><th class="l" colspan="2"></th><th colspan="2">Per start</th><th colspan="2">Team allows</th><th colspan="3">Opponent takes</th></tr>
+        <tr><th class="l">Keeper</th><th class="l">Fixture</th><th>On target</th><th>Shots</th><th class="l">Matchup</th><th class="l">Fixture<br>difficulty</th><th>FPts</th><th>Saves</th><th>On target</th><th>Shots</th><th>On target</th><th>Shots</th><th>xG/shot</th></tr>
+      </thead>
       <tbody id="rows"></tbody>
     </table></div>
     <p class="fsl-why" id="who"></p>
@@ -142,8 +148,11 @@ FIXTURES_CSV
 
   <details class="fsl-notes"><summary>How these numbers are worked out</summary><ul>
     <li>Shots faced count every attempt by the opponent, blocked ones and penalties included, but not own goals.</li>
-    <li>Projected shots = league average × (team allows ÷ average) × (opponent takes ÷ average) × home or away. Each team's rate is pulled part of the way to the league average, so a few odd games don't swing it. "Team allows" and "Opponent takes" show the adjusted rates.</li>
-    <li>"Top matchup" is the five highest projections of the gameweek and "Poor matchup" the five lowest. Tested on GW7 to GW17 using only earlier matches, the top five averaged 9.6 FPts and the bottom five 5.9. It is a tilt, not a guarantee, and a great keeper can beat a poor matchup.</li>
+    <li>Projection = league average × (team allows ÷ average) × (opponent takes ÷ average) × home or away, worked out separately for shots and shots on target. Each team's rate is pulled part of the way to the league average, so a few odd games don't swing it. "Team allows" and "Opponent takes" show the adjusted rates.</li>
+    <li>Shots on target are saves plus goals. Attempts blocked by a defender don't count.</li>
+    <li>Fixture difficulty is the opponent's xG difference per match minus the keeper's team's, allowing for home advantage. Hard means the opponent is more than 0.3 xG better, very hard more than 0.9. It nudges projected shots on target up or down by up to about a fifth.</li>
+    <li>From GW6 on, keepers in hard and very hard fixtures averaged 4.2 saves with a clean sheet 15% of the time. In easy and very easy ones it was 2.2 saves and 29%.</li>
+    <li>"Top matchup" is the five highest projections of the gameweek and "Poor matchup" the five lowest. Tested on GW7 to GW17 using only earlier matches, the top five by shots on target averaged 10.6 FPts and the bottom five 6.7; by all shots it was 9.6 and 5.9. The size of the difficulty nudge was chosen on those same matches, so expect a little less. It is a tilt, not a guarantee, and a great keeper can beat a poor matchup.</li>
     <li>xG per shot carries over from week to week far less than shot volume does, which is why it isn't in the projection.</li>
     <li>Later gameweeks use today's numbers, so treat them as a rough guide.</li>
     <li>Points and saves: The Draft Society scouting app, default Fantrax scoring, starts only. Shots: MarkStats. Fixtures: openfootball.</li>
@@ -153,7 +162,7 @@ FIXTURES_CSV
 (function () {
   const read = id => d3.csvParse(document.getElementById('data-' + id).textContent.trim());
   const starts = read('keepers').filter(r => r.GS === '1'), shots = read('shots'), fixtures = read('fixtures');
-  shots.forEach(r => ['GW', 'Shots', 'xG', 'GA'].forEach(k => { r[k] = +r[k]; }));
+  shots.forEach(r => ['GW', 'Shots', 'OnTarget', 'xG', 'GA'].forEach(k => { r[k] = +r[k]; }));
   const LAST = d3.max(shots, r => r.GW), $ = id => document.getElementById(id);
   const f1 = d3.format('.1f'), f3 = d3.format('.3f');
 
@@ -175,19 +184,30 @@ FIXTURES_CSV
   const season = new Map(perKeeper(games).map(k => [k.Player, k]));
 
   // ---- Streaming table ----
-  const AVG = d3.mean(shots, r => r.Shots), PRIOR = 4;
-  const rate = rows => (d3.sum(rows, r => r.Shots) + PRIOR * AVG) / (rows.length + PRIOR);
-  const allows = d3.rollup(shots, rate, r => r.Team), takes = d3.rollup(shots, rate, r => r.Opp);
+  // Team rates, pulled part of the way to the league average (by `prior` average matches).
+  const model = (stat, prior) => {
+    const avg = d3.mean(shots, r => r[stat]), rate = g => (d3.sum(g, r => r[stat]) + prior * avg) / (g.length + prior);
+    return {avg, allows: d3.rollup(shots, rate, r => r.Team), takes: d3.rollup(shots, rate, r => r.Opp), venue: d3.rollup(shots, g => d3.mean(g, r => r[stat]) / avg, r => r.Venue)};
+  };
+  const SH = model('Shots', 4), ON = model('OnTarget', 6);
   const danger = d3.rollup(shots, g => d3.sum(g, r => r.xG) / d3.sum(g, r => r.Shots), r => r.Opp);
-  const venue = d3.rollup(shots, g => d3.mean(g, r => r.Shots) / AVG, r => r.Venue);
+  // Fixture difficulty: the opponent's xG difference per match minus the keeper's team's, allowing for home advantage.
+  const xgAgainst = d3.rollup(shots, g => d3.sum(g, r => r.xG), r => r.Team), xgFor = d3.rollup(shots, g => d3.sum(g, r => r.xG), r => r.Opp);
+  const played = d3.rollup(shots, g => g.length, r => r.Team);
+  const strength = t => (xgFor.get(t) - xgAgainst.get(t)) / (played.get(t) + 4);
+  const HOME = d3.mean(shots.filter(r => r.Venue === 'A'), r => r.xG) - d3.mean(shots.filter(r => r.Venue === 'H'), r => r.xG);
+  const LEVEL = d => d > 0.9 ? 'Very hard' : d > 0.3 ? 'Hard' : d >= -0.3 ? 'Even' : d >= -0.9 ? 'Easy' : 'Very easy';
   const current = d3.rollup(games, g => d3.greatest(g, r => r.GW), r => r.Team);
   function project(gw) {
     const out = [];
     fixtures.filter(f => +f.GW === gw).forEach(f => [[f.Home, f.Away, 'H'], [f.Away, f.Home, 'A']].forEach(([t, o, v]) => {
       const k = current.get(t);
-      out.push({Player: k ? k.Player : '?', Team: t, Opp: o, v, proj: allows.get(t) * takes.get(o) / AVG * venue.get(v), allows: allows.get(t), takes: takes.get(o), danger: danger.get(o), s: k && season.get(k.Player)});
+      const base = m => m.allows.get(t) * m.takes.get(o) / m.avg * m.venue.get(v), diff = strength(o) - strength(t) + (v === 'H' ? -HOME : HOME);
+      out.push({Player: k ? k.Player : '?', Team: t, Opp: o, v, diff, proj: base(SH), on: base(ON) * Math.exp(0.15 * diff),
+        aSh: SH.allows.get(t), tSh: SH.takes.get(o), aOn: ON.allows.get(t), tOn: ON.takes.get(o), danger: danger.get(o), s: k && season.get(k.Player)});
     }));
-    return out.sort((a, b) => b.proj - a.proj);
+    const by = $('by').value;
+    return out.sort((a, b) => b[by] - a[by]);
   }
   const NEXT = d3.min(fixtures.filter(f => +f.GW > LAST), f => +f.GW);
   function drawTable() {
@@ -200,20 +220,22 @@ FIXTURES_CSV
       c.append('small').text(d.Team + (d.s && d.s.n < 5 ? ` · ${d.s.n} start${d.s.n === 1 ? '' : 's'}` : ''));
     });
     cell('l', d => (d.v === 'H' ? 'v ' : '@ ') + d.Opp);
-    cell('big', d => f1(d.proj));
+    const by = $('by').value;
+    cell(by === 'on' ? 'big' : '', d => f1(d.on)); cell(by === 'proj' ? 'big' : '', d => f1(d.proj));
     tr.append('td').attr('class', 'l').each(function (d, i) {
       const c = i < 5 ? 'good' : i >= list.length - 5 ? 'poor' : ''; if (c) d3.select(this).append('span').attr('class', 'gk-tag ' + c).text(c === 'good' ? 'Top matchup' : 'Poor matchup'); });
+    cell('l', d => LEVEL(d.diff));
     cell('', d => d.s ? f1(d.s.FPts) : '—'); cell('', d => d.s ? f1(d.s.Sv) : '—');
-    cell('', d => f1(d.allows)); cell('', d => f1(d.takes)); cell('', d => f3(d.danger));
+    ['aOn', 'aSh', 'tOn', 'tSh'].forEach(k => cell('', d => f1(d[k]))); cell('', d => f3(d.danger));
   }
   if (NEXT) {
     const last = d3.max(fixtures, f => +f.GW);
     d3.select('#gw').selectAll('option').data(d3.range(NEXT, Math.min(last, NEXT + 4) + 1)).join('option').attr('value', d => d).text(d => 'GW ' + d + (d === NEXT ? ' (next)' : ''));
-    $('gw').addEventListener('change', drawTable); drawTable();
+    ['gw', 'by'].forEach(id => $(id).addEventListener('change', drawTable)); drawTable();
     $('who').textContent = `Shows whoever started each club's GW${LAST} match. Check team news before you add anyone.`;
     const p = project(NEXT), best = d3.greatest(season.values(), k => k.n >= 5 ? k.FPts : -99);
     const lede = d3.select('#lede'); lede.append('span').text(`For GW${NEXT}, the best save matchups are `);
-    p.slice(0, 3).forEach((d, i) => { lede.append('b').text(d.Player); lede.append('span').text(` (${d.v === 'H' ? 'v' : '@'} ${d.Opp}, ${f1(d.proj)} projected shots)` + ['', ' and ', ''][i].replace(/^$/, i === 0 ? ', ' : '. ')); });
+    p.slice(0, 3).forEach((d, i) => { lede.append('b').text(d.Player); lede.append('span').text(` (${d.v === 'H' ? 'v' : '@'} ${d.Opp}, ${f1(d.on)} shots on target projected)` + ['', ' and ', ''][i].replace(/^$/, i === 0 ? ', ' : '. ')); });
     lede.append('span').text('The best keeper so far is '); lede.append('b').text(best.Player); lede.append('span').text(` at ${f1(best.FPts)} FPts per start.`);
   } else $('stream').hidden = true;
 

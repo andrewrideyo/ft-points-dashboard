@@ -42,4 +42,4 @@ if missing:
     st.error("Missing " + ", ".join(missing) + ": add it to show the goalkeepers page.")
 else:
     stamp = tuple((p.name, p.stat().st_size, p.stat().st_mtime) for p in (HTML, *FILES.values()))
-    components.html(page(stamp), height=2350, scrolling=True)
+    components.html(page(stamp), height=2500, scrolling=True)
