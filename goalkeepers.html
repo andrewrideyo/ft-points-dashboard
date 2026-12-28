@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goalkeepers</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+:root { --color-fg:#101418; --color-fg-muted:#5b6672; --color-bg:#ffffff; --color-panel:#f2f4f5; --color-border-line:#e1e5e8;
+  --color-ok:#1a7f37; --color-bad:#c62828; --cds-chart-axis:#9aa3ab; --cds-chart-grid:#eceff1; --cds-chart-reference:#8a939b;
+  --cds-text-secondary:#5b6672; --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:16px; --cds-gap-lg:24px; --cds-gap-xl:40px; }
+html, body { margin:0; background:var(--color-bg); color:var(--color-fg); }
+body { padding: 24px clamp(14px, 3vw, 32px) 48px; }
+.mm { max-width: 1240px; margin: 0 auto; }
+.dash-select { font: inherit; font-size: 15px; color: var(--color-fg); background-color: var(--color-bg); border: 1px solid var(--color-fg-muted); border-radius: 3px; padding: 8px 10px; min-height: 42px; }
+:root { --font-anthropic-serif: Georgia, 'Times New Roman', serif; --cds-font-size-caption:13px; --cds-font-size-body:15px; --cds-font-size-heading:18px; --cds-font-size-title:30px;
+  --cds-font-weight-medium:600; --cds-pad-lg:18px; --cds-radius:6px; --cds-surface-popover:#ffffff; --cds-border:#d5dade; --cds-shadow-popover:0 4px 14px rgba(0,0,0,.12); }
+body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+</style>
+</head>
+<body>
+<script type="text/csv" id="data-keepers">
+KEEPERS_CSV
+</script>
+<script type="text/csv" id="data-shots">
+SHOTS_CSV
+</script>
+<script type="text/csv" id="data-fixtures">
+FIXTURES_CSV
+</script>
+<div class="mm">
+<style>
+.fsl{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.fsl-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.fsl-lede{margin:0;color:var(--color-fg)}
+.fsl-sub{margin:0;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.fsl-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:flex-end}
+.fsl-controls label{display:flex;flex-direction:column;gap:var(--cds-gap-xs);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fsl-gw{display:flex;flex-direction:column;gap:var(--cds-gap-xs);font-size:var(--cds-font-size-body);color:var(--color-fg);width:260px;max-width:100%;font-variant-numeric:tabular-nums}
+.fsl-range{position:relative;height:42px;cursor:pointer;touch-action:pan-y}
+.fsl-range::before,.fsl-fill{content:"";position:absolute;top:18px;height:6px;border-radius:3px;pointer-events:none}
+.fsl-range::before{left:0;right:0;background:var(--cds-border)}
+.fsl-fill{background:var(--color-ok)}
+.fsl-range input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
+.fsl-range input::-webkit-slider-runnable-track{background:none;border:0}
+.fsl-range input::-moz-range-track{background:none;border:0}
+.fsl-range input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--color-ok);box-sizing:border-box;cursor:grab}
+.fsl-range input::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--color-ok);box-sizing:border-box;cursor:grab}
+.fsl-range input:focus-visible{outline:none}
+.fsl-range input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(26,127,55,.35)}
+.fsl-range input:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px rgba(26,127,55,.35)}
+.fsl-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0}
+.fsl-card h2{margin:0;font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)}
+.fsl-card p{margin:0}
+.fsl-why{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.fsl-axis{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
+.fsl-chart{position:relative;min-height:340px;width:100%}
+.fsl-chart svg{display:block;width:100%}
+.fsl-chart .tick text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.fsl-chart .domain,.fsl-chart .tick line{stroke:var(--cds-chart-axis)}
+.fsl-chart .grid line{stroke:var(--cds-chart-grid)}
+.fsl-chart .avg{stroke:var(--cds-chart-reference);stroke-dasharray:4 4}
+.fsl-chart .lbl{font-size:11px;fill:var(--color-fg);paint-order:stroke;stroke:var(--color-panel);stroke-width:3px;pointer-events:none}
+.fsl-chart .lbl.pin{font-weight:600}
+.fsl-chart .dot{cursor:pointer}
+.fsl-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);line-height:1.4;max-width:240px;z-index:2}
+.fsl-tip b{font-weight:600}
+.fsl-quads{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--cds-gap-xs) var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0;padding:0;list-style:none}
+.fsl-quads b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.fsl-legend{display:flex;gap:var(--cds-gap-md);flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fsl-sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.fsl-err{color:var(--color-bad)}
+.fsl-notes summary{cursor:pointer}
+.fsl-notes{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fsl-notes ul{margin:var(--cds-gap-sm) 0 0;padding-left:1.2em}
+@media print{.fsl-card{break-inside:avoid}}
+
+.gk-wrap{overflow-x:auto}
+.gk-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
+.gk-table th{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);text-align:right;padding:6px 10px;border-bottom:1px solid var(--cds-border);vertical-align:bottom}
+.gk-table td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.gk-table .l{text-align:left}
+.gk-table td.big{font-weight:600}
+.gk-table small{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin-left:4px}
+.gk-tag{display:inline-block;font-size:var(--cds-font-size-caption);padding:1px 8px;border-radius:10px;border:1px solid}
+.gk-tag.good{color:var(--color-ok);background:#e8f5ec}
+.gk-tag.poor{color:var(--color-bad);background:#fdecec}
+@media (max-width:600px){
+  .gk-table{font-size:14px} .gk-table th,.gk-table td{padding:7px 6px} .gk-table .first{display:none}
+  .gk-table .l:first-child{position:sticky;left:0;background:var(--color-panel)}
+}
+.fsl-legend svg{vertical-align:-2px;margin-right:4px}
+</style>
+
+<div class="fsl">
+  <header>
+    <h1 class="fsl-title">Goalkeepers, 2026/27</h1>
+    <p class="fsl-lede" id="lede"></p>
+    <p class="fsl-sub">Chase save volume: how many shots a keeper is about to face, and how good those shots tend to be.</p>
+  </header>
+
+  <section class="fsl-card" id="stream">
+    <h2>Who to stream</h2>
+    <p class="fsl-why">Projected shots faced, from how many the keeper's team allows, how many the opponent takes, and home or away. Use the opponent's xG per shot to split close calls: lower is better.</p>
+    <div class="fsl-controls"><label>Gameweek<select class="dash-select" id="gw"></select></label></div>
+    <div class="gk-wrap"><table class="gk-table">
+      <thead><tr><th class="l">Keeper</th><th class="l">Fixture</th><th>Projected<br>shots faced</th><th class="l">Matchup</th><th>FPts<br>/start</th><th>Saves<br>/start</th><th>Team<br>allows</th><th>Opponent<br>takes</th><th>Opponent<br>xG/shot</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p class="fsl-why" id="who"></p>
+  </section>
+
+  <section class="fsl-card" id="volume">
+    <h2>Volume or danger?</h2>
+    <p class="fsl-why">Shots faced per start against the average xG of those shots. Easier shots are at the top, so the top right is the combination to own.</p>
+    <div class="fsl-controls">
+      <div class="fsl-gw" role="group" aria-label="Gameweek range">
+        <span id="gwlabel">GW</span>
+        <div class="fsl-range" id="gwrange"><i class="fsl-fill"></i>
+          <input type="range" id="gwFrom" min="1" step="1" aria-label="Gameweek range, first end">
+          <input type="range" id="gwTo" min="1" step="1" aria-label="Gameweek range, second end">
+        </div>
+      </div>
+      <label>Minimum starts<select class="dash-select" id="min"><option>1</option><option>3</option><option selected>5</option><option>10</option></select></label>
+    </div>
+    <div class="fsl-legend">
+      <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6.5" fill="#6a4ce2"/></svg>Top third for FPts per start</span>
+      <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="#fff" stroke="#6a4ce2" stroke-width="2"/></svg>Middle third</span>
+      <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4" fill="#9aa3ab"/></svg>Bottom third</span>
+      <span>Number after each name = FPts per start</span><span>Dashed lines = average of the keepers shown</span>
+    </div>
+    <p class="fsl-axis">↑ Easier shots (average xG per shot faced)</p>
+    <div class="fsl-chart" id="chart"></div>
+    <p class="fsl-axis">→ Shots faced per start</p>
+    <ul class="fsl-quads">
+      <li><b>Top right:</b> plenty of shots, few of them dangerous. Own these.</li>
+      <li><b>Top left:</b> well protected. Leans on clean sheets.</li>
+      <li><b>Bottom right:</b> saves for a floor, goals against as the price.</li>
+      <li><b>Bottom left:</b> few shots, but good ones. Needs clean sheets to pay.</li>
+    </ul>
+  </section>
+
+  <details class="fsl-notes"><summary>How these numbers are worked out</summary><ul>
+    <li>Shots faced count every attempt by the opponent, blocked ones and penalties included, but not own goals.</li>
+    <li>Projected shots = league average × (team allows ÷ average) × (opponent takes ÷ average) × home or away. Each team's rate is pulled part of the way to the league average, so a few odd games don't swing it. "Team allows" and "Opponent takes" show the adjusted rates.</li>
+    <li>"Top matchup" is the five highest projections of the gameweek and "Poor matchup" the five lowest. Tested on GW7 to GW17 using only earlier matches, the top five averaged 9.6 FPts and the bottom five 5.9. It is a tilt, not a guarantee, and a great keeper can beat a poor matchup.</li>
+    <li>xG per shot carries over from week to week far less than shot volume does, which is why it isn't in the projection.</li>
+    <li>Later gameweeks use today's numbers, so treat them as a rough guide.</li>
+    <li>Points and saves: The Draft Society scouting app, default Fantrax scoring, starts only. Shots: MarkStats. Fixtures: openfootball.</li>
+  </ul></details>
+</div>
+<script>
+(function () {
+  const read = id => d3.csvParse(document.getElementById('data-' + id).textContent.trim());
+  const starts = read('keepers').filter(r => r.GS === '1'), shots = read('shots'), fixtures = read('fixtures');
+  shots.forEach(r => ['GW', 'Shots', 'xG', 'GA'].forEach(k => { r[k] = +r[k]; }));
+  const LAST = d3.max(shots, r => r.GW), $ = id => document.getElementById(id);
+  const f1 = d3.format('.1f'), f3 = d3.format('.3f');
+
+  const short = n => { if (n === 'Alisson Becker') return 'Alisson'; const p = n.split(' '); return p.length > 1 ? p.slice(1).join(' ') : n; };
+
+  // A few keeper rows have no club: use the club from his other rows.
+  const club = new Map(); starts.forEach(r => { if (r.Team) club.set(r.Player, r.Team); });
+  const faced = new Map(shots.map(r => [r.Team + '|' + r.GW, r]));
+  const games = starts.map(r => {
+    const Team = r.Team || club.get(r.Player) || '', s = faced.get(Team + '|' + r.GW);
+    return s && {Player: r.Player, Team, GW: +r.GW, FPts: +r.FPts, Sv: +r.Sv, CS: +r.CS, GA: s.GA, Shots: s.Shots, xG: s.xG};
+  }).filter(Boolean);
+  function perKeeper(list) {
+    return Array.from(d3.group(list, r => r.Player), ([Player, g]) => {
+      const mean = k => d3.mean(g, r => r[k]), n = d3.sum(g, r => r.Shots);
+      return {Player, Team: d3.greatest(g, r => r.GW).Team, n: g.length, FPts: mean('FPts'), Sv: mean('Sv'), CS: mean('CS'), GA: mean('GA'), Shots: mean('Shots'), xps: n ? d3.sum(g, r => r.xG) / n : 0};
+    });
+  }
+  const season = new Map(perKeeper(games).map(k => [k.Player, k]));
+
+  // ---- Streaming table ----
+  const AVG = d3.mean(shots, r => r.Shots), PRIOR = 4;
+  const rate = rows => (d3.sum(rows, r => r.Shots) + PRIOR * AVG) / (rows.length + PRIOR);
+  const allows = d3.rollup(shots, rate, r => r.Team), takes = d3.rollup(shots, rate, r => r.Opp);
+  const danger = d3.rollup(shots, g => d3.sum(g, r => r.xG) / d3.sum(g, r => r.Shots), r => r.Opp);
+  const venue = d3.rollup(shots, g => d3.mean(g, r => r.Shots) / AVG, r => r.Venue);
+  const current = d3.rollup(games, g => d3.greatest(g, r => r.GW), r => r.Team);
+  function project(gw) {
+    const out = [];
+    fixtures.filter(f => +f.GW === gw).forEach(f => [[f.Home, f.Away, 'H'], [f.Away, f.Home, 'A']].forEach(([t, o, v]) => {
+      const k = current.get(t);
+      out.push({Player: k ? k.Player : '?', Team: t, Opp: o, v, proj: allows.get(t) * takes.get(o) / AVG * venue.get(v), allows: allows.get(t), takes: takes.get(o), danger: danger.get(o), s: k && season.get(k.Player)});
+    }));
+    return out.sort((a, b) => b.proj - a.proj);
+  }
+  const NEXT = d3.min(fixtures.filter(f => +f.GW > LAST), f => +f.GW);
+  function drawTable() {
+    const gw = +$('gw').value, list = project(gw);
+    const tr = d3.select('#rows').selectAll('tr').data(list).join('tr'); tr.selectAll('*').remove();
+    const cell = (cls, text) => tr.append('td').attr('class', cls).text(text);
+    tr.append('td').attr('class', 'l').each(function (d) {
+      const c = d3.select(this), last = short(d.Player), first = d.Player.endsWith(last) ? d.Player.slice(0, d.Player.length - last.length) : '';
+      c.append('span').attr('class', 'first').text(first); c.append('span').text(last);
+      c.append('small').text(d.Team + (d.s && d.s.n < 5 ? ` · ${d.s.n} start${d.s.n === 1 ? '' : 's'}` : ''));
+    });
+    cell('l', d => (d.v === 'H' ? 'v ' : '@ ') + d.Opp);
+    cell('big', d => f1(d.proj));
+    tr.append('td').attr('class', 'l').each(function (d, i) {
+      const c = i < 5 ? 'good' : i >= list.length - 5 ? 'poor' : ''; if (c) d3.select(this).append('span').attr('class', 'gk-tag ' + c).text(c === 'good' ? 'Top matchup' : 'Poor matchup'); });
+    cell('', d => d.s ? f1(d.s.FPts) : '—'); cell('', d => d.s ? f1(d.s.Sv) : '—');
+    cell('', d => f1(d.allows)); cell('', d => f1(d.takes)); cell('', d => f3(d.danger));
+  }
+  if (NEXT) {
+    const last = d3.max(fixtures, f => +f.GW);
+    d3.select('#gw').selectAll('option').data(d3.range(NEXT, Math.min(last, NEXT + 4) + 1)).join('option').attr('value', d => d).text(d => 'GW ' + d + (d === NEXT ? ' (next)' : ''));
+    $('gw').addEventListener('change', drawTable); drawTable();
+    $('who').textContent = `Shows whoever started each club's GW${LAST} match. Check team news before you add anyone.`;
+    const p = project(NEXT), best = d3.greatest(season.values(), k => k.n >= 5 ? k.FPts : -99);
+    const lede = d3.select('#lede'); lede.append('span').text(`For GW${NEXT}, the best save matchups are `);
+    p.slice(0, 3).forEach((d, i) => { lede.append('b').text(d.Player); lede.append('span').text(` (${d.v === 'H' ? 'v' : '@'} ${d.Opp}, ${f1(d.proj)} projected shots)` + ['', ' and ', ''][i].replace(/^$/, i === 0 ? ', ' : '. ')); });
+    lede.append('span').text('The best keeper so far is '); lede.append('b').text(best.Player); lede.append('span').text(` at ${f1(best.FPts)} FPts per start.`);
+  } else $('stream').hidden = true;
+
+  // ---- Volume vs danger chart ----
+  const ends = [$('gwFrom'), $('gwTo')]; ends.forEach((el, i) => { el.max = LAST; el.value = i ? LAST : 1; });
+  function drawChart() {
+    const [a, b] = ends.map(e => +e.value).sort((m, n) => m - n), span = Math.max(1, LAST - 1), need = Math.min(+$('min').value, b - a + 1);
+    const at = v => `11px + (100% - 22px) * ${(v - 1) / span}`, fill = document.querySelector('.fsl-fill');
+    fill.style.left = `calc(${at(a)})`; fill.style.right = `calc(100% - (${at(b)}))`;
+    $('gwlabel').textContent = (a === b ? `GW ${a}` : `GW ${a} – ${b}`) + (need < +$('min').value ? ` · minimum starts now ${need}` : '');
+    const rows = perKeeper(games.filter(r => r.GW >= a && r.GW <= b)).filter(k => k.n >= need && k.Shots > 0);
+    const el = $('chart'); el.replaceChildren();
+    if (!rows.length) { el.textContent = 'No keepers match these filters.'; return; }
+    const W = el.clientWidth, H = Math.max(360, Math.min(520, W * 0.55)), m = {t: 14, r: 16, b: 28, l: 46};
+    const pad = (k, f) => { const [lo, hi] = d3.extent(rows, r => r[k]), p = (hi - lo || lo * .2 || 1) * f; return [lo - p, hi + p]; };
+    const x = d3.scaleLinear(pad('Shots', .07), [m.l, W - m.r]).nice(), y = d3.scaleLinear(pad('xps', .07), [m.t, H - m.b]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', `Shots faced per start against xG per shot faced for ${rows.length} goalkeepers`);
+    svg.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(6)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 500 ? 5 : 8).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(d3.format('.2f')).tickSizeOuter(0));
+    const ax = d3.mean(rows, r => r.Shots), ay = d3.mean(rows, r => r.xps);
+    svg.append('line').attr('class', 'avg').attr('x1', x(ax)).attr('x2', x(ax)).attr('y1', m.t).attr('y2', H - m.b);
+    svg.append('line').attr('class', 'avg').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(ay)).attr('y2', y(ay));
+    const order = rows.slice().sort((p, q) => q.FPts - p.FPts); order.forEach((r, i) => { r.tier = Math.min(2, Math.floor(i * 3 / order.length)); });
+    const tip = document.createElement('div'); tip.className = 'fsl-tip'; tip.hidden = true; el.append(tip);
+    const R = [7, 5, 4.5];
+    svg.append('g').selectAll('circle').data(order.slice().reverse()).join('circle').attr('cx', r => x(r.Shots)).attr('cy', r => y(r.xps)).attr('r', r => R[r.tier])
+      .style('fill', r => ['#6a4ce2', '#fff', '#9aa3ab'][r.tier]).style('stroke', r => r.tier === 1 ? '#6a4ce2' : 'var(--color-panel)').style('stroke-width', r => r.tier === 1 ? 2 : 1)
+      .on('pointerenter', (ev, d) => {
+        tip.replaceChildren(); const name = document.createElement('b'); name.textContent = d.Player; tip.append(name);
+        [`${d.Team} · ${d.n} start${d.n === 1 ? '' : 's'}`, `Shots faced/start: ${f1(d.Shots)}`, `xG per shot: ${f3(d.xps)}`, `Saves/start: ${f1(d.Sv)}`, `Conceded/start: ${f1(d.GA)}`, `Clean sheets: ${Math.round(d.CS * 100)}%`, `FPts/start: ${f1(d.FPts)}`]
+          .forEach(t => { const l = document.createElement('div'); l.textContent = t; tip.append(l); });
+        tip.hidden = false; const px = x(d.Shots), w = tip.offsetWidth, h = tip.offsetHeight;
+        tip.style.left = (px + 12 + w > W ? Math.max(0, px - w - 12) : px + 12) + 'px'; tip.style.top = Math.max(0, Math.min(H - h, y(d.xps) - h / 2)) + 'px';
+      }).on('pointerleave', () => { tip.hidden = true; });
+    const placed = rows.map(r => ({x0: x(r.Shots) - 6, x1: x(r.Shots) + 6, y0: y(r.xps) - 6, y1: y(r.xps) + 6})), lg = svg.append('g');
+    order.forEach(r => {
+      const text = `${short(r.Player)} ${f1(r.FPts)}`, w = text.length * 6.1 + 2, px = x(r.Shots), py = y(r.xps);
+      const spots = [[px + 10, py + 4], [px - 10 - w, py + 4], [px - w / 2, py - 11], [px - w / 2, py + 19], [px + 7, py - 8], [px + 7, py + 16], [px - w - 6, py - 8], [px - w - 6, py + 16], [W - w - 2, py - 12], [W - w - 2, py + 20]];
+      const box = ([lx, ly]) => ({x0: lx, x1: lx + w, y0: ly - 10, y1: ly + 3});
+      let ok = spots.find(s => { const q = box(s); return q.x0 >= m.l && q.x1 <= W && q.y0 >= 0 && q.y1 <= H - m.b && !placed.some(p => !(q.x1 < p.x0 || q.x0 > p.x1 || q.y1 < p.y0 || q.y0 > p.y1)); });
+      if (!ok && r.tier === 0) ok = [Math.max(m.l, Math.min(px + 10, W - w - 2)), py - 9];   // the best keepers are always named
+      if (!ok) return; placed.push(box(ok)); lg.append('text').attr('class', 'lbl' + (r.tier ? '' : ' pin')).attr('x', ok[0]).attr('y', ok[1]).text(text);
+    });
+  }
+  ends.forEach(e => e.addEventListener('input', drawChart)); $('min').addEventListener('change', drawChart);
+  $('gwrange').addEventListener('click', ev => {
+    if (ends.includes(ev.target)) return;
+    const q = ev.currentTarget.getBoundingClientRect(), v = Math.max(1, Math.min(LAST, Math.round(1 + (ev.clientX - q.left - 11) / (q.width - 22) * (LAST - 1))));
+    (Math.abs(+ends[0].value - v) <= Math.abs(+ends[1].value - v) ? ends[0] : ends[1]).value = v; drawChart();
+  });
+  let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; drawChart(); } });
+  drawChart();
+  window.__gk = {project, season};
+})();
+</script>
+</div>
+</body>
+</html>
