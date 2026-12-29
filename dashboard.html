@@ -2160,6 +2160,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
 .mm-chart text.mm-ev { font-size: 11.5px; font-weight: 800; paint-order: stroke; stroke: var(--color-bg); stroke-width: 3px; }
 .mm-tip { position: absolute; pointer-events: none; background: var(--color-bg); border: 1px solid var(--mm-ink); border-radius: 0; padding: 6px 9px; font-size: 13px; color: var(--mm-ink); white-space: nowrap; z-index: 2; font-variant-numeric: tabular-nums; }
 .mm-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; font-weight: 700; color: var(--mm-ink); margin: 6px 0; }
+.mm-legend .mm-subs { font-weight: 400; color: var(--cds-text-secondary); }
 .mm-swatch { display: inline-block; width: 14px; height: 3px; border-radius: 0; margin-right: 6px; vertical-align: middle; }
 .mm-scroll { overflow-x: auto; }
 .mm-table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
@@ -2237,7 +2238,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
     <div class="mm-grid" style="margin-top: var(--cds-gap-lg)">
       <div id="cum-card" data-embeddable>
         <h3>Running total through a match</h3>
-        <p class="mm-muted">Average points per appearance, added up minute by minute. Goals, assists, cards and clean sheets are named where they landed; point at any dot for every stat in that 5 minutes.</p>
+        <p class="mm-muted">Average points per appearance, added up minute by minute. Goals, assists, cards and clean sheets are named where they landed; point at any dot for every stat in that 5 minutes. ▲ is subbed on, ▼ is subbed off, and a dashed line means he was not on the pitch.</p>
         <div class="mm-legend" data-draw="legend1" data-source="profile"></div>
         <div class="mm-chart" data-draw="cumChart" data-source="profile"></div>
       </div>
@@ -2713,7 +2714,40 @@ dash.calc('team_timing', {
       return s;
     }));
   }
-  dash.draw('legend1', legend);
+  // Substitutions for one player in the chosen gameweeks: [{ type: 'on' | 'off', min, gw }].
+  // With no minutes from Fantrax the exact minute is unknown, so that match is left out.
+  function appsOf(name) {
+    const a = dash.data('appearances');
+    if (a.status !== 'ok' || !a.data) return [];
+    const M = window.MM, R = M.range(a.data);
+    return a.data.filter((r) => r.player === name && M.num(r.gw) >= R.lo && M.num(r.gw) <= R.hi && M.num(r.minutes) > 0);
+  }
+  function subsOf(name) {
+    const M = window.MM, out = [];
+    for (const r of appsOf(name)) {
+      if (r.started === 'no') out.push({ type: 'on', min: Math.round(M.num(r.start)), gw: M.num(r.gw) });
+      if (r.subbed_off === 'yes') out.push({ type: 'off', min: Math.round(M.num(r.end)), gw: M.num(r.gw) });
+    }
+    return out;
+  }
+  dash.draw('legend1', (el) => {
+    legend(el);
+    const d = dash.data('profile');
+    if (d.status !== 'ok' || !d.data) return;
+    Array.from(new Set(d.data.map((r) => r.player))).forEach((n, i) => {
+      if (d.data.find((r) => r.player === n).apps < 2) return;
+      const subs = subsOf(n);
+      const part = (type, word) => {
+        const l = subs.filter((q) => q.type === type);
+        return l.length ? word + ' ' + l.length + (l.length > 1 ? ' times, on average ' : ' time, ') + Math.round(d3.mean(l, (q) => q.min)) + "'" : '';
+      };
+      const text = [part('off', '▼ off'), part('on', '▲ on')].filter(Boolean).join(' · ');
+      if (!text || !el.children[i]) return;
+      const t = document.createElement('span');
+      t.className = 'mm-subs'; t.textContent = ' ' + text;
+      el.children[i].append(t);
+    });
+  });
   dash.draw('legend2', legend);
 
   function chartFrame(el, label) {
@@ -2762,13 +2796,21 @@ dash.calc('team_timing', {
     const x = d3.scaleLinear().domain([0, 95]).range([m.l, W - m.r]);
     const pts = (n) => [{ x: 0, y: 0, label: 'Kick-off' }].concat(d.data.filter((r) => r.player === n).map((r) => ({ x: r.bucket === 90 ? 95 : r.bucket + 5, y: r.cum, label: r.bucket === 90 ? 'after FT corrections' : 'by minute ' + (r.bucket + 5), avg: r.avg, stats: r.stats, bucket: r.label, apps: r.apps })));
     const ymax = d3.max(d.data, (r) => r.cum) || 1, ymin = Math.min(0, d3.min(d.data, (r) => r.cum));
-    const y = d3.scaleLinear().domain([ymin, ymax]).nice().range([H - m.b, m.t]);
+    const y = d3.scaleLinear().domain([ymin, ymax]).nice().range([H - m.b, m.t + 18]);   // 18: room for a label over the top line
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues([0, 15, 30, 45, 60, 75, 90, 95]).tickFormat((v) => v === 95 ? 'FT' : v + "'")).call((g) => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)')).call((g) => g.selectAll('line').attr('stroke', 'var(--cds-chart-axis)'));
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5)).call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').attr('x2', W - m.l - m.r).attr('stroke', 'var(--cds-chart-grid)'));
     svg.append('line').attr('x1', x(45)).attr('x2', x(45)).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3');
+    const drawSubs = [];   // drawn last, so they can keep clear of both players' event names
     names.forEach((n, i) => {
       const data = pts(n);
-      svg.append('path').datum(data).attr('fill', 'none').style('stroke', dash.colors[i]).attr('stroke-width', 2).attr('d', d3.line().x((p) => x(p.x)).y((p) => y(p.y)));
+      const at = (t) => { const k = Math.max(1, data.findIndex((p) => p.x >= t)), a = data[k - 1], b = data[k]; return a.y + (b.y - a.y) * (t - a.x) / (b.x - a.x); };
+      const subs = subsOf(n), one = appsOf(n).length === 1 ? appsOf(n)[0] : null;
+      // One match: solid while he was on the pitch, dashed before and after.
+      const from = one ? window.MM.num(one.start) : 0, to = one && window.MM.num(one.end) < 90 ? window.MM.num(one.end) : 95;
+      [[0, from, 1], [from, to, 0], [to, 95, 1]].filter(([a, b]) => b > a).forEach(([a, b, off]) => {
+        const seg = [{ x: a, y: at(a) }, ...data.filter((p) => p.x > a && p.x < b), { x: b, y: at(b) }];
+        svg.append('path').datum(seg).attr('fill', 'none').style('stroke', dash.colors[i]).attr('stroke-width', 2).attr('stroke-dasharray', off ? '2 4' : null).attr('d', d3.line().x((p) => x(p.x)).y((p) => y(p.y)));
+      });
       svg.append('g').selectAll('circle').data(data).join('circle').attr('cx', (p) => x(p.x)).attr('cy', (p) => y(p.y)).attr('r', 3).style('fill', dash.colors[i])
         .on('pointerenter pointermove', (event, p) => place(tip, el, event, [n, p.label + ': ' + fmtPts(p.y) + ' pts',
           ...(p.avg !== undefined ? [(p.bucket === 'FT' ? 'FT corrections' : p.bucket + "'") + ': ' + (p.avg > 0 ? '+' : '') + fmtPts(p.avg) + ' pts' + (p.apps > 1 ? ' per app' : '')] : []),
@@ -2780,7 +2822,30 @@ dash.calc('team_timing', {
         .attr('class', 'mm-ev').attr('x', (p) => Math.min(Math.max(x(p.x), m.l + 20), W - m.r - 20))
         .attr('y', (p) => i === 0 ? Math.max(y(p.y) - 9, m.t + 9) : Math.min(y(p.y) + 17, H - m.b - 4))
         .attr('text-anchor', 'middle').style('fill', dash.colors[i]).text((p) => bigLabel(p.stats));
+      drawSubs.push(() => d3.groups(subs, (q) => q.type + q.min).forEach(([, l]) => {
+        const { type, min } = l[0], px = x(min), py = y(at(min)), text = 'Sub ' + type + ' ' + min + "'";
+        const g = svg.append('g').attr('class', 'mm-sub').attr('tabindex', 0).attr('aria-label', n + ': ' + text + ', GW' + l.map((q) => q.gw).join(', GW'));
+        const tri = g.append('path').attr('d', d3.symbol(d3.symbolTriangle, 52)()).style('fill', dash.colors[i]).style('stroke', 'var(--color-bg)').attr('stroke-width', 1.5).attr('paint-order', 'stroke');
+        const name = one ? g.append('text').attr('class', 'mm-ev').style('fill', dash.colors[i]).text(text) : null;
+        const w = name ? name.node().getComputedTextLength() + 3 : 0;
+        // First spot that is on the chart and clear of other names: near the line before far from it,
+        // and over the flat stretch he was off the pitch before the other side.
+        const side = i === 0 ? 1 : -1, flat = type === 'off' ? 1 : -1, spots = [];
+        for (const dy of [12, 26, 40]) for (const v of [side, -side]) for (const h of name ? [flat, -flat] : [1]) spots.push({ cy: py + v * dy, h });
+        const box = (o) => name ? [o.h > 0 ? px - 6 : px - 9 - w, o.h > 0 ? px + 9 + w : px + 6, o.cy - 7, o.cy + 7] : [px - 6, px + 6, o.cy - 6, o.cy + 6];
+        const fits = (o) => { const b = box(o); return b[0] >= m.l - 4 && b[1] <= W && b[2] >= 0 && b[3] <= H - m.b - 1; };
+        const free = (o) => { const b = box(o); return !taken.some((t) => b[0] < t[1] && t[0] < b[1] && b[2] < t[3] && t[2] < b[3]); };
+        const spot = spots.find((o) => fits(o) && free(o)) || spots.find(fits) || spots[0];
+        taken.push(box(spot));
+        tri.attr('transform', `translate(${px},${spot.cy})` + (type === 'off' ? ' rotate(180)' : ''));
+        if (name) name.attr('x', px + 9 * spot.h).attr('y', spot.cy + 4).attr('text-anchor', spot.h > 0 ? 'start' : 'end');
+        g.append('circle').attr('cx', px).attr('cy', spot.cy + (spot.cy > py ? 3 : -3)).attr('r', 9).attr('fill', 'transparent');
+        g.on('pointerenter pointermove', (event) => place(tip, el, event, [n, ...l.map((q) => 'GW' + q.gw + ': subbed ' + type + ' ' + min + "'")]))
+          .on('pointerleave', () => tip.style('display', 'none'));
+      }));
     });
+    const taken = svg.selectAll('.mm-ev').nodes().map((t) => { const b = t.getBBox(); return [b.x - 1, b.x + b.width + 1, b.y + 2, b.y + b.height - 2]; });
+    drawSubs.forEach((f2) => f2());
   });
 
   dash.draw('bucketChart', (el) => {
