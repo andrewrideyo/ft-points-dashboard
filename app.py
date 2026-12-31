@@ -4,6 +4,7 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 
+import expected_data
 import minute_data
 
 st.set_page_config(page_title="Minute-by-minute Fantrax points", layout="wide")
@@ -32,6 +33,10 @@ def page(stamp: tuple) -> str:
     states = sorted(DATA.glob("game_states_*.csv"))   # MarkStats game states, whole season
     if states:
         html = replace_csv(html, "data-states", states[-1].read_text(encoding="utf-8"))
+    latest = lambda pattern: (sorted(DATA.glob(pattern)) or [None])[-1]
+    shots, xa = expected_data.build(apps, latest("shots_20*.csv"), latest("fantrax_gw_*.csv"))
+    html = replace_csv(html, "data-shots", minute_data.to_csv(shots, expected_data.SHOT_FIELDS))
+    html = replace_csv(html, "data-xa", minute_data.to_csv(xa, expected_data.XA_FIELDS))
     return html
 
 
