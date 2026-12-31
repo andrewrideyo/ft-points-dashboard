@@ -2173,6 +2173,24 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
 .mm-tip { position: absolute; pointer-events: none; background: var(--color-bg); border: 1px solid var(--mm-ink); border-radius: 0; padding: 6px 9px; font-size: 13px; color: var(--mm-ink); white-space: nowrap; z-index: 2; font-variant-numeric: tabular-nums; }
 .mm-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; font-weight: 700; color: var(--mm-ink); margin: 6px 0; }
 .mm-legend .mm-subs { font-weight: 400; color: var(--cds-text-secondary); }
+.mm-src { display: grid; grid-template-columns: minmax(150px, 210px) 1fr 52px; gap: 6px 12px; align-items: center; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.mm-src > .mm-axis { grid-column: 1 / -1; }
+.mm-pbtn { font: inherit; font-size: 13.5px; font-weight: 700; color: var(--mm-ink); background: none; border: 0; padding: 4px 0; text-align: left; cursor: pointer; min-height: 28px; }
+.mm-pbtn:hover, .mm-pbtn:focus-visible { text-decoration: underline; }
+.mm-bar { position: relative; height: 24px; }
+.mm-bar i { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; font-style: normal; font-size: 12px; font-weight: 700; color: #fff; box-shadow: inset -1px 0 0 var(--color-bg); }
+.mm-tot { font-size: 14px; font-weight: 800; text-align: right; }
+.mm-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 28px; margin-top: 12px; }
+.mm-lead h4 { margin: 0 0 4px; font-size: 14px; display: flex; align-items: center; gap: 7px; border-bottom: 2px solid var(--mm-ink); padding-bottom: 5px; }
+.mm-lead h4 span { width: 11px; height: 11px; flex: none; }
+.mm-lead ol { list-style: none; margin: 0; padding: 0; }
+.mm-lead li { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; padding: 4px 0 6px; border-bottom: 1px solid var(--mm-line); font-variant-numeric: tabular-nums; }
+.mm-lead li b { font-size: 14px; align-self: center; }
+.mm-lead .mm-d { grid-column: 1 / -1; font-size: 12px; color: var(--mm-dim); }
+.mm-lead .mm-fill { grid-column: 1 / -1; height: 4px; margin: 1px 0 3px; }
+.mm-lead .mm-none { font-size: 13px; color: var(--mm-dim); padding: 8px 0; display: block; }
+@media (max-width: 820px) { .mm-three { grid-template-columns: minmax(0, 1fr); } .mm-src { grid-template-columns: 1fr 52px; } .mm-src { grid-auto-flow: dense; row-gap: 0; } .mm-src .mm-bar { grid-column: 1 / -1; margin-bottom: 10px; } .mm-src .mm-pbtn { grid-column: 1; } .mm-src .mm-tot { grid-column: 2; align-self: center; }
+  [data-draw=best3] li:nth-child(n+6), [data-draw=best9] li:nth-child(n+4) { display: none; } }
 .mm-small { color: var(--mm-dim); opacity: .62; }
 .mm-n { color: var(--mm-dim); font-size: 11.5px; margin-left: 5px; font-weight: 400; }
 .mm-table th.mm-sort { cursor: pointer; }
@@ -2295,6 +2313,36 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
           <tbody data-draw="pstateRows"></tbody>
         </table>
       </div>
+    </div>
+  </section>
+
+  <section id="state-best" class="mm-card" data-embeddable>
+    <h2>Best by game state</h2>
+    <p class="mm-muted"><b data-draw="bestWeeks"></b> Click any name to load him in the player view above.</p>
+    <div class="mm-row">
+      <label class="mm-field">Position<select class="dash-select" id="mm-pos2" aria-label="Position"><option value="">All outfield</option><option value="D">Defenders</option><option value="M">Midfielders</option><option value="F">Forwards</option></select></label>
+    </div>
+
+    <div id="source-card">
+      <h3>Where the top scorers’ points come from</h3>
+      <p class="mm-muted">The 15 highest scorers, split by whether their team was leading, level or trailing when the points came.</p>
+      <div class="mm-legend" data-draw="srcLegend"></div>
+      <div data-draw="srcBars"></div>
+    </div>
+
+    <div id="beststate-card" class="mm-stack">
+      <h3>Best when leading, level and trailing</h3>
+      <div class="mm-row"><label class="mm-field">Rank by<select class="dash-select" id="mm-br" aria-label="Rank by">
+        <option value="p">Points</option><option value="g">Ghost points (est.)</option><option value="p90">Points per 90</option><option value="g90">Ghost points per 90 (est.)</option>
+      </select></label></div>
+      <p class="mm-muted" data-draw="bestNote"></p>
+      <div class="mm-three" data-draw="best3"></div>
+    </div>
+
+    <div id="best9-card" class="mm-stack">
+      <h3>Early or late: best in each 30 minutes</h3>
+      <p class="mm-muted">The same ranking, cut by time of match. Compare the three periods in a state to see who scores early and who scores late.</p>
+      <div class="mm-three" data-draw="best9"></div>
     </div>
   </section>
 
@@ -2736,6 +2784,31 @@ window.MM.profileRows = (appearances, events, names, R) => {
     return rows;
 };
 
+// Every outfield player's points in each game state and third of the match.
+dash.calc('state_best', {
+  title: 'Points by game state for every player',
+  description: 'Points, ghost points, minutes, goals and assists in each game state and 30-minute period, for the chosen gameweeks and position.',
+  inputs: ['appearances', 'events', 'states'],
+  fn: (appearances, events, states) => {
+    const M = window.MM, R = M.range(appearances), pos = dash.params().pos || '', P = new Map();
+    for (const { app, segs, parts, other } of M.allocations(appearances, events, states, true).values()) {
+      const gw = M.num(app.gw);
+      if (gw < R.lo || gw > R.hi || (pos ? app.position !== pos : app.position === 'G')) continue;
+      if (!P.has(app.player)) P.set(app.player, { player: app.player, gw: 0, total: 0, mins: 0, other: 0, c: {} });
+      const o = P.get(app.player);
+      if (gw >= o.gw) { o.gw = gw; o.team = M.code(app.team); o.position = app.position; }
+      o.total += M.num(app.total); o.mins += M.num(app.minutes); o.other += other;
+      parts.forEach((q, i) => {
+        for (const k of segs[i].red ? ['red'] : [segs[i].state, segs[i].state + '|' + segs[i].period]) {
+          const x = o.c[k] = o.c[k] || { m: 0, p: 0, g: 0, G: 0, A: 0 };
+          x.m += q.mins; x.p += q.pts; x.g += q.gpts; x.G += q.G; x.A += q.A;
+        }
+      });
+    }
+    return Array.from(P.values());
+  }
+});
+
 // One row per team (and one for the league) with each measure in each state.
 dash.calc('team_states', {
   title: 'Teams by game state',
@@ -3145,7 +3218,7 @@ dash.calc('team_timing', {
   }
 
   // ---- Game states
-  const STATE_COL = { Leading: '#0a8f4f', Level: '#7a8590', Trailing: '#d9480f', 'After a red card': '#23282d' }, RED = 'After a red card';
+  const STATE_COL = { Leading: '#0a8f4f', Level: '#66717c', Trailing: '#c9400a', 'After a red card': '#23282d' }, RED = 'After a red card';
   const ready = (...ids) => ids.map((i) => dash.data(i)).every((d) => d.status === 'ok');
   function chosenMatch() {
     if (!ready('appearances', 'events', 'states')) return null;
@@ -3238,6 +3311,74 @@ dash.calc('team_timing', {
     }));
     tb.replaceChildren(...rows);
   });
+
+  // ---- Best by game state
+  const SRC = [['Leading', 'Leading'], ['Level', 'Level'], ['Trailing', 'Trailing'], ['red', RED], ['other', 'Clean sheets and FT corrections']];
+  const SRC_COL = { ...STATE_COL, red: STATE_COL[RED], other: '#c3cbd2' };
+  const pbtn = (r) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mm-pbtn'; b.textContent = r.player;
+    const t = document.createElement('span'); t.className = 'mm-n'; t.textContent = r.team + ' ' + r.position; b.append(t);
+    b.addEventListener('click', () => window.MMview.loadPlayer(r.player));
+    return b;
+  };
+  dash.draw('bestWeeks', (el) => {
+    const d = dash.data('state_best'), a = dash.data('appearances');
+    if (d.status !== 'ok' || a.status !== 'ok') { el.textContent = ''; return; }
+    const M = window.MM, R = M.range(a.data), have = new Set(Array.from(M.allocations(a.data, dash.data('events').data, dash.data('states').data, true).values(), (h) => M.num(h.app.gw)));
+    const missing = R.list.filter((g) => g >= R.lo && g <= R.hi && !have.has(g)), who = POSN[dash.params().pos];
+    el.textContent = (R.lo === R.hi ? 'Gameweek ' + R.lo : 'Gameweeks ' + R.lo + '\u2013' + R.hi) + (who ? ', ' + who + ' only' : '') + (missing.length ? ' (game states for GW' + missing.join(', GW') + ' not in yet)' : '') + '.';
+  });
+  dash.draw('srcLegend', (el) => {
+    el.replaceChildren(...SRC.map(([k, name]) => { const x = document.createElement('span'), sw = document.createElement('span'); sw.className = 'mm-swatch'; sw.style.cssText = 'height:11px;width:11px;vertical-align:-1px;background:' + SRC_COL[k]; x.append(sw, document.createTextNode(name)); return x; }));
+  });
+  dash.draw('srcBars', (el) => {
+    const d = dash.data('state_best');
+    if (d.status !== 'ok' || !d.data.length) { el.textContent = d.status === 'error' ? 'The game state data did not load.' : 'Nothing to show for these gameweeks yet.'; return; }
+    const rows = d.data.slice().sort((x, y) => y.total - x.total).slice(0, 15).map((r) => ({ r, v: SRC.map(([k, name]) => ({ k, name, x: k === 'other' ? r.other : (r.c[k] || { p: 0 }).p, c: r.c[k] })) }));
+    const sum = (v, f) => v.reduce((t, q) => t + (f(q.x) ? Math.abs(q.x) : 0), 0);
+    const hi = Math.max(...rows.map(({ v }) => sum(v, (x) => x > 0))), lo = Math.max(...rows.map(({ v }) => sum(v, (x) => x < 0))), pc = (x) => x / (hi + lo) * 100;
+    const g = document.createElement('div'); g.className = 'mm-src';
+    rows.forEach(({ r, v }) => {
+      const bar = document.createElement('div'); bar.className = 'mm-bar'; bar.setAttribute('role', 'img');
+      bar.setAttribute('aria-label', r.player + ': ' + v.filter((q) => Math.abs(q.x) >= 0.05).map((q) => q.name + ' ' + fmt1(q.x)).join(', '));
+      let right = lo, left = lo;
+      v.forEach((q) => {
+        if (Math.abs(q.x) < 0.05) return;
+        const w = Math.abs(q.x), i = document.createElement('i');
+        if (q.x > 0) { i.style.left = pc(right) + '%'; right += w; } else { left -= w; i.style.left = pc(left) + '%'; }
+        i.style.width = pc(w) + '%'; i.style.background = SRC_COL[q.k]; if (q.k === 'other') i.style.color = '#1b2126';
+        i.title = q.name + ': ' + fmt1(q.x) + ' points' + (q.c ? ' in ' + Math.round(q.c.m) + ' minutes' : '');
+        if (pc(w) > 5.5) i.textContent = fmt1(q.x);
+        bar.append(i);
+      });
+      const tot = document.createElement('div'); tot.className = 'mm-tot'; tot.textContent = fmtPts(r.total);
+      if (window.matchMedia('(max-width: 820px)').matches) g.append(pbtn(r), tot, bar); else g.append(pbtn(r), bar, tot);
+    });
+    el.replaceChildren(g);
+  });
+  // Rank by total or per 90. Per-90 lists need a minimum, or one cameo tops everything.
+  const BR = { p: ['points', (x) => x.p, 0], g: ['ghost points', (x) => x.g, 0], p90: ['points per 90', (x) => x.p / x.m * 90, 1], g90: ['ghost points per 90', (x) => x.g / x.m * 90, 1] };
+  const brk = () => (BR[dash.params().br] ? dash.params().br : 'p');
+  function leaders(key, title, state, n, min) {
+    const box = document.createElement('div'); box.className = 'mm-lead';
+    const h = document.createElement('h4'), sw = document.createElement('span'); sw.style.background = STATE_COL[state]; h.append(sw, document.createTextNode(title)); box.append(h);
+    const [, f, per] = BR[brk()], d = dash.data('state_best'), list = document.createElement('ol');
+    const rows = (d.status === 'ok' ? d.data : []).filter((r) => r.c[key] && r.c[key].m >= (per ? min : 1)).map((r) => ({ r, x: r.c[key], v: f(r.c[key]) })).filter((q) => q.v > 0).sort((a, b) => b.v - a.v || a.x.m - b.x.m).slice(0, n);
+    rows.forEach(({ r, x, v }) => {
+      const li = document.createElement('li'), val = document.createElement('b'), fill = document.createElement('div'), det = document.createElement('div');
+      val.textContent = fmt1(v); fill.className = 'mm-fill'; fill.style.cssText = 'width:' + v / rows[0].v * 100 + '%;background:' + STATE_COL[state];
+      det.className = 'mm-d'; det.textContent = [Math.round(x.m) + ' mins', x.G ? x.G + (x.G > 1 ? ' goals' : ' goal') : '', x.A ? x.A + (x.A > 1 ? ' assists' : ' assist') : '', brk() === 'g' || brk() === 'g90' ? '' : fmt1(x.g) + ' ghost pts'].filter(Boolean).join(' \u00b7 ');
+      li.append(pbtn(r), val, fill, det); list.append(li);
+    });
+    if (!rows.length) { const e = document.createElement('span'); e.className = 'mm-none'; e.textContent = 'Nobody has enough minutes here yet.'; box.append(e); } else box.append(list);
+    return box;
+  }
+  dash.draw('bestNote', (el) => {
+    const per = BR[brk()][2];
+    el.textContent = (window.matchMedia('(max-width: 820px)').matches ? 'Top 5' : 'Top 10') + ' in each state by ' + BR[brk()][0] + '. ' + (per ? 'Players need 60 minutes in a state, or 45 in a 30-minute period below.' : 'Totals favour players whose teams spend longest in that state; switch to per 90 to compare rates.') + ' Goals and assists swing these lists, so a high ghost point figure is the better sign it will last.';
+  });
+  dash.draw('best3', (el) => el.replaceChildren(...window.MM.STATES.map((k) => leaders(k, k, k, 10, 60))));
+  dash.draw('best9', (el) => el.replaceChildren(...window.MM.STATES.flatMap((k) => [0, 1, 2].map((t) => leaders(k + '|' + t, k + ', ' + window.MM.PERIODS[t], k, 5, 45)))));
 
   const TM = { gf: ['ghost points earned', 1, 1], ga: ['ghost points allowed', 1, 1], pf: ['points earned', 1, 1], pa: ['points allowed', 1, 1], time: ['share of match time', 0, 0, '%'], xgf: ['xG', 0, 2], xga: ['xG against', 0, 2], shf: ['shots', 0, 1], sha: ['shots against', 0, 1], poss: ['possession', 0, 0, '%'], tilt: ['field tilt', 0, 0, '%'] };
   const tm = () => (TM[dash.params().tm] ? dash.params().tm : 'gf');
@@ -3383,7 +3524,7 @@ dash.calc('team_timing', {
   const bind = (id, param) => document.querySelectorAll('#' + id).forEach((el) => {
     el.addEventListener('change', () => dash.setParams({ [param]: el.value }));
   });
-  bind('mm-pos', 'pos'); bind('mm-win', 'win'); bind('mm-minm', 'minm'); bind('mm-rank', 'rank'); bind('mm-tm', 'tm'); bind('mm-tp', 'tp'); bind('mm-ps', 'ps');
+  bind('mm-pos', 'pos'); bind('mm-win', 'win'); bind('mm-minm', 'minm'); bind('mm-rank', 'rank'); bind('mm-tm', 'tm'); bind('mm-tp', 'tp'); bind('mm-pos2', 'pos'); bind('mm-br', 'br'); bind('mm-ps', 'ps');
   const names = () => { const d = dash.data('appearances'); return new Set(d.status === 'ok' ? d.data.map((r) => r.player) : []); };
   const pick = (id, param) => document.querySelectorAll('#' + id).forEach((el) => {
     const go = () => { const v = el.value.trim(); if (v === '' && param === 'b') dash.setParams({ b: '' }); else if (names().has(v)) dash.setParams({ [param]: v }); };
@@ -3395,7 +3536,7 @@ dash.calc('team_timing', {
   dash.onData(() => {
     const p = dash.params();
     const set = (id, v) => document.querySelectorAll('#' + id).forEach((el) => { if (document.activeElement !== el) el.value = v; });
-    set('mm-pos', p.pos || ''); set('mm-win', p.win || 'all'); set('mm-minm', p.minm || 'auto'); set('mm-rank', p.rank || 'p90'); set('mm-tm', p.tm || 'gf'); set('mm-tp', p.tp || ''); set('mm-ps', p.ps || '');
+    set('mm-pos', p.pos || ''); set('mm-win', p.win || 'all'); set('mm-minm', p.minm || 'auto'); set('mm-rank', p.rank || 'p90'); set('mm-tm', p.tm || 'gf'); set('mm-tp', p.tp || ''); set('mm-pos2', p.pos || ''); set('mm-br', p.br || 'p'); set('mm-ps', p.ps || '');
     const s = dash.data('profile_stats');
     const rows = s.status === 'ok' && s.data ? s.data : [];
     set('mm-a', rows[0] ? rows[0].player : '');
