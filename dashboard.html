@@ -2527,7 +2527,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
   }
   function win() { const p = dash.params(); return WINS[p.win] || WINS.all; }
   function topEvents(ev, n) {
-    return Object.entries(ev).filter(([k, v]) => v > 0 && k !== 'SubOn' && k !== 'SubOff' && k !== 'GAO')
+    return Object.entries(ev).filter(([k, v]) => v > 0 && k !== 'SubOn' && k !== 'SubOff' && k !== 'GAO' && k !== 'CLR')
       .sort((a, b) => b[1] - a[1]).slice(0, n || 4).map(([k, v]) => k + ' ' + v).join(', ');
   }
   function addEv(target, ev) { for (const k of Object.keys(ev)) target[k] = (target[k] || 0) + ev[k]; }
