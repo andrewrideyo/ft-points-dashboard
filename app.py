@@ -29,6 +29,9 @@ def page(stamp: tuple) -> str:
     apps, evs = minute_data.build(files)
     html = replace_csv(html, "data-appearances", minute_data.to_csv(apps, minute_data.APPEARANCE_FIELDS))
     html = replace_csv(html, "data-events", minute_data.to_csv(evs, minute_data.EVENT_FIELDS))
+    states = sorted(DATA.glob("game_states_*.csv"))   # MarkStats game states, whole season
+    if states:
+        html = replace_csv(html, "data-states", states[-1].read_text(encoding="utf-8"))
     return html
 
 

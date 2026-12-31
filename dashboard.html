@@ -75,6 +75,9 @@ body { padding: 24px clamp(14px, 3vw, 32px) 48px; }
 </style>
 </head>
 <body>
+<script type="text/csv" id="data-states">
+GW,Date,Home,Away,From,To,Minutes,HomeGoals,AwayGoals,EndHomeGoals,EndAwayGoals,HomePlayers,AwayPlayers,HomePoss,AwayPoss,HomeTilt,AwayTilt,HomeBuildup,AwayBuildup,HomeShots,AwayShots,HomeBoxShots,AwayBoxShots,HomeDeepEntries,AwayDeepEntries,HomexG,AwayxG,HomeNSxG,AwayNSxG
+</script>
 <script type="text/csv" id="data-appearances">
 gw,player,team,position,minutes,start,end,started,subbed_off,total
 15,Nicolas Jackson,AVL,F,90.0,0.0,90.0,yes,no,40.0
@@ -2161,6 +2164,14 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
 .mm-tip { position: absolute; pointer-events: none; background: var(--color-bg); border: 1px solid var(--mm-ink); border-radius: 0; padding: 6px 9px; font-size: 13px; color: var(--mm-ink); white-space: nowrap; z-index: 2; font-variant-numeric: tabular-nums; }
 .mm-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; font-weight: 700; color: var(--mm-ink); margin: 6px 0; }
 .mm-legend .mm-subs { font-weight: 400; color: var(--cds-text-secondary); }
+.mm-small { color: var(--mm-dim); opacity: .62; }
+.mm-n { color: var(--mm-dim); font-size: 11.5px; margin-left: 5px; font-weight: 400; }
+.mm-table th.mm-sort { cursor: pointer; }
+.mm-table th.mm-sort[aria-sort] { color: var(--mm-ink); text-decoration: underline; }
+.mm-table tr.mm-avg td { font-weight: 700; border-bottom: 2px solid var(--mm-ink); }
+.mm-bandlab { font-size: 11.5px; font-weight: 700; }
+.mm-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: end; margin: 8px 0; }
+.mm-stack { margin-top: var(--cds-gap-lg); }
 .mm-swatch { display: inline-block; width: 14px; height: 3px; border-radius: 0; margin-right: 6px; vertical-align: middle; }
 .mm-scroll { overflow-x: auto; }
 .mm-table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
@@ -2249,6 +2260,30 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
         <div class="mm-chart" data-draw="bucketChart" data-source="profile"></div>
       </div>
     </div>
+
+    <div id="match-card" class="mm-stack" data-embeddable>
+      <h3>One match, by game state</h3>
+      <p class="mm-muted">The running total for a single gameweek, shaded by whether his team was leading, level or trailing.</p>
+      <div class="mm-row"><label class="mm-field">Match<select class="dash-select" data-draw="matchPick" aria-label="Match"></select></label></div>
+      <div class="mm-chart" data-draw="matchChart"></div>
+      <div class="mm-scroll">
+        <table class="mm-table">
+          <thead><tr><th>Game state</th><th class="mm-num">Mins</th><th class="mm-num">FPts</th><th class="mm-num">GPts (est.)</th><th class="mm-num">From / to</th><th class="mm-num">Team possession</th><th class="mm-num">Field tilt</th><th class="mm-num">Shots for / against</th><th class="mm-num">xG for / against</th></tr></thead>
+          <tbody data-draw="matchRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="pstate-card" class="mm-stack" data-embeddable>
+      <h3>Points by game state</h3>
+      <p class="mm-muted">All matches in the chosen gameweeks. Goals and assists count in the state they were scored in. Faded rows are under 45 minutes: too little to read anything into.</p>
+      <div class="mm-scroll">
+        <table class="mm-table">
+          <thead><tr><th>Player</th><th>Game state</th><th class="mm-num">Mins</th><th class="mm-num">FPts</th><th class="mm-num">FPts/90</th><th class="mm-num">GPts/90 (est.)</th><th class="mm-num">Position average GPts/90</th></tr></thead>
+          <tbody data-draw="pstateRows"></tbody>
+        </table>
+      </div>
+    </div>
   </section>
 
   <section id="leaders" class="mm-grid">
@@ -2313,6 +2348,26 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
     </div>
   </section>
 
+  <section id="states" class="mm-card" data-embeddable>
+    <h2>Teams by game state</h2>
+    <p class="mm-muted" data-draw="tstateLead"></p>
+    <div class="mm-row"><label class="mm-field">Show<select class="dash-select" id="mm-tm" aria-label="Team measure">
+      <optgroup label="Fantrax points, chosen gameweeks and position">
+        <option value="gf">Ghost points earned per 90</option><option value="ga">Ghost points allowed per 90</option><option value="pf">Points earned per 90</option><option value="pa">Points allowed per 90</option>
+      </optgroup>
+      <optgroup label="How they play, whole season (MarkStats)">
+        <option value="time">Share of match time</option><option value="xgf">xG per 90</option><option value="xga">xG against per 90</option><option value="shf">Shots per 90</option><option value="sha">Shots against per 90</option><option value="poss">Possession %</option><option value="tilt">Field tilt %</option>
+      </optgroup>
+    </select></label></div>
+    <div class="mm-scroll">
+      <table class="mm-table">
+        <thead><tr data-draw="tstateHead"></tr></thead>
+        <tbody data-draw="tstateRows"></tbody>
+      </table>
+    </div>
+    <p class="mm-muted" data-draw="tstateNote"></p>
+  </section>
+
   <section id="teams" class="mm-grid">
     <div class="mm-card" id="conceded-card" data-embeddable>
       <h2>When teams concede</h2>
@@ -2340,6 +2395,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
     <summary>How the numbers are worked out</summary>
     <p>Each 5-minute bucket holds the points Fantrax added to a player between two snapshots, placed at the match minute when they appeared. Fantrax records stats a little behind play, so an event can land one bucket late. Minutes in a window come from when a player started and finished: starters from 0, subs from the end of the match backwards, and players who came on and went off from the middle of the bucket they came on in.</p>
     <p>Ghost points (GPts) are estimated from the stat codes: points minus goals (10 for defenders, 9 otherwise), assists (7 for defenders, 6 otherwise), clean sheets (6 defenders, 1 midfielders), goals conceded (for defenders and keepers, nothing for the first in a match and minus 2 for each one after), yellow cards (minus 2) and own goals (minus 6). They will differ slightly from the Bantah Board's GPts.</p>
+    <p>Game states come from MarkStats: the exact minutes a team led, was level or trailed. When the score changes inside a 5-minute bucket, goals, assists and goals conceded go to the state before the goal, and everything else is split by time. Clean sheet points and full-time corrections are left out of the state numbers, because they are not earned in any one state. Minutes with a player sent off on either side are left out of the averages, but stay in the single-match view. Team points are added up over the team's outfield players.</p>
     <p>Goals conceded per block are the most goals conceded any one outfield player of that team was charged with in that bucket.</p>
   </details>
 </div>
@@ -2426,7 +2482,89 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
     const b = names.has(p.b) && p.b !== a ? p.b : '';
     return [a, b].filter(Boolean);
   }
-  window.MM = { num, WINS, parse, ghost, ghostMap, overlap, range, win, topEvents, addEv, r1, r2, picks };
+  // Game states. Clock minutes run 0 to 90, so stoppage time belongs to 45 or 90.
+  const TCODE = { BRF: 'BRE', NOT: 'NFO' }, code = (t) => TCODE[t] || t;
+  const STATES = ['Leading', 'Level', 'Trailing'];
+  const clock = (m) => parseInt(m, 10) || 0;
+  const segCache = new WeakMap();
+  function segments(states) {   // 'gw|team' -> that team's states in order
+    if (segCache.has(states)) return segCache.get(states);
+    const out = new Map();
+    const pair = (r, f, home) => home ? [num(r['Home' + f]), num(r['Away' + f])] : [num(r['Away' + f]), num(r['Home' + f])];
+    for (const r of states) for (const home of [true, false]) {
+      const [us, them] = pair(r, 'Goals', home), k = num(r.GW) + '|' + (home ? r.Home : r.Away);
+      const [eu, et] = home ? [num(r.EndHomeGoals), num(r.EndAwayGoals)] : [num(r.EndAwayGoals), num(r.EndHomeGoals)];
+      const [pu, pt] = pair(r, 'Players', home);
+      if (!out.has(k)) out.set(k, []);
+      const list = out.get(k), prev = list[list.length - 1];
+      list.push({ a: clock(r.From), b: clock(r.To), from: r.From, to: r.To, real: num(r.Minutes), us, them, eu, et, opp: home ? r.Away : r.Home, home,
+        state: us > them ? 'Leading' : us < them ? 'Trailing' : 'Level', red: pu !== pt || pu < 11, down: 11 - pu, up: 11 - pt,
+        by: !prev ? null : us > prev.eu ? 'us' : them > prev.et ? 'them' : null,
+        poss: pair(r, 'Poss', home), tilt: pair(r, 'Tilt', home), shots: pair(r, 'Shots', home), xg: pair(r, 'xG', home) });
+    }
+    segCache.set(states, out);
+    return out;
+  }
+  // One player's match split over his team's states: [{ mins, pts, gpts }] per state, plus
+  // `other`, the clean sheet points and full-time corrections that belong to none of them.
+  function allocate(app, evs, segs, GH, goalBuckets) {
+    const out = segs.map((s) => ({ mins: overlap(num(app.start), num(app.end), s.a, s.b), pts: 0, gpts: 0 }));
+    let other = 0;
+    const v = VAL[app.position] || VAL.M;
+    const before = (by, k) => {   // the state a goal in bucket k was scored in
+      const inB = (c) => (c >= k && c < k + 5) || (k === 85 && c >= 85);
+      const hit = (t) => { for (let i = 1; i < segs.length; i++) if (segs[i].by === by && t(segs[i].a)) return i - 1; return -1; };
+      const seen = goalBuckets.get(num(app.gw) + '|' + (by === 'us' ? code(app.team) : segs[0].opp)) || new Set();
+      const i = hit(inB);
+      if (i >= 0) return i;
+      if (!seen.has(k - 5)) { const j = hit((c) => c >= k - 2 && c < k); if (j >= 0) return j; }        // logged a little late
+      if (!seen.has(k + 5)) { const j = hit((c) => c >= k + 5 && c < k + 7); if (j >= 0) return j; }    // or a little early
+      return -1;
+    };
+    for (const e of evs) {
+      const k = num(e.bucket), ev = parse(e.events), all = num(e.pts), g = GH.get(e);
+      if (k >= 90) { other += all; continue; }
+      const cs = (ev.CS || 0) * v.CS;
+      other += cs;
+      let pts = all - cs, gp = g;
+      const give = (i, a, b) => { out[i].pts += a; out[i].gpts += b; pts -= a; gp -= b; };
+      const G = Math.max(0, ev.G || 0), A = Math.max(0, ev.A || 0);
+      if (G || A) {
+        const i = before('us', k), gg = 2 * Math.min(G, Math.max(0, ev.SOT || 0)) + 2 * Math.min(A, Math.max(0, ev.KP || 0));
+        if (i >= 0) give(i, G * v.G + A * v.A + gg, gg);
+      }
+      let ga = all - g;
+      for (const c of Object.keys(v)) ga -= (ev[c] || 0) * v[c];
+      if (Math.abs(ga) > 0.001) { const i = before('them', k); if (i >= 0) give(i, ga, 0); }
+      const hi = k === 85 ? 90 : k + 5;
+      let w = segs.map((s) => overlap(Math.max(s.a, num(app.start)), Math.min(s.b, num(app.end)), k, hi));
+      if (!w.some((x) => x > 0)) w = segs.map((s) => overlap(s.a, s.b, k, hi));
+      const t = w.reduce((x, y) => x + y, 0);
+      if (t > 0) w.forEach((x, i) => { out[i].pts += pts * x / t; out[i].gpts += gp * x / t; });
+      else other += pts;
+    }
+    return { segs: out, other };
+  }
+  const allocCache = new WeakMap();
+  function allocations(apps, events, states) {   // 'gw|player|team' -> { app, segs, parts, other }
+    if (allocCache.has(states)) return allocCache.get(states);
+    const S = segments(states), GH = ghostMap(events), byP = new Map(), gb = new Map(), out = new Map();
+    for (const e of events) {
+      const k = num(e.gw) + '|' + e.player + '|' + e.team;
+      if (!byP.has(k)) byP.set(k, []);
+      byP.get(k).push(e);
+      if ((parse(e.events).G || 0) > 0) { const t = num(e.gw) + '|' + code(e.team); if (!gb.has(t)) gb.set(t, new Set()); gb.get(t).add(num(e.bucket)); }
+    }
+    for (const a of apps) {
+      const segs = S.get(num(a.gw) + '|' + code(a.team)), k = num(a.gw) + '|' + a.player + '|' + a.team;
+      if (!segs) continue;
+      const r = allocate(a, byP.get(k) || [], segs, GH, gb);
+      out.set(k, { app: a, segs, parts: r.segs, other: r.other });
+    }
+    allocCache.set(states, out);
+    return out;
+  }
+  window.MM = { code, STATES, segments, allocations, num, WINS, parse, ghost, ghostMap, overlap, range, win, topEvents, addEv, r1, r2, picks };
 })();
 
 dash.calc('window_table', {
@@ -2481,8 +2619,12 @@ dash.calc('profile', {
   description: 'Average points per appearance in each 5-minute bucket, and the running total through a match, for the player(s) picked in the player view.',
   inputs: ['appearances', 'events'],
   fn: (appearances, events) => {
-    const M = window.MM, R = M.range(appearances), names = M.picks(appearances, events, R);
-    const rows = [];
+    const M = window.MM, R = M.range(appearances);
+    return M.profileRows(appearances, events, M.picks(appearances, events, R), R);
+  }
+});
+window.MM.profileRows = (appearances, events, names, R) => {
+    const M = window.MM, rows = [];
     for (const name of names) {
       const apps = appearances.filter((r) => r.player === name && M.num(r.gw) >= R.lo && M.num(r.gw) <= R.hi);
       const n = apps.length || 1;
@@ -2504,6 +2646,49 @@ dash.calc('profile', {
       }
     }
     return rows;
+};
+
+// One row per team (and one for the league) with each measure in each state.
+dash.calc('team_states', {
+  title: 'Teams by game state',
+  description: 'Fantrax points earned and allowed per 90 in each game state for the chosen gameweeks and position, and season-long MarkStats numbers per state.',
+  inputs: ['appearances', 'events', 'states'],
+  fn: (appearances, events, states) => {
+    const M = window.MM, R = M.range(appearances), pos = dash.params().pos || '', S = M.segments(states), T = new Map();
+    const blank = () => Object.fromEntries(M.STATES.map((k) => [k, { m: 0, gf: 0, ga: 0, pf: 0, pa: 0, rm: 0, xgf: 0, xga: 0, shf: 0, sha: 0, poss: 0, tilt: 0 }]));
+    const get = (t) => { if (!T.has(t)) T.set(t, { team: t, s: blank() }); return T.get(t).s; };
+    const league = blank();
+    for (const [k, segs] of S) {
+      const [gw, team] = k.split('|'), inRange = +gw >= R.lo && +gw <= R.hi && R.list.includes(+gw);
+      for (const g of segs) {
+        if (g.red) continue;
+        for (const o of [get(team)[g.state], league[g.state]]) {
+          if (inRange) o.m += g.b - g.a;
+          o.rm += g.real; o.xgf += g.xg[0]; o.xga += g.xg[1]; o.shf += g.shots[0]; o.sha += g.shots[1];
+          o.poss += g.poss[0] * g.real; o.tilt += g.tilt[0] * g.real;
+        }
+      }
+    }
+    const FLIP = { Leading: 'Trailing', Level: 'Level', Trailing: 'Leading' };
+    for (const { app, segs, parts } of M.allocations(appearances, events, states).values()) {
+      if (M.num(app.gw) < R.lo || M.num(app.gw) > R.hi || (pos ? app.position !== pos : app.position === 'G')) continue;
+      parts.forEach((p, i) => {
+        if (segs[i].red) return;
+        const st = segs[i].state, us = get(M.code(app.team))[st], them = get(segs[i].opp)[FLIP[st]];
+        us.gf += p.gpts; us.pf += p.pts; them.ga += p.gpts; them.pa += p.pts;
+        league[st].gf += p.gpts; league[st].pf += p.pts; league[FLIP[st]].ga += p.gpts; league[FLIP[st]].pa += p.pts;
+      });
+    }
+    const finish = (o) => {
+      const all = M.STATES.reduce((x, k) => x + o.s[k].rm, 0), r = { team: o.team, v: {}, mins: {}, rmins: {} };
+      for (const k of M.STATES) {
+        const q = o.s[k], per = (n, d) => (d > 0 ? n / d * 90 : null);
+        r.mins[k] = q.m; r.rmins[k] = q.rm;
+        r.v[k] = { gf: per(q.gf, q.m), ga: per(q.ga, q.m), pf: per(q.pf, q.m), pa: per(q.pa, q.m), time: all ? 100 * q.rm / all : null, xgf: per(q.xgf, q.rm), xga: per(q.xga, q.rm), shf: per(q.shf, q.rm), sha: per(q.sha, q.rm), poss: q.rm ? q.poss / q.rm : null, tilt: q.rm ? q.tilt / q.rm : null };
+      }
+      return r;
+    };
+    return [finish({ team: 'League average', s: league }), ...Array.from(T.values()).map(finish)];
   }
 });
 
@@ -2722,9 +2907,9 @@ dash.calc('team_timing', {
     const M = window.MM, R = M.range(a.data);
     return a.data.filter((r) => r.player === name && M.num(r.gw) >= R.lo && M.num(r.gw) <= R.hi && M.num(r.minutes) > 0);
   }
-  function subsOf(name) {
+  function subsOf(apps) {
     const M = window.MM, out = [];
-    for (const r of appsOf(name)) {
+    for (const r of apps) {
       if (r.started === 'no') out.push({ type: 'on', min: Math.round(M.num(r.start)), gw: M.num(r.gw) });
       if (r.subbed_off === 'yes') out.push({ type: 'off', min: Math.round(M.num(r.end)), gw: M.num(r.gw) });
     }
@@ -2736,7 +2921,7 @@ dash.calc('team_timing', {
     if (d.status !== 'ok' || !d.data) return;
     Array.from(new Set(d.data.map((r) => r.player))).forEach((n, i) => {
       if (d.data.find((r) => r.player === n).apps < 2) return;
-      const subs = subsOf(n);
+      const subs = subsOf(appsOf(n));
       const part = (type, word) => {
         const l = subs.filter((q) => q.type === type);
         return l.length ? word + ' ' + l.length + (l.length > 1 ? ' times, on average ' : ' time, ') + Math.round(d3.mean(l, (q) => q.min)) + "'" : '';
@@ -2750,8 +2935,8 @@ dash.calc('team_timing', {
   });
   dash.draw('legend2', legend);
 
-  function chartFrame(el, label) {
-    const d = dash.data('profile');
+  function chartFrame(el, label, given) {
+    const d = given || dash.data('profile');
     el.classList.toggle('dash-skeleton', loading(d.status));
     if (d.status !== 'ok' || !d.data || !d.data.length) {
       el.replaceChildren();
@@ -2790,13 +2975,35 @@ dash.calc('team_timing', {
   }
 
   dash.draw('cumChart', (el) => {
-    const f = chartFrame(el, 'Running total of average points per appearance through a match for the chosen players');
+    runningTotal(el, chartFrame(el, 'Running total of average points per appearance through a match for the chosen players'));
+  });
+  // `match` = { app, segs } draws one appearance with the game states behind it.
+  function runningTotal(el, f, match) {
     if (!f) return;
     const { d, W, H, m, svg, tip, names } = f;
     const x = d3.scaleLinear().domain([0, 95]).range([m.l, W - m.r]);
     const pts = (n) => [{ x: 0, y: 0, label: 'Kick-off' }].concat(d.data.filter((r) => r.player === n).map((r) => ({ x: r.bucket === 90 ? 95 : r.bucket + 5, y: r.cum, label: r.bucket === 90 ? 'after FT corrections' : 'by minute ' + (r.bucket + 5), avg: r.avg, stats: r.stats, bucket: r.label, apps: r.apps })));
     const ymax = d3.max(d.data, (r) => r.cum) || 1, ymin = Math.min(0, d3.min(d.data, (r) => r.cum));
-    const y = d3.scaleLinear().domain([ymin, ymax]).nice().range([H - m.b, m.t + 18]);   // 18: room for a label over the top line
+    const y = d3.scaleLinear().domain([ymin, ymax]).nice().range([H - m.b, m.t + (match ? 50 : 18)]);   // room for a label over the top line
+    if (match) {
+      const shown = match.segs.filter((q) => q.b > q.a);
+      let last = [-1e9, -1e9];
+      shown.forEach((q, i) => {
+        const x0 = x(q.a), x1 = i === shown.length - 1 ? W - m.r : x(q.b), c = STATE_COL[q.state];
+        const g = svg.append('g').attr('class', 'mm-band');
+        g.append('rect').attr('x', x0).attr('y', m.t).attr('width', Math.max(0, x1 - x0)).attr('height', H - m.b - m.t).style('fill', c).attr('opacity', q.state === 'Level' ? 0.08 : 0.16);
+        if (i) g.append('line').attr('x1', x0).attr('x2', x0).attr('y1', m.t).attr('y2', H - m.b).style('stroke', c).attr('stroke-width', 1).attr('opacity', 0.7);
+        // Name the state, dropping words until it fits; the table below always has it in full.
+        const score = q.us + '-' + q.them, moved = q.eu !== q.us || q.et !== q.them ? ' to ' + q.eu + '-' + q.et : '', red = q.down > 0 ? ' (' + (11 - q.down) + ' men)' : q.up > 0 ? ' (v ' + (11 - q.up) + ')' : '';
+        const t = g.append('text').attr('class', 'mm-bandlab').attr('y', m.t + 13).style('fill', 'var(--color-fg)');
+        for (const text of [q.state + ' ' + score + moved + red, q.state + ' ' + score + red, score + red, score]) {
+          t.text(text); const w = t.node().getComputedTextLength();
+          const fits = w + 6 < x1 - x0, line = [0, 1].find((l) => x0 + 4 > last[l] && x0 + 4 + w < W && (fits || text === score));
+          if (line !== undefined) { t.attr('x', x0 + 4).attr('y', m.t + 13 + line * 14); last[line] = x0 + 8 + w; return; }
+        }
+        t.remove();
+      });
+    }
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues([0, 15, 30, 45, 60, 75, 90, 95]).tickFormat((v) => v === 95 ? 'FT' : v + "'")).call((g) => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)')).call((g) => g.selectAll('line').attr('stroke', 'var(--cds-chart-axis)'));
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5)).call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').attr('x2', W - m.l - m.r).attr('stroke', 'var(--cds-chart-grid)'));
     svg.append('line').attr('x1', x(45)).attr('x2', x(45)).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3');
@@ -2804,7 +3011,7 @@ dash.calc('team_timing', {
     names.forEach((n, i) => {
       const data = pts(n);
       const at = (t) => { const k = Math.max(1, data.findIndex((p) => p.x >= t)), a = data[k - 1], b = data[k]; return a.y + (b.y - a.y) * (t - a.x) / (b.x - a.x); };
-      const subs = subsOf(n), one = appsOf(n).length === 1 ? appsOf(n)[0] : null;
+      const mine = match ? [match.app].filter((r) => window.MM.num(r.minutes) > 0) : appsOf(n), subs = subsOf(mine), one = mine.length === 1 ? mine[0] : null;
       // One match: solid while he was on the pitch, dashed before and after.
       const from = one ? window.MM.num(one.start) : 0, to = one && window.MM.num(one.end) < 90 ? window.MM.num(one.end) : 95;
       [[0, from, 1], [from, to, 0], [to, 95, 1]].filter(([a, b]) => b > a).forEach(([a, b, off]) => {
@@ -2846,6 +3053,112 @@ dash.calc('team_timing', {
     });
     const taken = svg.selectAll('.mm-ev').nodes().map((t) => { const b = t.getBBox(); return [b.x - 1, b.x + b.width + 1, b.y + 2, b.y + b.height - 2]; });
     drawSubs.forEach((f2) => f2());
+  }
+
+  // ---- Game states
+  const STATE_COL = { Leading: '#0a8f4f', Level: '#7a8590', Trailing: '#d9480f' };
+  const ready = (...ids) => ids.map((i) => dash.data(i)).every((d) => d.status === 'ok');
+  function chosenMatch() {
+    if (!ready('appearances', 'events', 'states')) return null;
+    const M = window.MM, A = dash.data('appearances').data, E = dash.data('events').data, R = M.range(A), names = M.picks(A, E, R);
+    const list = names.flatMap((n) => A.filter((r) => r.player === n && M.num(r.gw) >= R.lo && M.num(r.gw) <= R.hi).sort((p, q) => M.num(q.gw) - M.num(p.gw)));
+    const key = (r) => M.num(r.gw) + '|' + r.player + '|' + r.team;
+    const alloc = M.allocations(A, E, dash.data('states').data), have = list.filter((r) => alloc.has(key(r)));
+    const app = list.find((r) => key(r) === dash.params().mk) || have[0] || list[0];
+    return { list, key, alloc, app, names, A, E, hit: app ? alloc.get(key(app)) : null };
+  }
+  const scoreline = (h) => { const l = h.segs[h.segs.length - 1]; return l.eu + '-' + l.et + ' ' + (l.home ? 'v ' : 'at ') + l.opp; };
+  dash.draw('matchPick', (sel) => {
+    const c = chosenMatch();
+    if (!c || !c.app) return sel.replaceChildren(new Option('\u2014', ''));
+    sel.replaceChildren(...c.list.map((r) => { const h = c.alloc.get(c.key(r)); return new Option((c.names.length > 1 ? r.player + ', ' : '') + 'GW' + r.gw + (h ? ': ' + scoreline(h) : ' (states not in yet)'), c.key(r)); }));
+    sel.value = c.key(c.app);
+    sel.onchange = () => dash.setParams({ mk: sel.value });
+  });
+  dash.draw('matchChart', (el) => {
+    const c = chosenMatch();
+    if (!c || !c.app) return el.replaceChildren();
+    const gw = window.MM.num(c.app.gw), rows = window.MM.profileRows(c.A.filter((r) => r === c.app), c.E.filter((e) => e.team === c.app.team), [c.app.player], { lo: gw, hi: gw });
+    runningTotal(el, chartFrame(el, c.app.player + ', gameweek ' + gw + ': running total of points, shaded by game state', { status: 'ok', data: rows }), { app: c.app, segs: c.hit ? c.hit.segs : [] });
+  });
+  const row = (cells, cls) => {
+    const tr = document.createElement('tr'); if (cls) tr.className = cls;
+    cells.forEach(([v, n, small]) => { const td = document.createElement('td'); td.textContent = String(v); if (n) td.className = 'mm-num'; if (small) { const t = document.createElement('span'); t.className = 'mm-n'; t.textContent = small; td.append(t); } tr.append(td); });
+    return tr;
+  };
+  function stateCell(tr, i, state) { const sw = document.createElement('span'); sw.className = 'mm-swatch'; sw.style.cssText = 'height:10px;width:10px;vertical-align:baseline;background:' + STATE_COL[state]; tr.children[i].prepend(sw); return tr; }
+  dash.draw('matchRows', (tb) => {
+    const c = chosenMatch();
+    if (!c || !c.app) return tb.replaceChildren();
+    if (!c.hit) return fail(tb, 9, 'Game states for GW' + c.app.gw + ' are not in yet. They are added the morning after the gameweek ends.');
+    const rows = c.hit.segs.map((q, i) => {
+      const p = c.hit.parts[i], red = q.down > 0 ? ', ' + (11 - q.down) + ' men' : q.up > 0 ? ', v ' + (11 - q.up) + ' men' : '';
+      const score = q.us + '-' + q.them + (q.eu !== q.us || q.et !== q.them ? ' to ' + q.eu + '-' + q.et : '');
+      return stateCell(row([[q.state + ' ' + score + red], [Math.round(p.mins), 1], [fmt1(p.pts), 1], [fmt1(p.gpts), 1], [q.from + "' to " + q.to + "'", 1], [Math.round(q.poss[0]) + '%', 1], [Math.round(q.tilt[0]) + '%', 1], [q.shots.join(' / '), 1], [q.xg.map(d3.format('.2f')).join(' / '), 1]], q.real < 5 ? 'mm-small' : ''), 0, q.state);
+    });
+    rows.push(row([['CS and FT corrections'], ['', 1], [fmt1(c.hit.other), 1], ['', 1], ['', 1], ['', 1], ['', 1], ['', 1], ['', 1]]));
+    rows.push(row([['Match total'], [Math.round(window.MM.num(c.app.minutes)), 1], [fmt1(d3.sum(c.hit.parts, (p) => p.pts) + c.hit.other), 1], ['', 1], ['', 1], ['', 1], ['', 1], ['', 1], ['', 1]]));
+    tb.replaceChildren(...rows);
+  });
+  dash.draw('pstateRows', (tb) => {
+    const c = chosenMatch();
+    if (!c || !c.app) return tb.replaceChildren();
+    const M = window.MM, R = M.range(c.A), sum = {};
+    const add = (k, st, p) => { const o = ((sum[k] = sum[k] || {})[st] = sum[k][st] || { m: 0, p: 0, g: 0 }); o.m += p.mins; o.p += p.pts; o.g += p.gpts; };
+    const posOf = {};
+    for (const { app, segs, parts } of c.alloc.values()) {
+      if (M.num(app.gw) < R.lo || M.num(app.gw) > R.hi) continue;
+      const mine = c.names.includes(app.player);
+      if (mine) posOf[app.player] = app.position;
+      parts.forEach((p, i) => { if (segs[i].red) return; add('pos:' + app.position, segs[i].state, p); if (mine) add('pl:' + app.player, segs[i].state, p); });
+    }
+    const rows = [];
+    c.names.forEach((n, i) => M.STATES.forEach((st) => {
+      const o = (sum['pl:' + n] || {})[st] || { m: 0, p: 0, g: 0 }, q = (sum['pos:' + posOf[n]] || {})[st], per = (v, m) => (m >= 1 ? fmt1(v / m * 90) : '\u2014');
+      const tr = stateCell(row([[n], [st], [Math.round(o.m), 1], [o.m >= 1 ? fmt1(o.p) : '\u2014', 1], [per(o.p, o.m), 1], [per(o.g, o.m), 1], [q ? per(q.g, q.m) : '\u2014', 1, posOf[n] || '']], o.m < 45 ? 'mm-small' : ''), 1, st);
+      rows.push(tr);
+    }));
+    tb.replaceChildren(...rows);
+  });
+
+  const TM = { gf: ['ghost points earned', 1, 1], ga: ['ghost points allowed', 1, 1], pf: ['points earned', 1, 1], pa: ['points allowed', 1, 1], time: ['share of match time', 0, 0, '%'], xgf: ['xG', 0, 2], xga: ['xG against', 0, 2], shf: ['shots', 0, 1], sha: ['shots against', 0, 1], poss: ['possession', 0, 0, '%'], tilt: ['field tilt', 0, 0, '%'] };
+  const tm = () => (TM[dash.params().tm] ? dash.params().tm : 'gf');
+  const POSN = { D: 'defenders', M: 'midfielders', F: 'forwards' };
+  dash.draw('tstateLead', (el) => {
+    const d = dash.data('team_states');
+    if (d.status !== 'ok' || !d.data.length) { el.textContent = ''; return; }
+    const L = d.data[0].v, who = POSN[dash.params().pos] || 'outfield players';
+    if (L.Level.gf === null) { el.textContent = 'Game states for these gameweeks are not in yet. They are added the morning after the gameweek ends.'; return; }
+    el.textContent = 'Across the league, a team\u2019s ' + who + ' earn ' + ['Leading', 'Level', 'Trailing'].map((k) => fmt1(L[k].gf) + (k === 'Leading' ? ' ghost points per 90 when ' : ' when ') + k.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1') + '. Points by minute start in GW' + window.MM.range(dash.data('appearances').data).list[0] + ', so treat gaps between single teams as a lead to check, not a trend.';
+  });
+  dash.draw('tstateHead', (tr) => {
+    const p = dash.params(), cur = p.ts || 'Trailing', dir = p.td || 'desc';
+    tr.replaceChildren(...['Team', ...window.MM.STATES].map((k) => {
+      const th = document.createElement('th'), b = k !== 'Team';
+      th.textContent = k + (cur === k ? (dir === 'desc' ? ' \u2193' : ' \u2191') : ''); th.className = 'mm-sort' + (b ? ' mm-num' : ''); th.tabIndex = 0;
+      if (cur === k) th.setAttribute('aria-sort', dir === 'desc' ? 'descending' : 'ascending');
+      const go = () => dash.setParams({ ts: k, td: cur === k ? (dir === 'desc' ? 'asc' : 'desc') : (b ? 'desc' : 'asc') });
+      th.onclick = go; th.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+      return th;
+    }));
+  });
+  dash.draw('tstateRows', (tb) => {
+    const d = dash.data('team_states');
+    if (d.status !== 'ok') return d.status === 'error' ? fail(tb, 4, 'The game state data did not load.') : tb.replaceChildren();
+    const p = dash.params(), k = tm(), [, pts, dec, unit] = TM[k], cur = p.ts || 'Trailing', sgn = (p.td || 'desc') === 'desc' ? -1 : 1;
+    const low = pts ? 45 : 90, val = (r, st) => r.v[st][k], mins = (r, st) => (pts ? r.mins : r.rmins)[st];
+    const thin = (r) => cur !== 'Team' && (val(r, cur) === null || (k !== 'time' && mins(r, cur) < low));
+    const rows = d.data.slice(1).sort((x, y) => cur === 'Team' ? sgn * x.team.localeCompare(y.team) : (thin(x) - thin(y)) || sgn * (num0(val(x, cur)) - num0(val(y, cur))) || x.team.localeCompare(y.team));
+    tb.replaceChildren(...[d.data[0], ...rows].map((r, i) => {
+      const tr = row([[r.team], ...window.MM.STATES.map((st) => { const v = val(r, st); return [v === null ? '\u2014' : v.toFixed(dec) + (unit || ''), 1, v === null ? '' : Math.round(i || !pts ? mins(r, st) : mins(r, st)).toLocaleString('en-US') + "'"]; })], i ? '' : 'mm-avg');
+      window.MM.STATES.forEach((st, j) => { if (i && k !== 'time' && mins(r, st) < low) tr.children[j + 1].classList.add('mm-small'); });
+      return tr;
+    }));
+  });
+  const num0 = (v) => (v === null ? 0 : v);
+  dash.draw('tstateNote', (el) => {
+    const k = tm(), pts = TM[k][1];
+    el.textContent = 'Small figures are minutes spent in that state' + (pts ? ' in the chosen gameweeks; faded numbers rest on under 45 minutes.' : ' all season; faded numbers rest on under 90 minutes.') + ' Teams with too few minutes sort to the bottom.' + (k === 'ga' || k === 'pa' ? ' \u201cTrailing\u201d means the team in the row was trailing: that is what they give up to opponents who are ahead.' : '');
   });
 
   dash.draw('bucketChart', (el) => {
@@ -2951,7 +3264,7 @@ dash.calc('team_timing', {
   const bind = (id, param) => document.querySelectorAll('#' + id).forEach((el) => {
     el.addEventListener('change', () => dash.setParams({ [param]: el.value }));
   });
-  bind('mm-pos', 'pos'); bind('mm-win', 'win'); bind('mm-minm', 'minm'); bind('mm-rank', 'rank');
+  bind('mm-pos', 'pos'); bind('mm-win', 'win'); bind('mm-minm', 'minm'); bind('mm-rank', 'rank'); bind('mm-tm', 'tm');
   const names = () => { const d = dash.data('appearances'); return new Set(d.status === 'ok' ? d.data.map((r) => r.player) : []); };
   const pick = (id, param) => document.querySelectorAll('#' + id).forEach((el) => {
     const go = () => { const v = el.value.trim(); if (v === '' && param === 'b') dash.setParams({ b: '' }); else if (names().has(v)) dash.setParams({ [param]: v }); };
@@ -2963,7 +3276,7 @@ dash.calc('team_timing', {
   dash.onData(() => {
     const p = dash.params();
     const set = (id, v) => document.querySelectorAll('#' + id).forEach((el) => { if (document.activeElement !== el) el.value = v; });
-    set('mm-pos', p.pos || ''); set('mm-win', p.win || 'all'); set('mm-minm', p.minm || 'auto'); set('mm-rank', p.rank || 'p90');
+    set('mm-pos', p.pos || ''); set('mm-win', p.win || 'all'); set('mm-minm', p.minm || 'auto'); set('mm-rank', p.rank || 'p90'); set('mm-tm', p.tm || 'gf');
     const s = dash.data('profile_stats');
     const rows = s.status === 'ok' && s.data ? s.data : [];
     set('mm-a', rows[0] ? rows[0].player : '');
