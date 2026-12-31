@@ -2282,10 +2282,10 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
 
     <div id="pstate-card" class="mm-stack" data-embeddable>
       <h3>Points by game state</h3>
-      <p class="mm-muted">All matches in the chosen gameweeks. Goals and assists count in the state they were scored in. Goals, assists, key passes, shots on target, xG and xA are totals, not per 90. Minutes with either side down to 10 men get their own row. Faded rows are under 45 minutes: too little to read anything into.</p>
+      <p class="mm-muted"><b data-draw="pstateWeeks"></b> Goals and assists count in the state they were scored in. Goals, assists, key passes, shots on target, xG and xA are the player’s totals, not per 90. Team xG/90 is his whole team, in the same gameweeks and over the season so far. Minutes with either side down to 10 men get their own row. Faded rows are under 45 minutes: too little to read anything into.</p>
       <div class="mm-scroll">
         <table class="mm-table">
-          <thead><tr><th>Player</th><th>Game state</th><th class="mm-num">Mins</th><th class="mm-num">FPts</th><th class="mm-num">FPts/90</th><th class="mm-num">GPts/90 (est.)</th><th class="mm-num">Pos. avg GPts/90</th><th class="mm-num">Goals</th><th class="mm-num">Assists</th><th class="mm-num">KP</th><th class="mm-num">SOT</th><th class="mm-num">xG</th><th class="mm-num">xA (est.)</th></tr></thead>
+          <thead><tr><th>Player</th><th>Game state</th><th class="mm-num">Mins</th><th class="mm-num">FPts</th><th class="mm-num">FPts/90</th><th class="mm-num">GPts/90 (est.)</th><th class="mm-num">Pos. avg GPts/90</th><th class="mm-num">Goals</th><th class="mm-num">Assists</th><th class="mm-num">KP</th><th class="mm-num">SOT</th><th class="mm-num">xG</th><th class="mm-num">xA (est.)</th><th class="mm-num">Team xG/90,<br>these GWs</th><th class="mm-num">Team xG/90,<br>season</th></tr></thead>
           <tbody data-draw="pstateRows"></tbody>
         </table>
       </div>
@@ -3141,12 +3141,30 @@ dash.calc('team_timing', {
     rows.push(row([['Match total'], [Math.round(window.MM.num(c.app.minutes)), 1], [fmt1(d3.sum(c.hit.parts, (p) => p.pts) + c.hit.other), 1], ['', 1], ['', 1], ['', 1], ['', 1], ['', 1], ['', 1]]));
     tb.replaceChildren(...rows);
   });
+  dash.draw('pstateWeeks', (el) => {
+    const c = chosenMatch();
+    if (!c) { el.textContent = ''; return; }
+    const M = window.MM, R = M.range(c.A), have = new Set(Array.from(c.alloc.values(), (h) => M.num(h.app.gw)));
+    const missing = R.list.filter((g) => g >= R.lo && g <= R.hi && !have.has(g));
+    el.textContent = (R.lo === R.hi ? 'Gameweek ' + R.lo : 'Gameweeks ' + R.lo + '\u2013' + R.hi) + (missing.length ? ' (game states for GW' + missing.join(', GW') + ' not in yet)' : '') + '.';
+  });
+  // A team's xG per 90 in one state, over gameweeks lo to hi.
+  function teamXg(team, st, lo, hi) {
+    let xg = 0, m = 0;
+    for (const [k, segs] of window.MM.segments(dash.data('states').data)) {
+      const [gw, t] = k.split('|');
+      if (t !== team || +gw < lo || +gw > hi) continue;
+      for (const q of segs) if ((q.red ? RED : q.state) === st) { xg += q.xg[0]; m += q.real; }
+    }
+    return { m, v: m >= 1 ? (xg / m * 90).toFixed(2) : '\u2014' };
+  }
   dash.draw('pstateRows', (tb) => {
     const c = chosenMatch();
     if (!c || !c.app) return tb.replaceChildren();
     const M = window.MM, R = M.range(c.A), sum = {}, blank = () => ({ m: 0, p: 0, g: 0, G: 0, A: 0, KP: 0, SOT: 0, xg: 0, xa: 0, miss: {} });
     const add = (k, st, p) => { const o = ((sum[k] = sum[k] || {})[st] = sum[k][st] || blank()); o.m += p.mins; o.p += p.pts; o.g += p.gpts; for (const c of ['G', 'A', 'KP', 'SOT']) o[c] += p[c]; for (const c of ['xg', 'xa']) if (p[c] === null) o.miss[c] = true; else o[c] += p[c]; };
-    const posOf = {};
+    const posOf = {}, teamOf = {};
+    c.list.forEach((r) => { if (!teamOf[r.player]) teamOf[r.player] = M.code(r.team); });   // newest match first
     for (const { app, segs, parts } of c.alloc.values()) {
       if (M.num(app.gw) < R.lo || M.num(app.gw) > R.hi) continue;
       const mine = c.names.includes(app.player);
@@ -3157,7 +3175,13 @@ dash.calc('team_timing', {
     c.names.forEach((n, i) => [...M.STATES, RED].forEach((st) => {
       if (st === RED && !(((sum['pl:' + n] || {})[RED] || blank()).m >= 1)) return;   // only when it happened
       const o = (sum['pl:' + n] || {})[st] || blank(), q = (sum['pos:' + posOf[n]] || {})[st], per = (v, m) => (m >= 1 ? fmt1(v / m * 90) : '\u2014');
-      const tr = stateCell(row([[n], [st], [Math.round(o.m), 1], [o.m >= 1 ? fmt1(o.p) : '\u2014', 1], [per(o.p, o.m), 1], [per(o.g, o.m), 1], [q ? per(q.g, q.m) : '\u2014', 1, posOf[n] || ''], ...['G', 'A', 'KP', 'SOT'].map((k) => [o.m >= 1 ? o[k] : '\u2014', 1]), ...['xg', 'xa'].map((k) => [o.m >= 1 && !o.miss[k] ? o[k].toFixed(2) : '\u2014', 1])], o.m < 45 ? 'mm-small' : ''), 1, st);
+      const team = teamXg(teamOf[n], st, R.lo, R.hi), season = teamXg(teamOf[n], st, 1, 99);
+      const tr = stateCell(row([[n, 0, teamOf[n]], [st], [Math.round(o.m), 1], [o.m >= 1 ? fmt1(o.p) : '\u2014', 1], [per(o.p, o.m), 1], [per(o.g, o.m), 1], [q ? per(q.g, q.m) : '\u2014', 1, posOf[n] || ''], ...['G', 'A', 'KP', 'SOT'].map((k) => [o.m >= 1 ? o[k] : '\u2014', 1]), ...['xg', 'xa'].map((k) => [o.m >= 1 && !o.miss[k] ? o[k].toFixed(2) : '\u2014', 1]), [team.v, 1], [season.v, 1]], o.m < 45 ? 'mm-small' : ''), 1, st);
+      // The team columns fade on the team's own minutes, not the player's.
+      const cells = Array.from(tr.children);
+      if (o.m < 45) { tr.classList.remove('mm-small'); cells.slice(0, -2).forEach((x) => x.classList.add('mm-small')); }
+      if (team.m < 45) cells[cells.length - 2].classList.add('mm-small');
+      if (season.m < 90) cells[cells.length - 1].classList.add('mm-small');
       rows.push(tr);
     }));
     tb.replaceChildren(...rows);
