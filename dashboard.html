@@ -78,6 +78,9 @@ body { padding: 24px clamp(14px, 3vw, 32px) 48px; }
 <script type="text/csv" id="data-shots">
 gw,player,team,second,xg
 </script>
+<script type="text/csv" id="data-teamshots">
+gw,team,second,xg
+</script>
 <script type="text/csv" id="data-xa">
 gw,player,team,xa
 </script>
@@ -2283,6 +2286,9 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
     <div id="pstate-card" class="mm-stack" data-embeddable>
       <h3>Points by game state</h3>
       <p class="mm-muted"><b data-draw="pstateWeeks"></b> Goals and assists count in the state they were scored in. Goals, assists, key passes, shots on target, xG and xA are the player’s totals, not per 90. Team xG/90 is his whole team, in the same gameweeks and over the season so far. Minutes with either side down to 10 men get their own row. Faded rows are under 45 minutes: too little to read anything into.</p>
+      <div class="mm-row"><label class="mm-field">Time of match<select class="dash-select" id="mm-ps" aria-label="Split game states by time of match">
+        <option value="">Whole match</option><option value="1">Split: first, middle and last 30</option>
+      </select></label></div>
       <div class="mm-scroll">
         <table class="mm-table">
           <thead><tr><th>Player</th><th>Game state</th><th class="mm-num">Mins</th><th class="mm-num">FPts</th><th class="mm-num">FPts/90</th><th class="mm-num">GPts/90 (est.)</th><th class="mm-num">Pos. avg GPts/90</th><th class="mm-num">Goals</th><th class="mm-num">Assists</th><th class="mm-num">KP</th><th class="mm-num">SOT</th><th class="mm-num">xG</th><th class="mm-num">xA (est.)</th><th class="mm-num">Team xG/90,<br>these GWs</th><th class="mm-num">Team xG/90,<br>season</th></tr></thead>
@@ -2364,6 +2370,9 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
       <optgroup label="How they play, whole season (MarkStats)">
         <option value="time">Share of match time</option><option value="xgf">xG per 90</option><option value="xga">xG against per 90</option><option value="shf">Shots per 90</option><option value="sha">Shots against per 90</option><option value="poss">Possession %</option><option value="tilt">Field tilt %</option>
       </optgroup>
+    </select></label>
+    <label class="mm-field">Time of match<select class="dash-select" id="mm-tp" aria-label="Time of match">
+      <option value="">Whole match</option><option value="0">First 30 (0 to 30)</option><option value="1">Middle 30 (30 to 60)</option><option value="2">Last 30 (60 to 90)</option>
     </select></label></div>
     <div class="mm-scroll">
       <table class="mm-table">
@@ -2402,6 +2411,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
     <p>Each 5-minute bucket holds the points Fantrax added to a player between two snapshots, placed at the match minute when they appeared. Fantrax records stats a little behind play, so an event can land one bucket late. Minutes in a window come from when a player started and finished: starters from 0, subs from the end of the match backwards, and players who came on and went off from the middle of the bucket they came on in.</p>
     <p>Ghost points (GPts) are estimated from the stat codes: points minus goals (10 for defenders, 9 otherwise), assists (7 for defenders, 6 otherwise), clean sheets (6 defenders, 1 midfielders), goals conceded (for defenders and keepers, nothing for the first in a match and minus 2 for each one after), yellow cards (minus 2) and own goals (minus 6). They will differ slightly from the Bantah Board's GPts.</p>
     <p>Game states come from MarkStats: the exact minutes a team led, was level or trailed. When the score changes inside a 5-minute bucket, goals, assists and goals conceded go to the state before the goal, and everything else is split by time. Clean sheet points and full-time corrections are left out of the state numbers, because they are not earned in any one state. Minutes with a player sent off on either side are left out of the team numbers, and get their own row in the player table. Team points are added up over the team's outfield players.</p>
+    <p>Time of match splits each game state at 30 and 60 minutes on the match clock. First-half stoppage time counts in the middle 30, and time after 90 in the last 30. Team xG and shots in a split come from the time of each shot. Possession and field tilt are only recorded for a whole state, so they can’t be split.</p>
     <p>By game state, xG comes from the exact time of each shot (MarkStats). No source times xA, so a player’s xA for the match is shared out by when his key passes came, or by minutes if he had none. A key pass or shot on target in a bucket where the score changed goes to the state that filled most of it, unless it made the goal.</p>
     <p>Goals conceded per block are the most goals conceded any one outfield player of that team was charged with in that bucket.</p>
   </details>
@@ -2512,6 +2522,42 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
     segCache.set(states, out);
     return out;
   }
+  // The same states cut again at 30 and 60 minutes. `period` is 0, 1 or 2; xg and shots are
+  // counted from the time of each shot, for and against.
+  const PERIODS = ['first 30', 'middle 30', 'last 30'];
+  const splitCache = new WeakMap();
+  function splitSegments(states) {
+    if (splitCache.has(states)) return splitCache.get(states);
+    const by = new Map(), out = new Map();
+    for (const r of dash.data('teamshots').data || []) {
+      const k = num(r.gw) + '|' + r.team;
+      if (!by.has(k)) by.set(k, []);
+      by.get(k).push([num(r.second) / 60, num(r.xg)]);
+    }
+    for (const [k, segs] of segments(states)) {
+      // State lengths run through stoppage time. Whatever is left after 90 minutes and the
+      // added time at the end was first-half stoppage; that moves the 60-minute mark.
+      const total = segs.reduce((x, q) => x + q.real, 0), end = segs[segs.length - 1].to;
+      const stop = Math.max(0, total - 90 - (num(String(end).split('+')[1]) || 0) - 0.5);
+      const mark = { 30: 30, 60: 60 + stop }, list = [];
+      let at = 0;
+      for (const q of segs) {
+        const stopAt = at + q.real, cuts = [30, 60].filter((c) => c > q.a && c < q.b);
+        const a = [q.a, ...cuts], b = [...cuts, q.b];
+        const ra = [at, ...cuts.map((c) => Math.min(Math.max(mark[c], at), stopAt))], rb = [...ra.slice(1), stopAt];
+        a.forEach((x, i) => list.push({ ...q, a: x, b: b[i], ra: ra[i], rb: rb[i], real: rb[i] - ra[i], by: i ? null : q.by, period: x < 30 ? 0 : x < 60 ? 1 : 2, xg: [0, 0], shots: [0, 0] }));
+        at = stopAt;
+      }
+      const gw = k.split('|')[0];
+      [k, gw + '|' + segs[0].opp].forEach((t, side) => (by.get(t) || []).forEach(([m, xg]) => {
+        const q = list.find((z) => m <= z.rb + 0.01 && z.rb > z.ra) || list[list.length - 1];
+        q.xg[side] += xg; q.shots[side] += 1;
+      }));
+      out.set(k, list);
+    }
+    splitCache.set(states, out);
+    return out;
+  }
   // One player's match split over his team's states: [{ mins, pts, gpts }] per state, plus
   // `other`, the clean sheet points and full-time corrections that belong to none of them.
   function allocate(app, evs, segs, GH, goalBuckets) {
@@ -2577,10 +2623,11 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
       parts.forEach((p, i) => { p.xa = n ? xa * kp[i] / n : m ? xa * p.mins / m : 0; });
     }
   }
-  const allocCache = new WeakMap();
-  function allocations(apps, events, states) {   // 'gw|player|team' -> { app, segs, parts, other }
+  const allocCaches = [new WeakMap(), new WeakMap()];
+  function allocations(apps, events, states, split) {   // 'gw|player|team' -> { app, segs, parts, other }
+    const allocCache = allocCaches[split ? 1 : 0];
     if (allocCache.has(states)) return allocCache.get(states);
-    const S = segments(states), GH = ghostMap(events), byP = new Map(), gb = new Map(), out = new Map();
+    const S = split ? splitSegments(states) : segments(states), GH = ghostMap(events), byP = new Map(), gb = new Map(), out = new Map();
     for (const e of events) {
       const k = num(e.gw) + '|' + e.player + '|' + e.team;
       if (!byP.has(k)) byP.set(k, []);
@@ -2605,7 +2652,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
     allocCache.set(states, out);
     return out;
   }
-  window.MM = { code, STATES, segments, allocations, num, WINS, parse, ghost, ghostMap, overlap, range, win, topEvents, addEv, r1, r2, picks };
+  window.MM = { code, STATES, PERIODS, segments, splitSegments, allocations, num, WINS, parse, ghost, ghostMap, overlap, range, win, topEvents, addEv, r1, r2, picks };
 })();
 
 dash.calc('window_table', {
@@ -2695,14 +2742,15 @@ dash.calc('team_states', {
   description: 'Fantrax points earned and allowed per 90 in each game state for the chosen gameweeks and position, and season-long MarkStats numbers per state.',
   inputs: ['appearances', 'events', 'states'],
   fn: (appearances, events, states) => {
-    const M = window.MM, R = M.range(appearances), pos = dash.params().pos || '', S = M.segments(states), T = new Map();
+    const M = window.MM, R = M.range(appearances), pos = dash.params().pos || '', tp = dash.params().tp || '', S = tp ? M.splitSegments(states) : M.segments(states), T = new Map();
+    const skip = (g) => g.red || (tp !== '' && g.period !== +tp);
     const blank = () => Object.fromEntries(M.STATES.map((k) => [k, { m: 0, gf: 0, ga: 0, pf: 0, pa: 0, rm: 0, xgf: 0, xga: 0, shf: 0, sha: 0, poss: 0, tilt: 0 }]));
     const get = (t) => { if (!T.has(t)) T.set(t, { team: t, s: blank() }); return T.get(t).s; };
     const league = blank();
     for (const [k, segs] of S) {
       const [gw, team] = k.split('|'), inRange = +gw >= R.lo && +gw <= R.hi && R.list.includes(+gw);
       for (const g of segs) {
-        if (g.red) continue;
+        if (skip(g)) continue;
         for (const o of [get(team)[g.state], league[g.state]]) {
           if (inRange) o.m += g.b - g.a;
           o.rm += g.real; o.xgf += g.xg[0]; o.xga += g.xg[1]; o.shf += g.shots[0]; o.sha += g.shots[1];
@@ -2711,10 +2759,10 @@ dash.calc('team_states', {
       }
     }
     const FLIP = { Leading: 'Trailing', Level: 'Level', Trailing: 'Leading' };
-    for (const { app, segs, parts } of M.allocations(appearances, events, states).values()) {
+    for (const { app, segs, parts } of M.allocations(appearances, events, states, tp !== '').values()) {
       if (M.num(app.gw) < R.lo || M.num(app.gw) > R.hi || (pos ? app.position !== pos : app.position === 'G')) continue;
       parts.forEach((p, i) => {
-        if (segs[i].red) return;
+        if (skip(segs[i])) return;
         const st = segs[i].state, us = get(M.code(app.team))[st], them = get(segs[i].opp)[FLIP[st]];
         us.gf += p.gpts; us.pf += p.pts; them.ga += p.gpts; them.pa += p.pts;
         league[st].gf += p.gpts; league[st].pf += p.pts; league[FLIP[st]].ga += p.gpts; league[FLIP[st]].pa += p.pts;
@@ -2725,7 +2773,7 @@ dash.calc('team_states', {
       for (const k of M.STATES) {
         const q = o.s[k], per = (n, d) => (d > 0 ? n / d * 90 : null);
         r.mins[k] = q.m; r.rmins[k] = q.rm;
-        r.v[k] = { gf: per(q.gf, q.m), ga: per(q.ga, q.m), pf: per(q.pf, q.m), pa: per(q.pa, q.m), time: all ? 100 * q.rm / all : null, xgf: per(q.xgf, q.rm), xga: per(q.xga, q.rm), shf: per(q.shf, q.rm), sha: per(q.sha, q.rm), poss: q.rm ? q.poss / q.rm : null, tilt: q.rm ? q.tilt / q.rm : null };
+        r.v[k] = { gf: per(q.gf, q.m), ga: per(q.ga, q.m), pf: per(q.pf, q.m), pa: per(q.pa, q.m), time: all ? 100 * q.rm / all : null, xgf: per(q.xgf, q.rm), xga: per(q.xga, q.rm), shf: per(q.shf, q.rm), sha: per(q.sha, q.rm), poss: q.rm && !tp ? q.poss / q.rm : null, tilt: q.rm && !tp ? q.tilt / q.rm : null };
       }
       return r;
     };
@@ -3149,12 +3197,12 @@ dash.calc('team_timing', {
     el.textContent = (R.lo === R.hi ? 'Gameweek ' + R.lo : 'Gameweeks ' + R.lo + '\u2013' + R.hi) + (missing.length ? ' (game states for GW' + missing.join(', GW') + ' not in yet)' : '') + '.';
   });
   // A team's xG per 90 in one state, over gameweeks lo to hi.
-  function teamXg(team, st, lo, hi) {
+  function teamXg(team, st, lo, hi, period) {
     let xg = 0, m = 0;
-    for (const [k, segs] of window.MM.segments(dash.data('states').data)) {
+    for (const [k, segs] of (period === undefined ? window.MM.segments : window.MM.splitSegments)(dash.data('states').data)) {
       const [gw, t] = k.split('|');
       if (t !== team || +gw < lo || +gw > hi) continue;
-      for (const q of segs) if ((q.red ? RED : q.state) === st) { xg += q.xg[0]; m += q.real; }
+      for (const q of segs) if ((q.red ? RED : q.state) === st && (period === undefined || q.period === period)) { xg += q.xg[0]; m += q.real; }
     }
     return { m, v: m >= 1 ? (xg / m * 90).toFixed(2) : '\u2014' };
   }
@@ -3163,20 +3211,24 @@ dash.calc('team_timing', {
     if (!c || !c.app) return tb.replaceChildren();
     const M = window.MM, R = M.range(c.A), sum = {}, blank = () => ({ m: 0, p: 0, g: 0, G: 0, A: 0, KP: 0, SOT: 0, xg: 0, xa: 0, miss: {} });
     const add = (k, st, p) => { const o = ((sum[k] = sum[k] || {})[st] = sum[k][st] || blank()); o.m += p.mins; o.p += p.pts; o.g += p.gpts; for (const c of ['G', 'A', 'KP', 'SOT']) o[c] += p[c]; for (const c of ['xg', 'xa']) if (p[c] === null) o.miss[c] = true; else o[c] += p[c]; };
+    const split = !!dash.params().ps, alloc = split ? M.allocations(c.A, c.E, dash.data('states').data, true) : c.alloc;
+    const keyOf = (q) => (q.red ? RED : split ? q.state + '|' + q.period : q.state);
     const posOf = {}, teamOf = {};
     c.list.forEach((r) => { if (!teamOf[r.player]) teamOf[r.player] = M.code(r.team); });   // newest match first
-    for (const { app, segs, parts } of c.alloc.values()) {
+    for (const { app, segs, parts } of alloc.values()) {
       if (M.num(app.gw) < R.lo || M.num(app.gw) > R.hi) continue;
       const mine = c.names.includes(app.player);
       if (mine) posOf[app.player] = app.position;
-      parts.forEach((p, i) => { const st = segs[i].red ? RED : segs[i].state; add('pos:' + app.position, st, p); if (mine) add('pl:' + app.player, st, p); });
+      parts.forEach((p, i) => { const st = keyOf(segs[i]); add('pos:' + app.position, st, p); if (mine) add('pl:' + app.player, st, p); });
     }
     const rows = [];
-    c.names.forEach((n, i) => [...M.STATES, RED].forEach((st) => {
-      if (st === RED && !(((sum['pl:' + n] || {})[RED] || blank()).m >= 1)) return;   // only when it happened
-      const o = (sum['pl:' + n] || {})[st] || blank(), q = (sum['pos:' + posOf[n]] || {})[st], per = (v, m) => (m >= 1 ? fmt1(v / m * 90) : '\u2014');
-      const team = teamXg(teamOf[n], st, R.lo, R.hi), season = teamXg(teamOf[n], st, 1, 99);
-      const tr = stateCell(row([[n, 0, teamOf[n]], [st], [Math.round(o.m), 1], [o.m >= 1 ? fmt1(o.p) : '\u2014', 1], [per(o.p, o.m), 1], [per(o.g, o.m), 1], [q ? per(q.g, q.m) : '\u2014', 1, posOf[n] || ''], ...['G', 'A', 'KP', 'SOT'].map((k) => [o.m >= 1 ? o[k] : '\u2014', 1]), ...['xg', 'xa'].map((k) => [o.m >= 1 && !o.miss[k] ? o[k].toFixed(2) : '\u2014', 1]), [team.v, 1], [season.v, 1]], o.m < 45 ? 'mm-small' : ''), 1, st);
+    const keys = [...(split ? M.STATES.flatMap((x) => [0, 1, 2].map((k) => x + '|' + k)) : M.STATES), RED];
+    c.names.forEach((n, i) => keys.forEach((key) => {
+      const [st, pd] = key.split('|'), period = pd === undefined ? undefined : +pd;
+      if ((split || st === RED) && !(((sum['pl:' + n] || {})[key] || blank()).m >= 1)) return;   // only when it happened
+      const o = (sum['pl:' + n] || {})[key] || blank(), q = (sum['pos:' + posOf[n]] || {})[key], per = (v, m) => (m >= 1 ? fmt1(v / m * 90) : '\u2014');
+      const team = teamXg(teamOf[n], st, R.lo, R.hi, period), season = teamXg(teamOf[n], st, 1, 99, period);
+      const tr = stateCell(row([[n, 0, teamOf[n]], [st + (period === undefined ? '' : ', ' + M.PERIODS[period])], [Math.round(o.m), 1], [o.m >= 1 ? fmt1(o.p) : '\u2014', 1], [per(o.p, o.m), 1], [per(o.g, o.m), 1], [q ? per(q.g, q.m) : '\u2014', 1, posOf[n] || ''], ...['G', 'A', 'KP', 'SOT'].map((k) => [o.m >= 1 ? o[k] : '\u2014', 1]), ...['xg', 'xa'].map((k) => [o.m >= 1 && !o.miss[k] ? o[k].toFixed(2) : '\u2014', 1]), [team.v, 1], [season.v, 1]], o.m < 45 ? 'mm-small' : ''), 1, st);
       // The team columns fade on the team's own minutes, not the player's.
       const cells = Array.from(tr.children);
       if (o.m < 45) { tr.classList.remove('mm-small'); cells.slice(0, -2).forEach((x) => x.classList.add('mm-small')); }
@@ -3195,7 +3247,7 @@ dash.calc('team_timing', {
     if (d.status !== 'ok' || !d.data.length) { el.textContent = ''; return; }
     const L = d.data[0].v, who = POSN[dash.params().pos] || 'outfield players';
     if (L.Level.gf === null) { el.textContent = 'Game states for these gameweeks are not in yet. They are added the morning after the gameweek ends.'; return; }
-    el.textContent = 'Across the league, a team\u2019s ' + who + ' earn ' + ['Leading', 'Level', 'Trailing'].map((k) => fmt1(L[k].gf) + (k === 'Leading' ? ' ghost points per 90 when ' : ' when ') + k.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1') + '. Points by minute start in GW' + window.MM.range(dash.data('appearances').data).list[0] + ', so treat gaps between single teams as a lead to check, not a trend.';
+    el.textContent = 'Across the league, a team\u2019s ' + who + ' earn ' + ['Leading', 'Level', 'Trailing'].map((k) => fmt1(L[k].gf) + (k === 'Leading' ? ' ghost points per 90 when ' : ' when ') + k.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1') + (dash.params().tp ? ', in the ' + window.MM.PERIODS[+dash.params().tp] + ' minutes' : '') + '. Points by minute start in GW' + window.MM.range(dash.data('appearances').data).list[0] + ', so treat gaps between single teams as a lead to check, not a trend.';
   });
   dash.draw('tstateHead', (tr) => {
     const p = dash.params(), cur = p.ts || 'Trailing', dir = p.td || 'desc';
@@ -3224,6 +3276,7 @@ dash.calc('team_timing', {
   const num0 = (v) => (v === null ? 0 : v);
   dash.draw('tstateNote', (el) => {
     const k = tm(), pts = TM[k][1];
+    if (dash.params().tp && (k === 'poss' || k === 'tilt')) { el.textContent = 'MarkStats only gives possession and field tilt for a whole game state, so they can\u2019t be split by time. Choose Whole match to see them.'; return; }
     el.textContent = 'Small figures are minutes spent in that state' + (pts ? ' in the chosen gameweeks; faded numbers rest on under 45 minutes.' : ' all season; faded numbers rest on under 90 minutes.') + ' Teams with too few minutes sort to the bottom.' + (k === 'ga' || k === 'pa' ? ' \u201cTrailing\u201d means the team in the row was trailing: that is what they give up to opponents who are ahead.' : '');
   });
 
@@ -3330,7 +3383,7 @@ dash.calc('team_timing', {
   const bind = (id, param) => document.querySelectorAll('#' + id).forEach((el) => {
     el.addEventListener('change', () => dash.setParams({ [param]: el.value }));
   });
-  bind('mm-pos', 'pos'); bind('mm-win', 'win'); bind('mm-minm', 'minm'); bind('mm-rank', 'rank'); bind('mm-tm', 'tm');
+  bind('mm-pos', 'pos'); bind('mm-win', 'win'); bind('mm-minm', 'minm'); bind('mm-rank', 'rank'); bind('mm-tm', 'tm'); bind('mm-tp', 'tp'); bind('mm-ps', 'ps');
   const names = () => { const d = dash.data('appearances'); return new Set(d.status === 'ok' ? d.data.map((r) => r.player) : []); };
   const pick = (id, param) => document.querySelectorAll('#' + id).forEach((el) => {
     const go = () => { const v = el.value.trim(); if (v === '' && param === 'b') dash.setParams({ b: '' }); else if (names().has(v)) dash.setParams({ [param]: v }); };
@@ -3342,7 +3395,7 @@ dash.calc('team_timing', {
   dash.onData(() => {
     const p = dash.params();
     const set = (id, v) => document.querySelectorAll('#' + id).forEach((el) => { if (document.activeElement !== el) el.value = v; });
-    set('mm-pos', p.pos || ''); set('mm-win', p.win || 'all'); set('mm-minm', p.minm || 'auto'); set('mm-rank', p.rank || 'p90'); set('mm-tm', p.tm || 'gf');
+    set('mm-pos', p.pos || ''); set('mm-win', p.win || 'all'); set('mm-minm', p.minm || 'auto'); set('mm-rank', p.rank || 'p90'); set('mm-tm', p.tm || 'gf'); set('mm-tp', p.tp || ''); set('mm-ps', p.ps || '');
     const s = dash.data('profile_stats');
     const rows = s.status === 'ok' && s.data ? s.data : [];
     set('mm-a', rows[0] ? rows[0].player : '');

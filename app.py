@@ -36,6 +36,7 @@ def page(stamp: tuple) -> str:
     latest = lambda pattern: (sorted(DATA.glob(pattern)) or [None])[-1]
     shots, xa = expected_data.build(apps, latest("shots_20*.csv"), latest("fantrax_gw_*.csv"))
     html = replace_csv(html, "data-shots", minute_data.to_csv(shots, expected_data.SHOT_FIELDS))
+    html = replace_csv(html, "data-teamshots", minute_data.to_csv(expected_data.team_shots(latest("shots_20*.csv")), expected_data.TEAM_SHOT_FIELDS))
     html = replace_csv(html, "data-xa", minute_data.to_csv(xa, expected_data.XA_FIELDS))
     return html
 

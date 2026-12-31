@@ -15,6 +15,7 @@ import unicodedata
 CODES = {"BRF": "BRE", "NOT": "NFO"}   # minute data -> everything else
 SHOT_FIELDS = ["gw", "player", "team", "second", "xg"]
 XA_FIELDS = ["gw", "player", "team", "xa"]
+TEAM_SHOT_FIELDS = ["gw", "team", "second", "xg"]
 LETTERS = str.maketrans({"ø": "o", "ß": "ss", "ı": "i", "đ": "d", "ł": "l", "æ": "ae", "œ": "oe"})
 
 
@@ -73,3 +74,9 @@ def build(apps, shot_file, gw_file):
         if who:
             xa.append({"gw": gw, "player": who, "team": team, "xa": r["xA"]})
     return shots, xa
+
+
+def team_shots(shot_file):
+    """Every shot of the season by team and time, own goals left out."""
+    return [{"gw": r["GW"], "team": r["Team"], "second": r["Second"], "xg": r["xG"]}
+            for r in (read(shot_file) if shot_file else []) if r["OwnGoal"] != "1"]
