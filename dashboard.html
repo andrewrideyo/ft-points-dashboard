@@ -72,6 +72,11 @@ html, body { margin:0; background:var(--color-bg); color:var(--color-fg); }
 body { padding: 24px clamp(14px, 3vw, 32px) 48px; }
 .mm { max-width: 1240px; margin: 0 auto; }
 .dash-select { font: inherit; font-size: 15px; color: var(--color-fg); background-color: var(--color-bg); border: 1px solid var(--color-fg-muted); border-radius: 3px; padding: 8px 10px; min-height: 42px; }
+@media (max-width: 900px) {
+  #pstate-card th:nth-child(2), #pstate-card td:nth-child(2) { position: sticky; left: 0; z-index: 1; background: #fff; }
+  #pstate-card tbody tr:nth-child(even) td:nth-child(2) { background: var(--color-panel); }
+  #pstate-card td:nth-child(2).mm-small { opacity: 1; }
+}
 .mm-rank { font-size: 12px; line-height: 1.25; color: var(--color-fg-muted, #5b6670); white-space: nowrap; }
 </style>
 </head>
@@ -254,7 +259,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
 
     <div id="pstate-card" class="mm-stack" data-embeddable>
       <h3>Points by game state</h3>
-      <p class="mm-muted"><b data-draw="pstateWeeks"></b> Goals and assists count in the state they were scored in. Goals, assists, key passes, shots on target, xG and xA are the player’s totals, not per 90. Team xG/90 is his whole team, in the same gameweeks and over the season. Minutes with either side down to 10 men get their own row. Faded rows are under 45 minutes: too little to read anything into.</p>
+      <p class="mm-muted"><b data-draw="pstateWeeks"></b> Goals and assists count in the state they were scored in. Goals, assists, key passes, shots on target, xG and xA are the player’s totals, not per 90. Team xG/90 is his whole team, in the same gameweeks and over the season. Minutes with either side down to 10 men get their own row. Faded rows are under 45 minutes: too little to read anything into. Tap a heading to sort, and again to flip the order. Tap Player or Game state to put it back.</p>
       <p class="mm-muted" data-draw="rankNote"></p>
       <div class="mm-row"><label class="mm-field">Time of match<select class="dash-select" id="mm-ps" aria-label="Split game states by time of match">
         <option value="">Whole match</option><option value="1">Split: first, middle and last 30</option>
@@ -1248,6 +1253,24 @@ dash.calc('team_timing', {
     }
     return { m, v: m >= 1 ? (xg / m * 90).toFixed(2) : '\u2014' };
   }
+  // Tap a heading: highest first, then lowest first. Player or Game state puts the order back.
+  let stateRows = [], stateSort = null;
+  function sortStates(tb) {
+    const heads = Array.from(tb.closest('table').tHead.rows[0].cells);
+    if (!heads[0].classList.contains('mm-sort')) heads.forEach((th, i) => {
+      const go = () => { stateSort = i < 2 ? null : { i, dir: stateSort && stateSort.i === i ? -stateSort.dir : -1 }; sortStates(tb); };
+      th.classList.add('mm-sort'); th.tabIndex = 0; th.append(Object.assign(document.createElement('span'), { className: 'mm-arrow' }));
+      th.addEventListener('click', go);
+      th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+    heads.forEach((th, i) => {
+      const on = stateSort && stateSort.i === i;
+      th.querySelector('.mm-arrow').textContent = on ? (stateSort.dir < 0 ? ' \u2193' : ' \u2191') : '';
+      if (on) th.setAttribute('aria-sort', stateSort.dir < 0 ? 'descending' : 'ascending'); else th.removeAttribute('aria-sort');
+    });
+    const val = (tr) => { const v = parseFloat(tr.cells[stateSort.i].firstChild.textContent.replace('\u2212', '-')); return Number.isNaN(v) ? null : v; };   // a dash sorts last
+    tb.replaceChildren(...(stateSort ? stateRows.slice().sort((a, b) => { const x = val(a), y = val(b); return (x === null) - (y === null) || stateSort.dir * (x - y); }) : stateRows));
+  }
   dash.draw('pstateRows', (tb) => {
     const c = chosenMatch();
     if (!c || !c.app) return tb.replaceChildren();
@@ -1288,7 +1311,7 @@ dash.calc('team_timing', {
       if (season.m < 90) cells[cells.length - 1].classList.add('mm-small');
       rows.push(tr);
     }));
-    tb.replaceChildren(...rows);
+    stateRows = rows; sortStates(tb);
   });
 
   // ---- Best by game state
