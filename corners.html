@@ -169,15 +169,15 @@ KEYPASS_CSV
     return Array.from(d3.group(corners.filter(inR), r => r.player), ([player, g]) => {
       const n = g.length, kp = d3.sum(g, r => r.kp), L = g.filter(r => r.side === 'L'), R = g.filter(r => r.side === 'R'), first = d3.sum(g, r => r.assist), sb = sec.get(player) || 0, last = d3.greatest(g, r => r.gw), all = season.get(player) || 0, five = l5.get(player) || [];
       const pts = 2 * kp + (first + sb) * assistPts(last.pos);
-      return {player, club: last.club, pos: last.pos, n, kp, rate: pct(kp, n), ast: first + sb, first, sb, kl: d3.sum(L, r => r.kp), l: L.length, kr: d3.sum(R, r => r.kp), r: R.length, short: pct(d3.sum(g, r => r.short), n), xg: d3.sum(g, r => +r.xg), pts, ppc: pts / n, share: all ? Math.min(100, pct(kp, all)) : null, n5: five.length, k5: d3.sum(five, r => r.kp)};
+      return {player, club: last.club, pos: last.pos, n, kp, rate: pct(kp, n), ast: first + sb, first, sb, kl: d3.sum(L, r => r.kp), l: L.length, kr: d3.sum(R, r => r.kp), r: R.length, short: pct(d3.sum(g, r => r.short), n), xg: d3.sum(g, r => +r.xg), xgs: d3.mean(g.filter(r => r.kp && r.xg !== ''), r => +r.xg) ?? null, pts, ppc: pts / n, share: all ? Math.min(100, pct(kp, all)) : null, n5: five.length, k5: d3.sum(five, r => r.kp)};
     });
   }
-  const COLS = [['player', 'Player', 'l'], ['club', 'Club', 'l'], ['pos', 'Pos', 'l'], ['n', 'Corners', 'd'], ['kp', 'Key<br>passes', 'd'], ['rate', 'Corner<br>KP%', '.1f'], ['ast', 'Assists', 'd'], ['first', 'First<br>ball', 'd'], ['sb', 'Second<br>ball', 'd'], ['kl', 'KP from<br>left', 'd'], ['l', 'Left<br>corners', 'd'], ['kr', 'KP from<br>right', 'd'], ['r', 'Right<br>corners', 'd'], ['short', 'Short %', '.1f'], ['xg', 'xG of shots<br>created', '.2f'], ['pts', 'FPts from<br>corners', 'd'], ['ppc', 'FPts per<br>corner', '.2f'], ['share', '% of his KP<br>from corners', '.1f'], ['n5', `Corners<br>GW${Math.max(1, LAST - 4)}–${LAST}`, 'd'], ['k5', `KP<br>GW${Math.max(1, LAST - 4)}–${LAST}`, 'd']];
+  const COLS = [['player', 'Player', 'l'], ['club', 'Club', 'l'], ['pos', 'Pos', 'l'], ['n', 'Corners', 'd'], ['kp', 'Key<br>passes', 'd'], ['rate', 'Corner<br>KP%', '.1f'], ['ast', 'Assists', 'd'], ['first', 'First<br>ball', 'd'], ['sb', 'Second<br>ball', 'd'], ['kl', 'KP from<br>left', 'd'], ['l', 'Left<br>corners', 'd'], ['kr', 'KP from<br>right', 'd'], ['r', 'Right<br>corners', 'd'], ['short', 'Short %', '.1f'], ['xg', 'xG of shots<br>created', '.2f'], ['xgs', 'xG per shot<br>created', '.2f'], ['pts', 'FPts from<br>corners', 'd'], ['ppc', 'FPts per<br>corner', '.2f'], ['share', '% of his KP<br>from corners', '.1f'], ['n5', `Corners<br>GW${Math.max(1, LAST - 4)}–${LAST}`, 'd'], ['k5', `KP<br>GW${Math.max(1, LAST - 4)}–${LAST}`, 'd']];
   d3.select('#heads').selectAll('th').data(COLS).join('th').attr('class', c => c[2] === 'l' ? 'l' : null).append('button').attr('type', 'button').html(c => c[1]).on('click', (e, c) => { if (sort === c[0]) dir *= -1; else { sort = c[0]; dir = c[2] === 'l' ? 1 : -1; } draw(); });
 
   function table(rows) {
     d3.selectAll('#heads th').attr('aria-sort', c => c[0] === sort ? (dir < 0 ? 'descending' : 'ascending') : null);
-    rows = rows.slice().sort((a, b) => dir * d3.ascending(a[sort], b[sort]) || b.n - a.n);
+    rows = rows.slice().sort((a, b) => (a[sort] === null) - (b[sort] === null) || dir * d3.ascending(a[sort], b[sort]) || b.n - a.n);
     const tr = d3.select('#rows').selectAll('tr').data(rows).join('tr'); tr.selectAll('*').remove();
     COLS.forEach(([k, , fmt]) => tr.append('td').attr('class', fmt === 'l' ? 'l' : k === sort ? 'big' : null).text(d => fmt === 'l' ? d[k] : d[k] === null ? '—' : f(fmt)(d[k])));
   }
