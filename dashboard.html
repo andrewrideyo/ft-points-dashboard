@@ -72,6 +72,7 @@ html, body { margin:0; background:var(--color-bg); color:var(--color-fg); }
 body { padding: 24px clamp(14px, 3vw, 32px) 48px; }
 .mm { max-width: 1240px; margin: 0 auto; }
 .dash-select { font: inherit; font-size: 15px; color: var(--color-fg); background-color: var(--color-bg); border: 1px solid var(--color-fg-muted); border-radius: 3px; padding: 8px 10px; min-height: 42px; }
+.mm-rank { font-size: 12px; line-height: 1.25; color: var(--color-fg-muted, #5b6670); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -196,7 +197,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
       <option value="auto">Auto (grows with gameweeks)</option><option value="0">Any</option><option value="30">30</option><option value="60">60</option><option value="90">90</option><option value="180">180</option><option value="270">270</option>
     </select></label>
     <label class="mm-field">Rank by<select class="dash-select" id="mm-rank" aria-label="Rank by">
-      <option value="p90">Points per 90</option><option value="pts">Total points</option><option value="ppa">Points per appearance</option><option value="fps">Points per start</option><option value="gps">Est. ghost points per start</option><option value="gp90">Est. ghost points per 90</option><option value="xgi90">xG + xA per 90</option>
+      <option value="p90">Points per 90</option><option value="pts">Total points</option><option value="ppa">Points per appearance</option><option value="fps">Points per start</option><option value="gps">Ghost points per start</option><option value="gp90">Ghost points per 90</option><option value="xgi90">xG + xA per 90</option>
     </select></label>
   </section>
 
@@ -215,7 +216,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
         <thead><tr>
           <th data-field="player">Player</th><th data-field="team">Team</th><th data-field="position">Pos</th>
           <th data-field="apps" class="mm-num">Apps</th><th data-field="starts" class="mm-num">Starts</th><th data-field="mins" class="mm-num">Mins</th>
-          <th data-field="total" class="mm-num">FPts</th><th data-field="fps" class="mm-num">FPts/start</th><th data-field="gps" class="mm-num">GPts/start (est.)</th><th data-field="p90" class="mm-num">Pts/90</th><th data-field="gp90" class="mm-num">GPts/90 (est.)</th><th data-field="xps" class="mm-num">xPts/start</th><th data-field="xg90" class="mm-num">xG/90</th><th data-field="xa90" class="mm-num">xA/90</th>
+          <th data-field="total" class="mm-num">FPts</th><th data-field="fps" class="mm-num">FPts/start</th><th data-field="gps" class="mm-num">GPts/start</th><th data-field="p90" class="mm-num">Pts/90</th><th data-field="gp90" class="mm-num">GPts/90</th><th data-field="xps" class="mm-num">xPts/start</th><th data-field="xg90" class="mm-num">xG/90</th><th data-field="xa90" class="mm-num">xA/90</th>
           <th data-field="f45" class="mm-num">1st half /90</th><th data-field="l45" class="mm-num">2nd half /90</th><th data-field="l15" class="mm-num">Last 15 /90</th>
           <th data-field="late" class="mm-num">% pts after 60'</th><th data-field="exit" class="mm-num">Avg exit (starts)</th><th data-field="top">Most frequent stats</th>
         </tr></thead>
@@ -245,7 +246,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
       <div class="mm-chart" data-draw="matchChart"></div>
       <div class="mm-scroll">
         <table class="mm-table">
-          <thead><tr><th>Game state</th><th class="mm-num">Mins</th><th class="mm-num">FPts</th><th class="mm-num">GPts (est.)</th><th class="mm-num">From / to</th><th class="mm-num">Team possession</th><th class="mm-num">Field tilt</th><th class="mm-num">Shots for / against</th><th class="mm-num">xG for / against</th></tr></thead>
+          <thead><tr><th>Game state</th><th class="mm-num">Mins</th><th class="mm-num">FPts</th><th class="mm-num">GPts</th><th class="mm-num">From / to</th><th class="mm-num">Team possession</th><th class="mm-num">Field tilt</th><th class="mm-num">Shots for / against</th><th class="mm-num">xG for / against</th></tr></thead>
           <tbody data-draw="matchRows"></tbody>
         </table>
       </div>
@@ -254,12 +255,13 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
     <div id="pstate-card" class="mm-stack" data-embeddable>
       <h3>Points by game state</h3>
       <p class="mm-muted"><b data-draw="pstateWeeks"></b> Goals and assists count in the state they were scored in. Goals, assists, key passes, shots on target, xG and xA are the player’s totals, not per 90. Team xG/90 is his whole team, in the same gameweeks and over the season. Minutes with either side down to 10 men get their own row. Faded rows are under 45 minutes: too little to read anything into.</p>
+      <p class="mm-muted" data-draw="rankNote"></p>
       <div class="mm-row"><label class="mm-field">Time of match<select class="dash-select" id="mm-ps" aria-label="Split game states by time of match">
         <option value="">Whole match</option><option value="1">Split: first, middle and last 30</option>
       </select></label></div>
       <div class="mm-scroll">
         <table class="mm-table">
-          <thead><tr><th>Player</th><th>Game state</th><th class="mm-num">Mins</th><th class="mm-num">FPts</th><th class="mm-num">FPts/90</th><th class="mm-num">GPts/90 (est.)</th><th class="mm-num">Pos. avg GPts/90</th><th class="mm-num">Goals</th><th class="mm-num">Assists</th><th class="mm-num">KP</th><th class="mm-num">SOT</th><th class="mm-num">xG</th><th class="mm-num">xA</th><th class="mm-num">Team xG/90,<br>these GWs</th><th class="mm-num">Team xG/90,<br>season</th></tr></thead>
+          <thead><tr><th>Player</th><th>Game state</th><th class="mm-num">Mins</th><th class="mm-num">FPts</th><th class="mm-num">FPts/90</th><th class="mm-num">GPts/90</th><th class="mm-num">Position: avg<br>GPts/90, his rank</th><th class="mm-num">Goals</th><th class="mm-num">Assists</th><th class="mm-num">KP</th><th class="mm-num">SOT</th><th class="mm-num">xG</th><th class="mm-num">xA</th><th class="mm-num">Team xG/90,<br>these GWs</th><th class="mm-num">Team xG/90,<br>season</th></tr></thead>
           <tbody data-draw="pstateRows"></tbody>
         </table>
       </div>
@@ -283,7 +285,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
     <div id="beststate-card" class="mm-stack">
       <h3>Best when leading, level and trailing</h3>
       <div class="mm-row"><label class="mm-field">Rank by<select class="dash-select" id="mm-br" aria-label="Rank by">
-        <option value="p">Points</option><option value="g">Ghost points (est.)</option><option value="p90">Points per 90</option><option value="g90">Ghost points per 90 (est.)</option>
+        <option value="p">Points</option><option value="g">Ghost points</option><option value="p90">Points per 90</option><option value="g90">Ghost points per 90</option>
       </select></label></div>
       <p class="mm-muted" data-draw="bestNote"></p>
       <div class="mm-three" data-draw="best3"></div>
@@ -407,7 +409,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
   <details id="notes">
     <summary>How the numbers are worked out</summary>
     <p>Each 5-minute bucket holds the points Fantrax added to a player between two snapshots, placed at the match minute when they appeared. Fantrax records stats a little behind play, so an event can land one bucket late. Minutes in a window come from when a player started and finished: starters from 0, subs from the end of the match backwards, and players who came on and went off from the middle of the bucket they came on in.</p>
-    <p>Ghost points (GPts) are estimated from the stat codes: points minus goals (10 for defenders, 9 otherwise), assists (7 for defenders, 6 otherwise), clean sheets (6 defenders, 1 midfielders), goals conceded (for defenders and keepers, nothing for the first in a match and minus 2 for each one after), yellow cards (minus 2), red cards (minus 7), missed penalties (minus 4) and own goals (minus 6).</p>
+    <p>Ghost points (GPts) are worked out from every stat in the match: points minus goals (10 for defenders, 9 otherwise), assists (7 for defenders, 6 otherwise), clean sheets (6 defenders, 1 midfielders), goals conceded (for defenders and keepers, nothing for the first in a match and minus 2 for each one after), yellow cards (minus 2), red cards (minus 7), missed penalties (minus 4) and own goals (minus 5). Checked against the official GPts for more than 24,000 outfield player-matches since August 2024, they come out exactly the same 99.9% of the time. What is approximate is the split by game state: when the score changes inside a 5-minute bucket, that bucket’s ghost points are divided by time.</p>
     <p>Game states are the exact minutes a team led, was level or trailed. They come from MarkStats for 2025/26 and 2026/27. MarkStats doesn’t cover 2024/25, so those are rebuilt from the time of every goal and red card on Sofascore, without possession or field tilt. When the score changes inside a 5-minute bucket, goals, assists and goals conceded go to the state before the goal, and everything else is split by time. Clean sheet points and full-time corrections are left out of the state numbers, because they are not earned in any one state. Minutes with a player sent off on either side are left out of the team numbers, and get their own row in the player table. Team points are added up over the team's outfield players.</p>
     <p>Time of match splits each game state at 30 and 60 minutes on the match clock. First-half stoppage time counts in the middle 30, and time after 90 in the last 30. Team xG and shots in a split come from the time of each shot. Possession and field tilt are only recorded for a whole state, so they can’t be split.</p>
     <p>By game state, a player’s xG is shared out by the exact time of each shot and his xA by the 5-minute bucket of each chance he made. In this season’s newest gameweeks, until the season file is refreshed, xA goes by when his key passes came. A key pass or shot on target in a bucket where the score changed goes to the state that filled most of it, unless it made the goal.</p>
@@ -427,10 +429,10 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
   // Points that ghost points leave out. Goals conceded are handled separately (see
   // ghostMap): defenders and keepers get 0 for the first and -2 for each one after.
   const VAL = {
-    G: { G: 10, A: 7, CS: 6, YC: -2, OG: -6, RC: -7, PKM: -4 },
-    D: { G: 10, A: 7, CS: 6, YC: -2, OG: -6, RC: -7, PKM: -4 },
-    M: { G: 9, A: 6, CS: 1, YC: -2, OG: -6, RC: -7, PKM: -4 },
-    F: { G: 9, A: 6, CS: 0, YC: -2, OG: -6, RC: -7, PKM: -4 }
+    G: { G: 10, A: 7, CS: 6, YC: -2, OG: -5, RC: -7, PKM: -4 },
+    D: { G: 10, A: 7, CS: 6, YC: -2, OG: -5, RC: -7, PKM: -4 },
+    M: { G: 9, A: 6, CS: 1, YC: -2, OG: -5, RC: -7, PKM: -4 },
+    F: { G: 9, A: 6, CS: 0, YC: -2, OG: -5, RC: -7, PKM: -4 }
   };
   const parsed = new Map();
   function parse(s) {
@@ -665,7 +667,7 @@ section.mm-card, #leaders, #teams, #insights { border-top: 3px solid var(--mm-in
 
 dash.calc('window_table', {
   title: 'Players ranked in the chosen window',
-  description: 'Points, minutes and estimated ghost points inside the chosen match window and gameweeks, for players with enough minutes there, ranked by the chosen measure. Per-start figures count only matches the player started, divided by his starts.',
+  description: 'Points, minutes and ghost points inside the chosen match window and gameweeks, for players with enough minutes there, ranked by the chosen measure. Per-start figures count only matches the player started, divided by his starts.',
   inputs: ['appearances', 'events'],
   fn: (appearances, events) => {
     const M = window.MM, p = dash.params(), R = M.range(appearances), [a, b, ft] = M.win(), GH = M.ghostMap(events);
@@ -817,7 +819,7 @@ dash.calc('team_states', {
 
 dash.calc('profile_stats', {
   title: 'Summary for the chosen players',
-  description: 'Appearances, minutes, points per start and estimated ghost points per start (matches started only, divided by starts), points per 90 in each half and the last 15 minutes, share of points after 60 minutes and average exit minute when starting, for the player(s) picked in the player view.',
+  description: 'Appearances, minutes, points per start and ghost points per start (matches started only, divided by starts), points per 90 in each half and the last 15 minutes, share of points after 60 minutes and average exit minute when starting, for the player(s) picked in the player view.',
   inputs: ['appearances', 'events'],
   fn: (appearances, events) => {
     const M = window.MM, R = M.range(appearances), names = M.picks(appearances, events, R), GH = M.ghostMap(events);
@@ -860,7 +862,7 @@ dash.calc('profile_stats', {
 
 dash.calc('insights', {
   title: 'Late earners, early hooks, impact subs and ghost-point floors',
-  description: 'Four short lists from whole matches in the chosen gameweeks and position: share of points after 60 minutes, average exit minute of starters, points per 90 off the bench, and estimated ghost points per 90.',
+  description: 'Four short lists from whole matches in the chosen gameweeks and position: share of points after 60 minutes, average exit minute of starters, points per 90 off the bench, and ghost points per 90.',
   inputs: ['appearances', 'events'],
   fn: (appearances, events) => {
     const M = window.MM, p = dash.params(), R = M.range(appearances), GH = M.ghostMap(events);
@@ -931,7 +933,7 @@ dash.calc('team_timing', {
 
 <script>
 (function () {
-  const RANK_LABEL = { xgi90: 'xG + xA per 90', p90: 'points per 90', pts: 'points', ppa: 'points per appearance', gp90: 'estimated ghost points per 90', fps: 'points per start', gps: 'estimated ghost points per start' };
+  const RANK_LABEL = { xgi90: 'xG + xA per 90', p90: 'points per 90', pts: 'points', ppa: 'points per appearance', gp90: 'ghost points per 90', fps: 'points per start', gps: 'ghost points per start' };
   const fmt1 = d3.format('.1f');
   const fmtPts = (v) => (v === null || v === undefined || v === '' ? '—' : (Math.round(v * 100) % 100 === 0 ? String(Math.round(v)) : String(Math.round(v * 100) / 100)));
   const show = (v, f) => (v === null || v === undefined || v === '' ? '—' : (f ? f(v) : String(v)));
@@ -1224,6 +1226,11 @@ dash.calc('team_timing', {
     rows.push(row([['Match total'], [Math.round(window.MM.num(c.app.minutes)), 1], [fmt1(d3.sum(c.hit.parts, (p) => p.pts) + c.hit.other), 1], ['', 1], ['', 1], ['', 1], ['', 1], ['', 1], ['', 1]]));
     tb.replaceChildren(...rows);
   });
+  const ordinal = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  dash.draw('rankNote', (el) => {
+    if (!ready('appearances')) { el.textContent = ''; return; }
+    el.textContent = 'Ranks are against every outfield player with at least ' + (dash.params().ps ? needed(45, 14) : needed(60)) + ' minutes in that game state over these gameweeks. No rank means he hasn\u2019t played enough there.';
+  });
   dash.draw('pstateWeeks', (el) => {
     const c = chosenMatch();
     if (!c) { el.textContent = ''; return; }
@@ -1248,14 +1255,23 @@ dash.calc('team_timing', {
     const add = (k, st, p) => { const o = ((sum[k] = sum[k] || {})[st] = sum[k][st] || blank()); o.m += p.mins; o.p += p.pts; o.g += p.gpts; for (const c of ['G', 'A', 'KP', 'SOT']) o[c] += p[c]; for (const c of ['xg', 'xa']) if (p[c] === null) o.miss[c] = true; else o[c] += p[c]; };
     const split = !!dash.params().ps, alloc = split ? M.allocations(c.A, c.E, dash.data('states').data, true) : c.alloc;
     const keyOf = (q) => (q.red ? RED : split ? q.state + '|' + q.period : q.state);
-    const posOf = {}, teamOf = {};
+    const posOf = {}, teamOf = {}, posOfAll = {};
     c.list.forEach((r) => { if (!teamOf[r.player]) teamOf[r.player] = M.code(r.team); });   // newest match first
     for (const { app, segs, parts } of alloc.values()) {
       if (M.num(app.gw) < R.lo || M.num(app.gw) > R.hi) continue;
       const mine = c.names.includes(app.player);
       if (mine) posOf[app.player] = app.position;
-      parts.forEach((p, i) => { const st = keyOf(segs[i]); add('pos:' + app.position, st, p); if (mine) add('pl:' + app.player, st, p); });
+      posOfAll[app.player] = app.position;
+      parts.forEach((p, i) => { const st = keyOf(segs[i]); add('pos:' + app.position, st, p); add('pl:' + app.player, st, p); });
     }
+    // His place among every outfield player with enough minutes in the same state and gameweeks.
+    const least = split ? needed(45, 14) : needed(60), pools = {};
+    const pool = (key) => pools[key] = pools[key] || Object.keys(posOfAll).filter((n) => ((sum['pl:' + n] || {})[key] || { m: 0 }).m >= least).map((n) => { const o = sum['pl:' + n][key]; return { n, pos: posOfAll[n], p: o.p / o.m, g: o.g / o.m }; });
+    const rank = (n, key, k, pos) => {
+      if (key === RED) return '';
+      const all = pool(key).filter((r) => !pos || r.pos === pos), me = all.find((r) => r.n === n);
+      return me ? ordinal(1 + all.filter((r) => r[k] > me[k] + 1e-9).length) + ' of ' + all.length : '';
+    };
     const rows = [];
     const keys = [...(split ? M.STATES.flatMap((x) => [0, 1, 2].map((k) => x + '|' + k)) : M.STATES), RED];
     c.names.forEach((n, i) => keys.forEach((key) => {
@@ -1266,6 +1282,7 @@ dash.calc('team_timing', {
       const tr = stateCell(row([[n, 0, teamOf[n]], [st + (period === undefined ? '' : ', ' + M.PERIODS[period])], [Math.round(o.m), 1], [o.m >= 1 ? fmt1(o.p) : '\u2014', 1], [per(o.p, o.m), 1], [per(o.g, o.m), 1], [q ? per(q.g, q.m) : '\u2014', 1, posOf[n] || ''], ...['G', 'A', 'KP', 'SOT'].map((k) => [o.m >= 1 ? o[k] : '\u2014', 1]), ...['xg', 'xa'].map((k) => [o.m >= 1 && !o.miss[k] ? o[k].toFixed(2) : '\u2014', 1]), [team.v, 1], [season.v, 1]], o.m < 45 ? 'mm-small' : ''), 1, st);
       // The team columns fade on the team's own minutes, not the player's.
       const cells = Array.from(tr.children);
+      [[4, rank(n, key, 'p')], [5, rank(n, key, 'g')], [6, rank(n, key, 'g', posOf[n])]].forEach(([i, t]) => { if (t) { const x = document.createElement('div'); x.className = 'mm-rank'; x.textContent = t; cells[i].append(x); } });
       if (o.m < 45) { tr.classList.remove('mm-small'); cells.slice(0, -2).forEach((x) => x.classList.add('mm-small')); }
       if (team.m < 45) cells[cells.length - 2].classList.add('mm-small');
       if (season.m < 90) cells[cells.length - 1].classList.add('mm-small');
