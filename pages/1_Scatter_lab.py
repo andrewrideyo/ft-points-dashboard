@@ -1,4 +1,4 @@
-"""Fantrax scatter lab: seven scatter charts of per-start and per-90 Fantrax
+"""Fantrax scatter lab: a build-your-own scatter and eight ready-made charts of per-start and per-90 Fantrax
 numbers, built from data/fantrax_gw_2026-27.csv (one row per player per
 gameweek, exported from The Draft Society scouting app's By Gameweek page).
 
@@ -30,4 +30,4 @@ if not CSV.exists():
     st.error(f"Missing {CSV.relative_to(ROOT)}: add the per-gameweek Fantrax CSV to show the scatter lab.")
 else:
     stamp = tuple((p.name, p.stat().st_size, p.stat().st_mtime) for p in (CSV, HTML))
-    components.html(page(stamp), height=4200, scrolling=True)
+    components.html(page(stamp), height=5000, scrolling=True)

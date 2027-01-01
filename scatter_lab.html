@@ -135,6 +135,17 @@ PLACEHOLDER
 .fsl-notes summary{cursor:pointer}
 .fsl-notes{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 .fsl-notes ul{margin:var(--cds-gap-sm) 0 0;padding-left:1.2em}
+#build .fsl-controls{gap:var(--cds-gap-sm) var(--cds-gap-md)}
+#build .dash-select{max-width:100%}
+.fsl-opts summary{cursor:pointer;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);padding:6px 0}
+.fsl-opts .fsl-input{width:84px;min-width:0;min-height:42px;box-sizing:border-box}
+.fsl-fromto{display:flex;gap:6px;align-items:center}
+.fsl-check{flex-direction:row!important;align-items:center;gap:8px!important;min-height:42px;font-size:var(--cds-font-size-body)!important;color:var(--color-fg)!important}
+.fsl-check input{width:18px;height:18px;margin:0;accent-color:var(--color-ok)}
+.fsl-btn{font:inherit;font-size:var(--cds-font-size-body);padding:8px 14px;min-height:42px;border:1px solid var(--color-fg-muted);border-radius:3px;background:var(--color-bg);color:var(--color-fg);cursor:pointer}
+.fsl-chart .trend{stroke:var(--color-fg);stroke-width:1.5}
+.fsl-h{margin:0;font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)}
+@media (max-width:560px){#build label.wide,#build label.wide .dash-select{width:100%}}
 @media print{.fsl-card{break-inside:avoid}}
 </style>
 
@@ -180,6 +191,34 @@ PLACEHOLDER
     <span>Each chart's search box finds a player on that chart only</span>
   </div>
 
+  <section class="fsl-card" id="build" data-embeddable>
+    <h2>Build your own</h2>
+    <p class="fsl-why">Pick any two stats. The gameweeks, position, minimum starts and pinned players above apply here too.</p>
+    <div class="fsl-controls">
+      <label class="wide">Up the side (Y)<select class="dash-select" id="by" aria-label="Stat for the Y axis"></select></label>
+      <label class="wide">Along the bottom (X)<select class="dash-select" id="bx" aria-label="Stat for the X axis"></select></label>
+      <button type="button" class="fsl-btn" id="bswap">Swap axes</button>
+      <label>Stats as<select class="dash-select" id="bper"><option value="90">Per 90</option><option value="tot">Totals</option></select></label>
+      <label>Club<select class="dash-select" id="bclub"><option value="">All clubs</option></select></label>
+    </div>
+    <details class="fsl-opts" id="bopts">
+      <summary>Ranges and display</summary>
+      <div class="fsl-controls">
+        <label>Y from / to<span class="fsl-fromto"><input class="fsl-input" type="number" step="any" id="by0" placeholder="min" aria-label="Lowest Y"><input class="fsl-input" type="number" step="any" id="by1" placeholder="max" aria-label="Highest Y"></span></label>
+        <label>X from / to<span class="fsl-fromto"><input class="fsl-input" type="number" step="any" id="bx0" placeholder="min" aria-label="Lowest X"><input class="fsl-input" type="number" step="any" id="bx1" placeholder="max" aria-label="Highest X"></span></label>
+        <label>Names<select class="dash-select" id="bnames"><option value="key">Standouts</option><option value="all">As many as fit</option><option value="pins">Pinned only</option></select></label>
+        <label class="fsl-check"><input type="checkbox" id="bavg" checked>Average lines</label>
+        <label class="fsl-check"><input type="checkbox" id="btrend">Trend line</label>
+        <button type="button" class="fsl-btn" id="breset">Reset</button>
+      </div>
+    </details>
+    <p class="fsl-axis" id="bylab"></p>
+    <div class="fsl-chart" data-draw="chart-build" data-source="players"></div>
+    <p class="fsl-axis" id="bxlab"></p>
+    <p class="fsl-why" id="bnote"></p>
+  </section>
+
+  <h2 class="fsl-h">Ready-made charts</h2>
   <div class="fsl-grid">
     <section class="fsl-card" id="owed" data-embeddable>
       <h2>Who is owed points?</h2>
@@ -303,6 +342,7 @@ PLACEHOLDER
       <li>Attacking and defensive points per start use only matches he started. Points lost (goals conceded, cards, own goals, dispossessions) are in neither total, so the two add up to more than his FPts. Penalties won are worked out from ghost points because the file has no column for them, and missed penalties aren't in the file.</li>
       <li>Keepers are left out: none of these stats describe what earns them points.</li>
       <li>GW3 has two rows with missing cells in the app (Tyrick Mitchell and Cody Gakpo). The club is the one the app lists now; about 70 players who have since left or barely played have no club shown.</li>
+      <li>In Build your own, per-start points use only matches he started, and everything else uses all his minutes. Setting a range hides players outside it, and the averages and trend line then use only the players left.</li>
       <li>Labels go on the players furthest from the average, plus anyone you pin. Point at a dot for its numbers.</li>
     </ul>
   </details>
@@ -310,7 +350,7 @@ PLACEHOLDER
 
 <script>
 (function(){
-  const COLS = ['GS','Min','FPts','GPts','XXPts','G','AT','xG','xA','KP','SOT','CoS','TkW','Int','CLR','AER','BS','ACNC','DIS'];
+  const COLS = ['GS','Min','FPts','GPts','XXPts','G','AT','xG','xA','KP','SOT','CoS','TkW','Int','CLR','AER','BS','ACNC','DIS','CRN'];
   // The bot's /profile groups, at a defender's scoring. [label, stat, points]
   const ATTACK = [['Goals', 'G', 10], ['Assists', 'AT', 7], ['Key passes', 'KP', 2], ['SOT', 'SOT', 2], ['Crosses', 'ACNC', 1], ['Dribbles', 'CoS', 1]];
   const DEFENCE = [['Aerials', 'AER', 1], ['Blocks', 'BS', 1], ['TkW', 'TkW', 1], ['Int', 'Int', 1], ['Clearances', 'CLR', 0.25], ['Clean sheets', 'CS', 6]];
@@ -362,7 +402,8 @@ PLACEHOLDER
           CLR90: rd(a.CLR / n), AER90: rd(a.AER / n), DEF90: rd((a.TkW + a.Int + a.BS + a.AER) / n),
           AERP90: rd(a.AER / n),
           ATTPS: rd(attPS), DEFPS: rd(defPS), ATTSH: attPS + defPS > 0 ? Math.round(attPS / (attPS + defPS) * 100) : 0, ATTSRC: top(att), DEFSRC: top(def),
-          CoS90: rd(a.CoS / n), DIS90: rd(a.DIS / n)
+          CoS90: rd(a.CoS / n), DIS90: rd(a.DIS / n),
+          T: a
         });
       }
       out.sort((x, y) => d3.ascending(x.Player, y.Player));
@@ -486,6 +527,50 @@ PLACEHOLDER
     finish: {x: 'xG90', y: 'G90', pos: ['M', 'F'], xl: 'xG/90', yl: 'G/90', diag: true}
   };
 
+  // ---- Build your own. T is a player's totals; sF, sG and sX are his points in matches he started.
+  const count = (key, name, short, get) => ({key, name, short, get, rate: true}), st = (key, name, short, get) => ({key, name, short, get});
+  const STATS = [
+    ['Points per start', [
+      st('pps', 'FPts per start', 'FPts/start', d => d.T.sF / d.T.GS), st('gpps', 'Ghost points per start', 'GPts/start', d => d.T.sG / d.T.GS),
+      st('xxpps', 'XXPts per start', 'XXPts/start', d => d.T.sX / d.T.GS), st('owed', 'Owed points per start (XXPts minus FPts)', 'Owed/start', d => (d.T.sX - d.T.sF) / d.T.GS),
+      st('gshare', 'Ghost points as % of FPts (starts)', 'Ghost %', d => d.T.sF > 0 ? 100 * d.T.sG / d.T.sF : null)]],
+    ['Points', [count('f', 'FPts', 'FPts', t => t.FPts), count('g', 'Ghost points', 'GPts', t => t.GPts), count('xx', 'XXPts', 'XXPts', t => t.XXPts)]],
+    ['Scoring', [count('G', 'Goals', 'G', t => t.G), count('xG', 'xG', 'xG', t => t.xG), count('Gd', 'Goals minus xG', 'G\u2212xG', t => t.G - t.xG), count('SOT', 'Shots on target', 'SOT', t => t.SOT),
+      count('GI', 'Goals + assists', 'G+A', t => t.G + t.AT), count('xGI', 'xG + xA', 'xG+xA', t => t.xG + t.xA)]],
+    ['Creating', [count('A', 'Assists', 'A', t => t.AT), count('xA', 'xA', 'xA', t => t.xA), count('Ad', 'Assists minus xA', 'A\u2212xA', t => t.AT - t.xA), count('KP', 'Key passes', 'KP', t => t.KP),
+      count('CRN', 'Corners taken', 'Corners', t => t.CRN), count('ACNC', 'Accurate crosses', 'Crosses', t => t.ACNC), count('CoS', 'Successful dribbles', 'CoS', t => t.CoS), count('DIS', 'Dispossessed', 'DIS', t => t.DIS)]],
+    ['Defending', [count('AER', 'Aerials won', 'AER', t => t.AER), count('TkW', 'Tackles won', 'TkW', t => t.TkW), count('Int', 'Interceptions', 'Int', t => t.Int), count('TI', 'Tackles won + interceptions', 'TkW+Int', t => t.TkW + t.Int),
+      count('BS', 'Blocked shots', 'BS', t => t.BS), count('DEF', 'AER + TkW + Int + BS', 'Def. actions', t => t.AER + t.TkW + t.Int + t.BS), count('CLR', 'Clearances', 'CLR', t => t.CLR)]],
+    ['Playing time', [st('min', 'Minutes', 'Mins', d => d.T.Min), st('gs', 'Starts', 'Starts', d => d.T.GS), st('mpa', 'Minutes per appearance', 'Mins/app', d => d.T.Min / d.T.apps)]]
+  ];
+  const STAT = new Map(STATS.flatMap(g => g[1]).map(x => [x.key, x]));
+  const B0 = {x: 'xGI', y: 'pps', per: '90', club: '', x0: '', x1: '', y0: '', y1: '', names: 'key', avg: true, trend: false}, B = {...B0};
+  const $b = id => document.getElementById(id);
+  const statVal = (d, k) => { const q = STAT.get(k), v = q.rate ? q.get(d.T) / (B.per === '90' ? d.T.Min / 90 : 1) : q.get(d); return v === null || !isFinite(v) ? null : v; };
+  const statName = (k, short) => { const q = STAT.get(k); return (short ? q.short : q.name) + (q.rate && B.per === '90' ? (short ? '/90' : ' per 90') : ''); };
+  const lim = (a, b) => { a = a === '' ? -Infinity : +a; b = b === '' ? Infinity : +b; return a > b ? [b, a] : [a, b]; };
+  CH.build = {x: 'BX', y: 'BY', pos: ['D', 'M', 'F'], maxH: 620, get xl() { return statName(B.x, true); }, get yl() { return statName(B.y, true); },
+    get names() { return B.names; }, get noAvg() { return !B.avg; }, get trend() { return B.trend; },
+    rows(all) {
+      const [x0, x1] = lim(B.x0, B.x1), [y0, y1] = lim(B.y0, B.y1);
+      return all.map(d => ({...d, BX: statVal(d, B.x), BY: statVal(d, B.y)})).filter(d => d.BX !== null && d.BY !== null && (!B.club || d.Team === B.club) && d.BX >= x0 && d.BX <= x1 && d.BY >= y0 && d.BY <= y1);
+    },
+    why: () => B.club ? 'Hidden by the club or range filters here.' : 'Outside the ranges set here.'};
+  ['bx', 'by'].forEach(id => STATS.forEach(([g, list]) => { const o = document.createElement('optgroup'); o.label = g; list.forEach(q => o.append(new Option(q.name, q.key))); $b(id).append(o); }));
+  [...new Set(ROWS.map(r => r.Team).filter(Boolean))].sort().forEach(t => $b('bclub').append(new Option(t, t)));
+  const BIND = {bx: 'x', by: 'y', bper: 'per', bclub: 'club', bx0: 'x0', bx1: 'x1', by0: 'y0', by1: 'y1', bnames: 'names', bavg: 'avg', btrend: 'trend'};
+  const showB = () => Object.entries(BIND).forEach(([id, k]) => { const el = $b(id); if (el.type === 'checkbox') el.checked = B[k]; else el.value = B[k]; });
+  const redrawB = () => { $b('bylab').textContent = '\u2191 ' + statName(B.y); $b('bxlab').textContent = '\u2192 ' + statName(B.x); dash.draw('chart-build'); };
+  const clearR = ax => ax.forEach(a => { B[a + '0'] = B[a + '1'] = ''; });
+  Object.entries(BIND).forEach(([id, k]) => $b(id).addEventListener(/[01]$/.test(id) ? 'input' : 'change', e => {
+    B[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    if (k === 'x' || k === 'y') { clearR([k]); showB(); } else if (k === 'per') { clearR(['x', 'y']); showB(); }   // old limits don't fit a new stat
+    redrawB();
+  }));
+  $b('bswap').addEventListener('click', () => { [B.x, B.y, B.x0, B.y0, B.x1, B.y1] = [B.y, B.x, B.y0, B.x0, B.y1, B.x1]; showB(); redrawB(); });
+  $b('breset').addEventListener('click', () => { Object.assign(B, B0); showB(); redrawB(); });
+  showB(); $b('bylab').textContent = '\u2191 ' + statName(B.y); $b('bxlab').textContent = '\u2192 ' + statName(B.x);
+
   // One search box per chart. It marks players on that chart only and leaves the pins alone.
   const FIND = {};
   const POSN = {D: 'defenders', M: 'midfielders', F: 'forwards'};
@@ -523,13 +608,29 @@ PLACEHOLDER
       else if (!off.length) out.textContent = matches(ROWS, q).some(r => r.Pos === 'G') ? `${names[0]} is a keeper, and keepers aren't charted.` : `${names[0]} didn't play in GW${p.gwFrom}${p.gwTo > p.gwFrom ? '–' + p.gwTo : ''}.`;
       else if (!cfg.pos.includes(off[0].Pos)) out.textContent = `${names[0]} isn't here: this chart only covers ${cfg.pos.map(k => POSN[k]).join(' and ')}.`;
       else if (p.pos && off[0].Pos !== p.pos) out.textContent = `${names[0]} is hidden by the Position filter.`;
+      else if (cfg.why && off[0].Starts >= p.need) out.textContent = `${names[0]}: ${cfg.why()}`;
       else out.textContent = `${names[0]} has ${off[0].Starts} start${off[0].Starts === 1 ? '' : 's'}, below the minimum of ${p.need}.`;
     }
     return new Set(hit.map(d => d.Player));
   }
 
+  // The builder's caption, and its trend line (least squares, clipped to the chart).
+  function note(svg, x, y, xs, ys, mx, my, cfg) {
+    const f2 = d3.format('.2f'), n = xs.length, sxx = d3.sum(xs, v => (v - mx) ** 2), syy = d3.sum(ys, v => (v - my) ** 2), sxy = d3.sum(xs, (v, i) => (v - mx) * (ys[i] - my));
+    let text = `${n} player${n === 1 ? '' : 's'}. Average: ${cfg.xl} ${f2(mx)}, ${cfg.yl} ${f2(my)}.`;
+    if (cfg.trend && n > 2 && sxx > 0 && syy > 0) {
+      const b = sxy / sxx, a = my - b * mx, r2 = sxy * sxy / sxx / syy, [x0, x1] = x.domain(), [y0, y1] = y.domain();
+      const ends = [x0, x1].map(v => { let w = a + b * v; if (b && (w < y0 || w > y1)) { w = Math.max(y0, Math.min(y1, w)); v = (w - a) / b; } return [v, w]; });
+      svg.append('line').attr('class', 'trend').attr('x1', x(ends[0][0])).attr('y1', y(ends[0][1])).attr('x2', x(ends[1][0])).attr('y2', y(ends[1][1]));
+      text += ` Trend line: ${cfg.xl} explains ${Math.round(100 * r2)}% of the differences in ${cfg.yl} (R\u00b2 ${f2(r2)}).`;
+    }
+    $b('bnote').textContent = text;
+  }
+
   function drawChart(el, cfg, id) {
-    const rows = pool(cfg.pos);
+    let rows = pool(cfg.pos);
+    if (rows && cfg.rows) rows = cfg.rows(rows);
+    if (id === 'build') $b('bnote').textContent = '';
     const found = findOn(id, cfg, rows), hit = d => !!found && found.has(d.Player);
     const st = dash.data('players').status;
     el.replaceChildren();
@@ -540,7 +641,7 @@ PLACEHOLDER
       el.append(p); return;
     }
     if (!rows.length) { const p = document.createElement('p'); p.textContent = 'No players match these filters.'; el.append(p); return; }
-    const W = Math.max(280, el.clientWidth), H = Math.round(Math.min(520, Math.max(320, W * 0.68)));
+    const W = Math.max(280, el.clientWidth), H = Math.round(Math.min(cfg.maxH || 520, Math.max(320, W * 0.68)));
     const m = {t: 10, r: 14, b: 26, l: 40};
     const xs = rows.map(r => r[cfg.x]), ys = rows.map(r => r[cfg.y]);
     const xExt = d3.extent(xs), yExt = d3.extent(ys);
@@ -554,8 +655,10 @@ PLACEHOLDER
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(nt));
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6));
     const mx = d3.mean(xs), my = d3.mean(ys);
-    svg.append('line').attr('class', 'avg').attr('x1', x(mx)).attr('x2', x(mx)).attr('y1', m.t).attr('y2', H - m.b);
-    if (cfg.zeroY && y.domain()[0] < 0 && y.domain()[1] > 0) svg.append('line').attr('class', 'avg').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0));
+    if (cfg.trend !== undefined) note(svg, x, y, xs, ys, mx, my, cfg);
+    if (!cfg.noAvg) svg.append('line').attr('class', 'avg').attr('x1', x(mx)).attr('x2', x(mx)).attr('y1', m.t).attr('y2', H - m.b);
+    if (cfg.noAvg) ;
+    else if (cfg.zeroY && y.domain()[0] < 0 && y.domain()[1] > 0) svg.append('line').attr('class', 'avg').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0));
     else svg.append('line').attr('class', 'avg').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(my)).attr('y2', y(my));
     if (cfg.diag) { const top = Math.min(x.domain()[1], y.domain()[1]); svg.append('line').attr('class', 'avg').style('stroke-dasharray', '1 3').attr('x1', x(0)).attr('y1', y(0)).attr('x2', x(top)).attr('y2', y(top)); }
 
@@ -599,7 +702,7 @@ PLACEHOLDER
     });
     // While searching, name the players found (up to 12) and the pins, and drop the rest so the spot stands out.
     const hits = rows.filter(hit).slice(0, 12);
-    const cand = hits.concat(rows.filter(r => !hit(r) && isPinned(r.Player, pins)), hits.length ? [] : ranked.filter(r => !marked(r)).slice(0, k));
+    const cand = hits.concat(rows.filter(r => !hit(r) && isPinned(r.Player, pins)), hits.length || cfg.names === 'pins' ? [] : ranked.filter(r => !marked(r)).slice(0, cfg.names === 'all' ? 400 : cfg.maxH ? k * 1.8 : k));
     const placed = [];
     const lg = svg.append('g');
     const short = n => { const p = n.split(' '); return p.length > 1 ? p.slice(1).join(' ') : n; };
