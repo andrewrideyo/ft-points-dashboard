@@ -40,7 +40,7 @@ COEF = {"D": (4.983, 0.707, 1.223, -3.032), "M": (-0.469, 0.993, 1.574, -1.247),
 # was fitted on ours, so market goals are brought to the same scale before the points are worked out.
 CAUTION = 1.08
 CLUBS = {"Arsenal": "ARS", "Aston Villa": "AVL", "Brighton": "BHA", "Bournemouth": "BOU", "Brentford": "BRE", "Chelsea": "CHE", "Coventry": "COV", "Crystal Palace": "CRY",
-         "Everton": "EVE", "Fulham": "FUL", "Hull": "HUL", "Ipswich": "IPS", "Leeds": "LEE", "Liverpool": "LIV", "Man City": "MCI", "Manchester City": "MCI", "Man Utd": "MUN",
+         "Everton": "EVE", "Fulham": "FUL", "Hull": "HUL", "Ipswich": "IPS", "Leeds": "LEE", "Liverpool": "LIV", "Man City": "MCI", "Manchester City": "MCI", "Man Utd": "MUN", "Man United": "MUN",
          "Manchester U": "MUN", "Newcastle": "NEW", "Nott": "NFO", "Sunderland": "SUN", "Spurs": "TOT", "Tottenham": "TOT"}
 
 
@@ -112,6 +112,8 @@ def lineups(path, squads):
     text = Path(path).read_text(encoding="utf-8"); xi, gw = set(), None
     for m in re.finditer(r"([^\n]+?) predicted lineup, Gameweek (\d+)\n(.*?)(?=\n[^\n]+ predicted lineup, Gameweek|\Z)", text, re.S):
         club = next((v for k, v in CLUBS.items() if m[1].strip().startswith(k)), None); gw = int(m[2])
+        if club is None:   # never guess: a club we can't place would take its players off the page
+            sys.exit(f"Don't know the club name {m[1].strip()!r} on the lineups page. Add it to CLUBS. Nothing was saved.")
         for line in re.findall(r"^(?:Defence|Midfield|Attack): (.+)$", m[3], re.M):
             for name in line.split(","):
                 hit = expected_data.match(name.strip(), squads.get(club, {})) or next(
@@ -164,6 +166,8 @@ def main():
                 if (gw, team) in scaled: x, z = avg + (x - avg) / CAUTION, avg + (z - avg) / CAUTION
                 a, b, c, d = COEF[q]; lift = c * (x - avg) + d * (z - avg)
                 out.append(dict(gw=gw, player=p, team=team, pos=q, opp=opp, venue=ha, form=round(f, 1), match=round(lift, 2), proj=round(a + b * f + c * x + d * z, 1), xi=("yes" if (team, p) in xi else "no") if gw == xi_gw else ""))
+    shown = {r["player"] for r in out}; gone = [p for p in players if p not in shown]
+    if gone: sys.exit(f"{len(gone)} players would be missing, such as {gone[:5]}. Nothing was saved.")
     save("forecast_matches.csv", list(games[0]), games); save("forecast_players.csv", list(out[0]), out)
     print(f"GW{last + 1}-{last + AHEAD}: {len(games)} matches, {len(players)} players, {used} matches on market goals" + (f", {len(xi)} predicted starters for GW{xi_gw}, {sum(p in players for _, p in xi)} with enough history" if xi else ""))
 

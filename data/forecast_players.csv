@@ -254,6 +254,11 @@ gw,player,team,pos,opp,venue,form,match,proj,xi
 21,Granit Xhaka,SUN,M,CHE,A,7.8,-0.93,6.8,
 22,Granit Xhaka,SUN,M,COV,H,7.8,0.92,8.7,
 23,Granit Xhaka,SUN,M,TOT,A,7.8,-0.7,7.1,
+19,Luke Shaw,MUN,D,BHA,A,7.8,-1.61,6.2,yes
+20,Luke Shaw,MUN,D,NEW,H,7.8,1.21,9.0,
+21,Luke Shaw,MUN,D,AVL,A,7.8,-0.69,7.1,
+22,Luke Shaw,MUN,D,LIV,H,7.8,-0.12,7.7,
+23,Luke Shaw,MUN,D,BRE,A,7.8,-0.63,7.2,
 19,Nathan Collins,BRE,D,CRY,H,8.4,1.84,10.1,no
 20,Nathan Collins,BRE,D,ARS,A,8.4,-2.24,6.0,
 21,Nathan Collins,BRE,D,BHA,H,8.4,-0.64,7.6,
@@ -294,6 +299,11 @@ gw,player,team,pos,opp,venue,form,match,proj,xi
 21,James McAtee,NFO,M,MCI,A,7.6,-1.22,6.3,
 22,James McAtee,NFO,M,BOU,H,7.6,0.14,7.7,
 23,James McAtee,NFO,M,CHE,A,7.6,-0.53,7.0,
+19,Harry Maguire,MUN,D,BHA,A,8.9,-1.61,7.0,yes
+20,Harry Maguire,MUN,D,NEW,H,8.9,1.21,9.8,
+21,Harry Maguire,MUN,D,AVL,A,8.9,-0.69,7.9,
+22,Harry Maguire,MUN,D,LIV,H,8.9,-0.12,8.5,
+23,Harry Maguire,MUN,D,BRE,A,8.9,-0.63,8.0,
 19,Noah Sadiki,SUN,M,HUL,H,6.4,0.56,7.0,yes
 20,Noah Sadiki,SUN,M,LIV,H,6.4,-0.48,5.9,
 21,Noah Sadiki,SUN,M,CHE,A,6.4,-0.93,5.5,
@@ -334,6 +344,11 @@ gw,player,team,pos,opp,venue,form,match,proj,xi
 21,Regan Slater,HUL,M,ARS,H,7.5,-1.31,6.1,
 22,Regan Slater,HUL,M,IPS,A,7.5,-0.3,7.2,
 23,Regan Slater,HUL,M,CRY,H,7.5,0.04,7.5,
+19,Bruno Fernandes,MUN,M,BHA,A,16.6,-0.87,15.7,yes
+20,Bruno Fernandes,MUN,M,NEW,H,16.6,0.95,17.5,
+21,Bruno Fernandes,MUN,M,AVL,A,16.6,-0.23,16.3,
+22,Bruno Fernandes,MUN,M,LIV,H,16.6,0.18,16.7,
+23,Bruno Fernandes,MUN,M,BRE,A,16.6,-0.12,16.4,
 19,Lewie Coyle,HUL,D,SUN,A,6.0,-0.44,6.1,yes
 20,Lewie Coyle,HUL,D,NFO,A,6.0,-1.64,4.9,
 21,Lewie Coyle,HUL,D,ARS,H,6.0,-1.63,4.9,
@@ -359,6 +374,11 @@ gw,player,team,pos,opp,venue,form,match,proj,xi
 21,Lewis Dunk,BHA,D,BRE,A,8.4,0.13,8.4,
 22,Lewis Dunk,BHA,D,MCI,H,8.4,0.05,8.3,
 23,Lewis Dunk,BHA,D,NEW,A,8.4,0.69,8.9,
+19,Marcus Rashford,MUN,F,BHA,A,11.2,-1.19,9.0,yes
+20,Marcus Rashford,MUN,F,NEW,H,11.2,1.77,11.9,
+21,Marcus Rashford,MUN,F,AVL,A,11.2,-0.08,10.1,
+22,Marcus Rashford,MUN,F,LIV,H,11.2,0.62,10.8,
+23,Marcus Rashford,MUN,F,BRE,A,11.2,0.18,10.3,
 19,Sasa Lukic,IPS,M,ARS,A,6.0,-2.92,3.1,no
 20,Sasa Lukic,IPS,M,COV,H,6.0,0.3,6.3,
 21,Sasa Lukic,IPS,M,BOU,A,6.0,-1.77,4.2,
@@ -454,6 +474,11 @@ gw,player,team,pos,opp,venue,form,match,proj,xi
 21,Alexander Isak,LIV,F,CRY,H,8.9,3.22,12.0,
 22,Alexander Isak,LIV,F,MUN,A,8.9,0.22,9.0,
 23,Alexander Isak,LIV,F,EVE,H,8.9,2.18,10.9,
+19,Bryan Mbeumo,MUN,F,BHA,A,9.3,-1.19,7.7,yes
+20,Bryan Mbeumo,MUN,F,NEW,H,9.3,1.77,10.7,
+21,Bryan Mbeumo,MUN,F,AVL,A,9.3,-0.08,8.9,
+22,Bryan Mbeumo,MUN,F,LIV,H,9.3,0.62,9.6,
+23,Bryan Mbeumo,MUN,F,BRE,A,9.3,0.18,9.1,
 19,Dango Ouattara,BRE,M,CRY,H,10.4,1.31,11.7,yes
 20,Dango Ouattara,BRE,M,ARS,A,10.4,-1.35,9.0,
 21,Dango Ouattara,BRE,M,BHA,H,10.4,-0.21,10.1,
@@ -514,6 +539,11 @@ gw,player,team,pos,opp,venue,form,match,proj,xi
 21,Daichi Kamada,CRY,M,LIV,A,7.3,-1.58,5.7,
 22,Daichi Kamada,CRY,M,TOT,H,7.3,-0.23,7.0,
 23,Daichi Kamada,CRY,M,HUL,A,7.3,-0.13,7.1,
+19,Noussair Mazraoui,MUN,D,BHA,A,8.0,-1.61,6.4,yes
+20,Noussair Mazraoui,MUN,D,NEW,H,8.0,1.21,9.2,
+21,Noussair Mazraoui,MUN,D,AVL,A,8.0,-0.69,7.3,
+22,Noussair Mazraoui,MUN,D,LIV,H,8.0,-0.12,7.9,
+23,Noussair Mazraoui,MUN,D,BRE,A,8.0,-0.63,7.4,
 19,Igor Jesus,NFO,F,FUL,H,8.0,0.94,9.0,yes
 20,Igor Jesus,NFO,F,HUL,H,8.0,1.74,9.8,
 21,Igor Jesus,NFO,F,MCI,A,8.0,-2.0,6.1,
@@ -734,6 +764,11 @@ gw,player,team,pos,opp,venue,form,match,proj,xi
 21,Frank Onyeka,COV,M,EVE,H,5.6,-0.3,5.3,
 22,Frank Onyeka,COV,M,SUN,A,5.6,-0.97,4.6,
 23,Frank Onyeka,COV,M,LEE,H,5.6,-0.82,4.7,
+19,Diogo Dalot,MUN,D,BHA,A,8.4,-1.61,6.6,yes
+20,Diogo Dalot,MUN,D,NEW,H,8.4,1.21,9.4,
+21,Diogo Dalot,MUN,D,AVL,A,8.4,-0.69,7.5,
+22,Diogo Dalot,MUN,D,LIV,H,8.4,-0.12,8.1,
+23,Diogo Dalot,MUN,D,BRE,A,8.4,-0.63,7.6,
 19,Rodrigo Bentancur,TOT,M,MCI,A,6.9,-1.1,5.8,no
 20,Rodrigo Bentancur,TOT,M,FUL,A,6.9,-0.09,6.8,
 21,Rodrigo Bentancur,TOT,M,LEE,H,6.9,0.05,6.9,
@@ -1054,6 +1089,11 @@ gw,player,team,pos,opp,venue,form,match,proj,xi
 21,Kevin,FUL,F,NEW,A,7.7,-0.88,7.0,
 22,Kevin,FUL,F,AVL,H,7.7,0.02,7.9,
 23,Kevin,FUL,F,BOU,A,7.7,-1.64,6.3,
+19,Kobbie Mainoo,MUN,M,BHA,A,7.7,-0.87,6.8,yes
+20,Kobbie Mainoo,MUN,M,NEW,H,7.7,0.95,8.6,
+21,Kobbie Mainoo,MUN,M,AVL,A,7.7,-0.23,7.4,
+22,Kobbie Mainoo,MUN,M,LIV,H,7.7,0.18,7.8,
+23,Kobbie Mainoo,MUN,M,BRE,A,7.7,-0.12,7.5,
 19,Gustavo Hamer,COV,M,LIV,A,7.7,-2.47,5.2,yes
 20,Gustavo Hamer,COV,M,IPS,A,7.7,-0.34,7.3,
 21,Gustavo Hamer,COV,M,EVE,H,7.7,-0.3,7.4,
@@ -1089,6 +1129,11 @@ gw,player,team,pos,opp,venue,form,match,proj,xi
 21,Aaron Hickey,BRE,D,BHA,H,6.4,-0.64,6.2,
 22,Aaron Hickey,BRE,D,EVE,A,6.4,-0.21,6.6,
 23,Aaron Hickey,BRE,D,MUN,H,6.4,-0.07,6.8,
+19,Youri Tielemans,MUN,M,BHA,A,8.0,-0.87,7.1,yes
+20,Youri Tielemans,MUN,M,NEW,H,8.0,0.95,8.9,
+21,Youri Tielemans,MUN,M,AVL,A,8.0,-0.23,7.7,
+22,Youri Tielemans,MUN,M,LIV,H,8.0,0.18,8.1,
+23,Youri Tielemans,MUN,M,BRE,A,8.0,-0.12,7.8,
 19,Habib Diarra,SUN,M,HUL,H,6.7,0.56,7.3,no
 20,Habib Diarra,SUN,M,LIV,H,6.7,-0.48,6.2,
 21,Habib Diarra,SUN,M,CHE,A,6.7,-0.93,5.8,
@@ -1199,6 +1244,11 @@ gw,player,team,pos,opp,venue,form,match,proj,xi
 21,Milan van Ewijk,COV,D,EVE,H,6.2,-0.34,6.3,
 22,Milan van Ewijk,COV,D,SUN,A,6.2,-1.29,5.4,
 23,Milan van Ewijk,COV,D,LEE,H,6.2,-1.16,5.5,
+19,Patrick Dorgu,MUN,D,BHA,A,9.5,-1.61,7.4,yes
+20,Patrick Dorgu,MUN,D,NEW,H,9.5,1.21,10.3,
+21,Patrick Dorgu,MUN,D,AVL,A,9.5,-0.69,8.4,
+22,Patrick Dorgu,MUN,D,LIV,H,9.5,-0.12,8.9,
+23,Patrick Dorgu,MUN,D,BRE,A,9.5,-0.63,8.4,
 19,Conor Gallagher,TOT,M,MCI,A,6.3,-1.1,5.1,no
 20,Conor Gallagher,TOT,M,FUL,A,6.3,-0.09,6.1,
 21,Conor Gallagher,TOT,M,LEE,H,6.3,0.05,6.3,
