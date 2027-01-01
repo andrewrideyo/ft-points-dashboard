@@ -108,15 +108,15 @@ PLAYERS_CSV
   <header>
     <h1 class="fsl-title">Match forecast</h1>
     <p class="fsl-lede" id="lede"></p>
-    <p class="fsl-sub">How long each side should lead, be level or trail, and how many points that kind of match has been worth to a player over his own form.</p>
+    <p class="fsl-sub">How long each side should lead, be level or trail, and how many points that kind of match is worth to a player over his own form.</p>
   </header>
 
   <section class="fsl-card" id="match-card">
     <h2>Who should be in control</h2>
-    <p class="fsl-why">Expected share of the match in each game state, from both teams' xG so far and home advantage.</p>
+    <p class="fsl-why">Expected goals, clean sheet chance, and share of the match in each game state. <span id="src"></span></p>
     <div class="fsl-controls"><label>Gameweek<select class="dash-select gw"></select></label></div>
     <div class="fsl-legend"><span><i class="fsl-sw" style="background:#0a8f4f"></i>Home side leading</span><span><i class="fsl-sw" style="background:#66717c"></i>Level</span><span><i class="fsl-sw" style="background:#c9400a"></i>Away side leading</span></div>
-    <div class="gk-wrap"><table class="gk-table"><thead><tr><th class="l">Home</th><th>xG</th><th>Clean<br>sheet</th><th class="l">Share of the match</th><th>Clean<br>sheet</th><th>xG</th><th class="l">Away</th></tr></thead><tbody id="matches"></tbody></table></div>
+    <div class="gk-wrap"><table class="gk-table"><thead><tr><th class="l">Home</th><th>Goals</th><th>Clean<br>sheet</th><th class="l">Share of the match</th><th>Clean<br>sheet</th><th>Goals</th><th class="l">Away</th></tr></thead><tbody id="matches"></tbody></table></div>
   </section>
 
   <section class="fsl-card" id="player-card">
@@ -142,7 +142,7 @@ PLAYERS_CSV
 
   <section class="fsl-card" id="test-card">
     <h2>Does it work?</h2>
-    <p>Yes for the match, no for the player's own game-state record. Tested on 10,597 starts in 2025/26 and 2026/27, using only what was known before each gameweek:</p>
+    <p>Yes for the match, no for the player's own game-state record. Tested on 10,597 starts in 2025/26 and 2026/27, using only what was known before each gameweek. These tests used our own goal ratings. Betting-market goals are newer here and haven't been tested yet, though we'd expect them to do at least as well:</p>
     <div class="gk-wrap"><table class="gk-table" style="max-width:620px"><thead><tr><th class="l">Forecast effect of the match</th><th>Starts</th><th>Forecast</th><th>What happened</th></tr></thead><tbody>
       <tr><td class="l">Very hard (worse than −1.5)</td><td>762</td><td>−2.0</td><td>−2.1</td></tr>
       <tr><td class="l">Hard (−1.5 to −0.5)</td><td>2,717</td><td>−0.9</td><td>−0.9</td></tr>
@@ -160,11 +160,11 @@ PLAYERS_CSV
 
   <details class="fsl-notes"><summary>How these numbers are worked out</summary><ul>
     <li>Team ratings are xG for and against in every match since August 2024, adjusted for home and away. A match counts half as much after 16 gameweeks, and every team is pulled part of the way to average.</li>
-    <li>Two teams' ratings give the goals each should score. Playing those out minute by minute gives the time each side leads, is level or trails, and the chance of a clean sheet.</li>
+    <li>For the next gameweek, when they are available, goals and clean sheets come from sharp betting markets (@robtfpl / Solio). Markets know about injuries and likely lineups, which our ratings don't. For every other match, two teams' ratings give the goals each should score. Playing those out minute by minute gives the time each side leads, is level or trails, and the chance of a clean sheet.</li>
     <li>Form halves in weight every 12 gameweeks, includes earlier seasons, and is pulled part of the way to the average for the position, more so for players with few starts. Players with fewer than about two recent starts are left out.</li>
     <li>Projection = form and the two goal forecasts, weighted separately for defenders, midfielders and forwards to fit past results. It pulls extreme form towards the middle, so it is not exactly form plus match.</li>
-    <li>It doesn't know about injuries, set-piece changes, rotation or a new manager, and uses no betting odds.</li>
-    <li>xG: MarkStats, and Sofascore for 2024/25. Points: The Draft Society scouting app, default Fantrax scoring. Predicted starters: The Draft Society predicted lineups. Fixtures: openfootball.</li>
+    <li>It doesn't know about injuries, set-piece changes, rotation or a new manager beyond what the market goals already reflect.</li>
+    <li>xG: MarkStats, and Sofascore for 2024/25. Points: The Draft Society scouting app, default Fantrax scoring. Predicted starters: The Draft Society predicted lineups. Market goals: @robtfpl, Solio Analytics. Fixtures: openfootball.</li>
   </ul></details>
 </div>
 <script>
@@ -173,7 +173,7 @@ PLAYERS_CSV
   const num = (rows, ks) => (rows.forEach(r => ks.forEach(k => { r[k] = +r[k]; })), rows), $ = id => document.getElementById(id), f = d3.format;
   const M = num(read('matches'), ['gw', 'home_xg', 'away_xg', 'home_lead', 'level', 'away_lead', 'home_cs', 'away_cs']), P = num(read('players'), ['gw', 'form', 'match', 'proj']);
   const GWS = Array.from(new Set(M.map(r => r.gw))).sort(d3.ascending), sgn = v => (v > 0.049 ? '+' : v < -0.049 ? '\u2212' : '') + f('.1f')(Math.abs(v)), tone = v => v >= 0.5 ? 'up' : v <= -0.5 ? 'down' : null, pct = v => Math.round(v * 100) + '%';
-  let gw = GWS[0], sort = 'proj', dir = -1, tds = null;
+  let gw = GWS[0], show = 'xi', sort = 'proj', dir = -1, tds = null;
   const plain = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ø/g, 'o').replace(/-/g, ' ').replace(/[^a-z ]/g, '').trim();
   const CODE = {BRF: 'BRE', NOT: 'NFO'};
 
@@ -187,6 +187,11 @@ PLAYERS_CSV
       .selectAll('i').data(r => [[r.home_lead, '#0a8f4f'], [r.level, '#66717c'], [r.away_lead, '#c9400a']]).join('i').style('width', d => d[0] * 100 + '%').style('background', d => d[1]).text(d => pct(d[0]));
     td(null, r => pct(r.away_cs)); td(null, r => f('.2f')(r.away_xg)); td('l big', r => r.away);
   }
+  function source() {
+    const m = M.filter(r => r.gw === gw), odds = m.filter(r => r.source);
+    const when = odds.length ? d3.timeFormat('%-d %B')(d3.timeParse('%Y-%m-%d')(odds[0].source_date)) : '';
+    $('src').textContent = odds.length ? `GW${gw} goals and clean sheets come from sharp betting markets on ${when}, via ${odds[0].source}${odds.length < m.length ? `, for ${odds.length} of ${m.length} matches` : ''}. Later gameweeks use our own ratings.` : `GW${gw} uses our own ratings: both teams' xG so far and home advantage.`;
+  }
   function tdsFor(r) {
     if (!tds || r.gw !== GWS[0]) return null;
     const club = tds.get(r.team); if (!club) return null;
@@ -195,8 +200,8 @@ PLAYERS_CSV
     return hit.length === 1 ? club.get(hit[0]) : null;
   }
   function players() {
-    const has = !!tds && gw === GWS[0], known = P.some(r => r.gw === gw && r.xi), want = $('who').value === 'xi' && known, q = plain($('find').value);
-    $('who').options[0].disabled = !known; if (!known) $('who').value = '';
+    const has = !!tds && gw === GWS[0], known = P.some(r => r.gw === gw && r.xi), want = show === 'xi' && known, q = plain($('find').value);
+    $('who').options[0].disabled = !known; $('who').value = want ? 'xi' : '';
     const COLS = [['player', 'Player', 'l'], ['opp', 'Fixture', 'l'], ['proj', 'Projection'], ['form', 'Form'], ['match', 'Match'], ...(has ? [['tds', 'TDS<br>projection'], ['gap', 'Ours minus<br>TDS']] : [])];
     if (!COLS.some(c => c[0] === sort)) { sort = 'proj'; dir = -1; }
     d3.select('#heads').selectAll('th').data(COLS).join('th').attr('class', c => c[2] || null).attr('aria-sort', c => c[0] === sort ? (dir < 0 ? 'descending' : 'ascending') : null).html('').append('button').attr('type', 'button').html(c => c[1]).on('click', (e, c) => { if (sort === c[0]) dir *= -1; else { sort = c[0]; dir = c[2] ? 1 : -1; } players(); });
@@ -220,8 +225,8 @@ PLAYERS_CSV
     tr.append('td').attr('class', 'l big').text(r => r.team); tr.append('td').append('span').attr('class', r => tone(r.avg)).text(r => sgn(r.avg));
     GWS.forEach(g => tr.append('td').attr('class', 'cell').style('background', r => r.g.get(g) ? col(r.g.get(g).match) : null).each(function (r) { const x = r.g.get(g), c = d3.select(this); if (!x) return c.text('\u2014'); c.append('span').text((x.venue === 'H' ? '' : '@') + x.opp); c.append('small').text(sgn(x.match)); }));
   }
-  function draw() { matches(); players(); runs(); }
-  ['pos', 'who'].forEach(id => $(id).addEventListener('change', players)); $('find').addEventListener('input', players); $('runpos').addEventListener('change', runs);
+  function draw() { source(); matches(); players(); runs(); }
+  $('pos').addEventListener('change', players); $('who').addEventListener('change', () => { show = $('who').value; players(); }); $('find').addEventListener('input', players); $('runpos').addEventListener('change', runs);
   function useTds(text, name) {
     const rows = d3.csvParse(text.replace(/^\ufeff/, '')), cols = rows.columns, key = re => cols.find(c => re.test(c)), p = key(/^player|^name/i), v = key(/proj.?f.?pts/i), t = key(/^team/i);
     if (!p || !v || !t) { $('tdsnote').textContent = 'That file needs Player, Team and ProjFPts columns. Download it from the weekly projections page.'; return; }

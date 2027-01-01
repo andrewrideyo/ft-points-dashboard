@@ -11,6 +11,8 @@ How it works
   2. Those goal rates, minute by minute, give the time each side should lead, be level or trail.
   3. A player's form is his points per start (halving every 12 gameweeks, pulled towards the
      average for his position). Form and the two goal expectations give his projection.
+  4. Where data/market_goals.csv has a match (goals and clean sheets from betting markets, typed in
+     by hand), its goals replace step 1's. Ours are kept in the our_ columns, to compare later.
 COEF was fitted on every start from 2024/25 GW13 to 2026/27 GW18. Refit it between seasons.
 
 What is not in here: a player's own leading/level/trailing record. It was tested on 10,597
@@ -34,6 +36,9 @@ CODES = expected_data.CODES
 AHEAD = 5
 # FPts per start = a + b * form + c * own expected goals + d * opponent's
 COEF = {"D": (4.983, 0.707, 1.223, -3.032), "M": (-0.469, 0.993, 1.574, -1.247), "F": (-0.625, 0.634, 3.588, -1.095)}
+# Our goal numbers run a little cautious: each extra goal we forecast has meant 1.08 real ones. COEF
+# was fitted on ours, so market goals are brought to the same scale before the points are worked out.
+CAUTION = 1.08
 CLUBS = {"Arsenal": "ARS", "Aston Villa": "AVL", "Brighton": "BHA", "Bournemouth": "BOU", "Brentford": "BRE", "Chelsea": "CHE", "Coventry": "COV", "Crystal Palace": "CRY",
          "Everton": "EVE", "Fulham": "FUL", "Hull": "HUL", "Ipswich": "IPS", "Leeds": "LEE", "Liverpool": "LIV", "Man City": "MCI", "Manchester City": "MCI", "Man Utd": "MUN",
          "Manchester U": "MUN", "Newcastle": "NEW", "Nott": "NFO", "Sunderland": "SUN", "Spurs": "TOT", "Tottenham": "TOT"}
@@ -115,6 +120,18 @@ def lineups(path, squads):
     return xi, gw
 
 
+def market():
+    """{(gw, home, away): row} from data/market_goals.csv, checked for typing slips."""
+    path = DATA / "market_goals.csv"; out = {}
+    for r in expected_data.read(path) if path.exists() else []:
+        for k in ("home_goals", "away_goals", "home_cs", "away_cs"): r[k] = float(r[k])
+        for side, other in (("home", "away"), ("away", "home")):
+            if abs(r[side + "_cs"] / 100 - math.exp(-r[other + "_goals"])) > 0.06:
+                print(f"CHECK market_goals.csv GW{r['gw']} {r[side]}: {r[side + '_cs']:.0f}% clean sheet doesn't fit {r[other + '_goals']} goals against")
+        out[int(r["gw"]), r["home"], r["away"]] = r
+    return out
+
+
 def save(name, fields, rows):
     with open(DATA / name, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fields, lineterminator="\n"); w.writeheader(); w.writerows(rows)
@@ -128,22 +145,27 @@ def main():
     for p, (team, *_) in players.items(): squads[team][p] = 1; squads["*"][p] = 1
     xi, xi_gw = lineups(sys.argv[1], squads) if len(sys.argv) > 1 else (set(), None)
     club = {p: c for c, p in xi if p in players}   # a January move shows in the lineups first
-    games, out, fixtures = [], [], defaultdict(list)
+    games, out, fixtures, odds, used = [], [], defaultdict(list), market(), 0
     for f in expected_data.read(DATA / f"fixtures_{SEASONS[-1]}.csv"):
         gw = int(f["GW"])
         if not last < gw <= last + AHEAD: continue
-        h, a = f["Home"], f["Away"]; x, z = rate(h, a, 1), rate(a, h, 0); s = shares(x, z)
-        games.append(dict(gw=gw, date=f["Date"], home=h, away=a, home_xg=round(x, 2), away_xg=round(z, 2), home_lead=round(s[0], 3), level=round(s[1], 3), away_lead=round(s[2], 3), home_cs=round(math.exp(-z), 3), away_cs=round(math.exp(-x), 3)))
+        h, a = f["Home"], f["Away"]; ours = rate(h, a, 1), rate(a, h, 0); m = odds.get((gw, h, a)); used += bool(m)
+        x, z = (m["home_goals"], m["away_goals"]) if m else ours; s = shares(x, z)
+        cs = (m["home_cs"] / 100, m["away_cs"] / 100) if m else (math.exp(-z), math.exp(-x))
+        games.append(dict(gw=gw, date=f["Date"], home=h, away=a, home_xg=round(x, 2), away_xg=round(z, 2), home_lead=round(s[0], 3), level=round(s[1], 3), away_lead=round(s[2], 3), home_cs=round(cs[0], 3), away_cs=round(cs[1], 3),
+                          our_home_xg=round(ours[0], 2), our_away_xg=round(ours[1], 2), source=m["source"] if m else "", source_date=m["date"] if m else ""))
         fixtures[gw, h].append((a, "H", x, z)); fixtures[gw, a].append((h, "A", z, x))
-    avg = sum(g["home_xg"] + g["away_xg"] for g in games) / (2 * len(games))
+    scaled = {(g["gw"], g["home"]) for g in games if g["source"]} | {(g["gw"], g["away"]) for g in games if g["source"]}
+    avg = sum(g["our_home_xg"] + g["our_away_xg"] for g in games) / (2 * len(games))
     for p, (team, q, f) in players.items():
         team = club.get(p, team)
         for gw in range(last + 1, last + AHEAD + 1):
             for opp, ha, x, z in fixtures.get((gw, team), []):
+                if (gw, team) in scaled: x, z = avg + (x - avg) / CAUTION, avg + (z - avg) / CAUTION
                 a, b, c, d = COEF[q]; lift = c * (x - avg) + d * (z - avg)
                 out.append(dict(gw=gw, player=p, team=team, pos=q, opp=opp, venue=ha, form=round(f, 1), match=round(lift, 2), proj=round(a + b * f + c * x + d * z, 1), xi=("yes" if (team, p) in xi else "no") if gw == xi_gw else ""))
     save("forecast_matches.csv", list(games[0]), games); save("forecast_players.csv", list(out[0]), out)
-    print(f"GW{last + 1}-{last + AHEAD}: {len(games)} matches, {len(players)} players" + (f", {len(xi)} predicted starters for GW{xi_gw}, {sum(p in players for _, p in xi)} with enough history" if xi else ""))
+    print(f"GW{last + 1}-{last + AHEAD}: {len(games)} matches, {len(players)} players, {used} matches on market goals" + (f", {len(xi)} predicted starters for GW{xi_gw}, {sum(p in players for _, p in xi)} with enough history" if xi else ""))
 
 
 if __name__ == "__main__":
