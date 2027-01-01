@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Match forecast</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+:root { --color-fg:#101418; --color-fg-muted:#5b6672; --color-bg:#ffffff; --color-panel:#f2f4f5; --color-border-line:#e1e5e8;
+  --color-ok:#1a7f37; --color-bad:#c62828; --cds-chart-axis:#9aa3ab; --cds-chart-grid:#eceff1; --cds-chart-reference:#8a939b;
+  --cds-text-secondary:#5b6672; --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:16px; --cds-gap-lg:24px; --cds-gap-xl:40px; }
+html, body { margin:0; background:var(--color-bg); color:var(--color-fg); }
+body { padding: 24px clamp(14px, 3vw, 32px) 48px; }
+.mm { max-width: 1240px; margin: 0 auto; }
+.dash-select { font: inherit; font-size: 15px; color: var(--color-fg); background-color: var(--color-bg); border: 1px solid var(--color-fg-muted); border-radius: 3px; padding: 8px 10px; min-height: 42px; }
+:root { --font-anthropic-serif: Georgia, 'Times New Roman', serif; --cds-font-size-caption:13px; --cds-font-size-body:15px; --cds-font-size-heading:18px; --cds-font-size-title:30px;
+  --cds-font-weight-medium:600; --cds-pad-lg:18px; --cds-radius:6px; --cds-surface-popover:#ffffff; --cds-border:#d5dade; --cds-shadow-popover:0 4px 14px rgba(0,0,0,.12); }
+body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+</style>
+</head>
+<body>
+<script type="text/csv" id="data-matches">
+MATCHES_CSV
+</script>
+<script type="text/csv" id="data-players">
+PLAYERS_CSV
+</script>
+<div class="mm">
+<style>
+.fsl{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.fsl-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.fsl-lede{margin:0;color:var(--color-fg)}
+.fsl-sub{margin:0;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.fsl-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:flex-end}
+.fsl-controls label{display:flex;flex-direction:column;gap:var(--cds-gap-xs);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fsl-gw{display:flex;flex-direction:column;gap:var(--cds-gap-xs);font-size:var(--cds-font-size-body);color:var(--color-fg);width:260px;max-width:100%;font-variant-numeric:tabular-nums}
+.fsl-range{position:relative;height:42px;cursor:pointer;touch-action:pan-y}
+.fsl-range::before,.fsl-fill{content:"";position:absolute;top:18px;height:6px;border-radius:3px;pointer-events:none}
+.fsl-range::before{left:0;right:0;background:var(--cds-border)}
+.fsl-fill{background:var(--color-ok)}
+.fsl-range input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
+.fsl-range input::-webkit-slider-runnable-track{background:none;border:0}
+.fsl-range input::-moz-range-track{background:none;border:0}
+.fsl-range input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--color-ok);box-sizing:border-box;cursor:grab}
+.fsl-range input::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--color-ok);box-sizing:border-box;cursor:grab}
+.fsl-range input:focus-visible{outline:none}
+.fsl-range input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(26,127,55,.35)}
+.fsl-range input:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px rgba(26,127,55,.35)}
+.fsl-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0}
+.fsl-card h2{margin:0;font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)}
+.fsl-card p{margin:0}
+.fsl-why{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.fsl-axis{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
+.fsl-chart{position:relative;min-height:340px;width:100%}
+.fsl-chart svg{display:block;width:100%}
+.fsl-chart .tick text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.fsl-chart .domain,.fsl-chart .tick line{stroke:var(--cds-chart-axis)}
+.fsl-chart .grid line{stroke:var(--cds-chart-grid)}
+.fsl-chart .avg{stroke:var(--cds-chart-reference);stroke-dasharray:4 4}
+.fsl-chart .lbl{font-size:11px;fill:var(--color-fg);paint-order:stroke;stroke:var(--color-panel);stroke-width:3px;pointer-events:none}
+.fsl-chart .lbl.pin{font-weight:600}
+.fsl-chart .dot{cursor:pointer}
+.fsl-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);line-height:1.4;max-width:240px;z-index:2}
+.fsl-tip b{font-weight:600}
+.fsl-quads{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--cds-gap-xs) var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0;padding:0;list-style:none}
+.fsl-quads b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.fsl-legend{display:flex;gap:var(--cds-gap-md);flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fsl-sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.fsl-err{color:var(--color-bad)}
+.fsl-notes summary{cursor:pointer}
+.fsl-notes{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fsl-notes ul{margin:var(--cds-gap-sm) 0 0;padding-left:1.2em}
+@media print{.fsl-card{break-inside:avoid}}
+
+.gk-wrap{overflow-x:auto}
+.gk-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
+.gk-table th{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);text-align:right;padding:6px 10px;border-bottom:1px solid var(--cds-border);vertical-align:bottom}
+.gk-table td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.gk-table .l{text-align:left}
+.gk-table .grp th{border-bottom:0;padding-bottom:0;text-align:right;font-weight:400}
+.gk-table .grp .l{text-align:left}
+.gk-table td.big{font-weight:600}
+.gk-table small{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin-left:4px}
+.gk-tag{display:inline-block;font-size:var(--cds-font-size-caption);padding:1px 8px;border-radius:10px;border:1px solid}
+.gk-tag.good{color:var(--color-ok);background:#e8f5ec}
+.gk-tag.poor{color:var(--color-bad);background:#fdecec}
+@media (max-width:600px){
+  .gk-table{font-size:14px} .gk-table th,.gk-table td{padding:7px 6px} .gk-table .first{display:none}
+  .gk-table .l:first-child{position:sticky;left:0;background:var(--color-panel)}
+}
+.fsl-legend svg{vertical-align:-2px;margin-right:4px}
+
+.fc-scroll{overflow:auto;max-height:640px}
+.fc-scroll th{position:sticky;top:0;background:var(--color-panel);z-index:1}
+.gk-table th button{all:unset;cursor:pointer;color:inherit}
+.gk-table th button:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.gk-table th[aria-sort] button{color:var(--color-fg);text-decoration:underline;text-underline-offset:3px}
+.up{color:var(--color-ok);font-weight:600}.down{color:var(--color-bad);font-weight:600}
+.fc-bar{display:flex;width:100%;min-width:190px;height:22px;border-radius:3px;overflow:hidden;font-size:12px;font-weight:600;color:#fff}
+.fc-bar i{display:flex;align-items:center;justify-content:center;font-style:normal;border-right:1px solid var(--color-panel)}
+.fc-bar i:last-child{border:0}
+.fc-run td.cell{text-align:center;min-width:74px}
+.fc-in{font:inherit;font-size:15px;padding:8px 10px;min-height:24px;border:1px solid var(--color-fg-muted);border-radius:3px;width:170px;background:#fff;color:var(--color-fg)}
+.fc-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+</style>
+
+<div class="fsl">
+  <header>
+    <h1 class="fsl-title">Match forecast</h1>
+    <p class="fsl-lede" id="lede"></p>
+    <p class="fsl-sub">How long each side should lead, be level or trail, and how many points that kind of match has been worth to a player over his own form.</p>
+  </header>
+
+  <section class="fsl-card" id="match-card">
+    <h2>Who should be in control</h2>
+    <p class="fsl-why">Expected share of the match in each game state, from both teams' xG so far and home advantage.</p>
+    <div class="fsl-controls"><label>Gameweek<select class="dash-select gw"></select></label></div>
+    <div class="fsl-legend"><span><i class="fsl-sw" style="background:#0a8f4f"></i>Home side leading</span><span><i class="fsl-sw" style="background:#66717c"></i>Level</span><span><i class="fsl-sw" style="background:#c9400a"></i>Away side leading</span></div>
+    <div class="gk-wrap"><table class="gk-table"><thead><tr><th class="l">Home</th><th>xG</th><th>Clean<br>sheet</th><th class="l">Share of the match</th><th>Clean<br>sheet</th><th>xG</th><th class="l">Away</th></tr></thead><tbody id="matches"></tbody></table></div>
+  </section>
+
+  <section class="fsl-card" id="player-card">
+    <h2>Player projections</h2>
+    <p class="fsl-why">Form is a player's points per start, with recent starts counting more. Match is what this fixture adds or takes away. Every projection assumes he starts, so check team news. Injured players can appear when "Predicted starters" is off.</p>
+    <div class="fsl-controls">
+      <label>Gameweek<select class="dash-select gw"></select></label>
+      <label>Position<select class="dash-select" id="pos"><option value="">All outfield</option><option value="D">Defenders</option><option value="M">Midfielders</option><option value="F">Forwards</option></select></label>
+      <label>Show<select class="dash-select" id="who"><option value="xi">Predicted starters</option><option value="">Everyone</option></select></label>
+      <label>Find a player or club<input class="fc-in" id="find" autocomplete="off" placeholder="Name or club"></label>
+      <label>Compare with TDS projections<input class="fc-in" type="file" id="tds" accept=".csv" style="width:230px"></label>
+    </div>
+    <p class="fc-note" id="tdsnote">Optional: choose the CSV downloaded from the weekly projections page. It stays in your browser and isn't uploaded.</p>
+    <div class="gk-wrap fc-scroll"><table class="gk-table"><thead><tr id="heads"></tr></thead><tbody id="players"></tbody></table></div>
+  </section>
+
+  <section class="fsl-card" id="run-card">
+    <h2>Fixture runs</h2>
+    <p class="fsl-why">Points each match should add to or take from a starter's form, and the average over the run. Later weeks use today's ratings, so treat them as a rough guide.</p>
+    <div class="fsl-controls"><label>Position<select class="dash-select" id="runpos"><option value="D">Defenders</option><option value="M">Midfielders</option><option value="F">Forwards</option></select></label></div>
+    <div class="gk-wrap"><table class="gk-table fc-run"><thead><tr id="runheads"></tr></thead><tbody id="run"></tbody></table></div>
+  </section>
+
+  <section class="fsl-card" id="test-card">
+    <h2>Does it work?</h2>
+    <p>Yes for the match, no for the player's own game-state record. Tested on 10,597 starts in 2025/26 and 2026/27, using only what was known before each gameweek:</p>
+    <div class="gk-wrap"><table class="gk-table" style="max-width:620px"><thead><tr><th class="l">Forecast effect of the match</th><th>Starts</th><th>Forecast</th><th>What happened</th></tr></thead><tbody>
+      <tr><td class="l">Very hard (worse than −1.5)</td><td>762</td><td>−2.0</td><td>−2.1</td></tr>
+      <tr><td class="l">Hard (−1.5 to −0.5)</td><td>2,717</td><td>−0.9</td><td>−0.9</td></tr>
+      <tr><td class="l">Neutral</td><td>4,033</td><td>0.0</td><td>+0.2</td></tr>
+      <tr><td class="l">Good (+0.5 to +1.5)</td><td>2,390</td><td>+0.9</td><td>+1.3</td></tr>
+      <tr><td class="l">Very good (better than +1.5)</td><td>695</td><td>+2.0</td><td>+1.9</td></tr>
+    </tbody></table></div>
+    <p class="fsl-why">FPts per start above or below what form alone predicted.</p>
+    <ul class="fsl-quads" style="grid-template-columns:1fr">
+      <li><b>Start or sit:</b> between two players in the same position with near-equal form, the one with a match effect at least 1.5 better scored more 60% of the time.</li>
+      <li><b>It is a tilt, not a prediction of the score:</b> a single start still misses its projection by about 5 points on average, because goals and assists are mostly luck in any one match. Form alone misses by 5.1.</li>
+      <li><b>What didn't work:</b> adjusting each player for how he scores when leading, level or trailing. His overall ghost point rate carries over from one half of his matches to the other (correlation 0.65), but his game-state pattern doesn't (about 0). Even knowing the real game states in advance didn't improve his ghost point projection.</li>
+    </ul>
+  </section>
+
+  <details class="fsl-notes"><summary>How these numbers are worked out</summary><ul>
+    <li>Team ratings are xG for and against in every match since August 2024, adjusted for home and away. A match counts half as much after 16 gameweeks, and every team is pulled part of the way to average.</li>
+    <li>Two teams' ratings give the goals each should score. Playing those out minute by minute gives the time each side leads, is level or trails, and the chance of a clean sheet.</li>
+    <li>Form halves in weight every 12 gameweeks, includes earlier seasons, and is pulled part of the way to the average for the position, more so for players with few starts. Players with fewer than about two recent starts are left out.</li>
+    <li>Projection = form and the two goal forecasts, weighted separately for defenders, midfielders and forwards to fit past results. It pulls extreme form towards the middle, so it is not exactly form plus match.</li>
+    <li>It doesn't know about injuries, set-piece changes, rotation or a new manager, and uses no betting odds.</li>
+    <li>xG: MarkStats, and Sofascore for 2024/25. Points: The Draft Society scouting app, default Fantrax scoring. Predicted starters: The Draft Society predicted lineups. Fixtures: openfootball.</li>
+  </ul></details>
+</div>
+<script>
+(function () {
+  const read = id => d3.csvParse(document.getElementById('data-' + id).textContent.trim());
+  const num = (rows, ks) => (rows.forEach(r => ks.forEach(k => { r[k] = +r[k]; })), rows), $ = id => document.getElementById(id), f = d3.format;
+  const M = num(read('matches'), ['gw', 'home_xg', 'away_xg', 'home_lead', 'level', 'away_lead', 'home_cs', 'away_cs']), P = num(read('players'), ['gw', 'form', 'match', 'proj']);
+  const GWS = Array.from(new Set(M.map(r => r.gw))).sort(d3.ascending), sgn = v => (v > 0.049 ? '+' : v < -0.049 ? '\u2212' : '') + f('.1f')(Math.abs(v)), tone = v => v >= 0.5 ? 'up' : v <= -0.5 ? 'down' : null, pct = v => Math.round(v * 100) + '%';
+  let gw = GWS[0], sort = 'proj', dir = -1, tds = null;
+  const plain = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ø/g, 'o').replace(/-/g, ' ').replace(/[^a-z ]/g, '').trim();
+  const CODE = {BRF: 'BRE', NOT: 'NFO'};
+
+  document.querySelectorAll('select.gw').forEach(s => { d3.select(s).selectAll('option').data(GWS).join('option').attr('value', d => d).text(d => 'GW ' + d + (d === GWS[0] ? ' (next)' : '')); s.onchange = () => { gw = +s.value; document.querySelectorAll('select.gw').forEach(o => { o.value = gw; }); draw(); }; });
+
+  function matches() {
+    const rows = M.filter(r => r.gw === gw).sort((a, b) => Math.abs(b.home_lead - b.away_lead) - Math.abs(a.home_lead - a.away_lead)), tr = d3.select('#matches').selectAll('tr').data(rows).join('tr'); tr.selectAll('*').remove();
+    const td = (cls, t) => tr.append('td').attr('class', cls).text(t);
+    td('l big', r => r.home); td(null, r => f('.2f')(r.home_xg)); td(null, r => pct(r.home_cs));
+    tr.append('td').attr('class', 'l').style('width', '45%').append('div').attr('class', 'fc-bar').attr('role', 'img').attr('aria-label', r => `${r.home} leading ${pct(r.home_lead)}, level ${pct(r.level)}, ${r.away} leading ${pct(r.away_lead)}`)
+      .selectAll('i').data(r => [[r.home_lead, '#0a8f4f'], [r.level, '#66717c'], [r.away_lead, '#c9400a']]).join('i').style('width', d => d[0] * 100 + '%').style('background', d => d[1]).text(d => pct(d[0]));
+    td(null, r => pct(r.away_cs)); td(null, r => f('.2f')(r.away_xg)); td('l big', r => r.away);
+  }
+  function tdsFor(r) {
+    if (!tds || r.gw !== GWS[0]) return null;
+    const club = tds.get(r.team); if (!club) return null;
+    const n = plain(r.player); if (club.has(n)) return club.get(n);
+    const w = n.split(' '), hit = Array.from(club.keys()).filter(k => { const q = k.split(' '); return w.every(x => q.includes(x)) || q.every(x => w.includes(x)) || (q[q.length - 1] === w[w.length - 1] && k[0] === n[0]); });
+    return hit.length === 1 ? club.get(hit[0]) : null;
+  }
+  function players() {
+    const has = !!tds && gw === GWS[0], known = P.some(r => r.gw === gw && r.xi), want = $('who').value === 'xi' && known, q = plain($('find').value);
+    $('who').options[0].disabled = !known; if (!known) $('who').value = '';
+    const COLS = [['player', 'Player', 'l'], ['opp', 'Fixture', 'l'], ['proj', 'Projection'], ['form', 'Form'], ['match', 'Match'], ...(has ? [['tds', 'TDS<br>projection'], ['gap', 'Ours minus<br>TDS']] : [])];
+    if (!COLS.some(c => c[0] === sort)) { sort = 'proj'; dir = -1; }
+    d3.select('#heads').selectAll('th').data(COLS).join('th').attr('class', c => c[2] || null).attr('aria-sort', c => c[0] === sort ? (dir < 0 ? 'descending' : 'ascending') : null).html('').append('button').attr('type', 'button').html(c => c[1]).on('click', (e, c) => { if (sort === c[0]) dir *= -1; else { sort = c[0]; dir = c[2] ? 1 : -1; } players(); });
+    let rows = P.filter(r => r.gw === gw && (!$('pos').value || r.pos === $('pos').value) && (!want || r.xi === 'yes') && (!q || plain(r.player).includes(q) || r.team.toLowerCase().includes(q)));
+    rows.forEach(r => { r.tds = tdsFor(r); r.gap = r.tds === null ? null : r.proj - r.tds; });
+    rows.sort((a, b) => (a[sort] === null) - (b[sort] === null) || dir * d3.ascending(a[sort], b[sort]) || b.proj - a.proj);
+    rows = rows.slice(0, 250);
+    const tr = d3.select('#players').selectAll('tr').data(rows).join('tr'); tr.selectAll('*').remove();
+    tr.append('td').attr('class', 'l').each(function (r) { const c = d3.select(this); c.append('span').text(r.player); c.append('small').text(r.team + ' ' + r.pos); });
+    tr.append('td').attr('class', 'l').text(r => (r.venue === 'H' ? 'v ' : '@ ') + r.opp);
+    tr.append('td').attr('class', 'big').text(r => f('.1f')(r.proj)); tr.append('td').text(r => f('.1f')(r.form)); tr.append('td').append('span').attr('class', r => tone(r.match)).text(r => sgn(r.match));
+    if (has) { tr.append('td').text(r => r.tds === null ? '\u2014' : f('.1f')(r.tds)); tr.append('td').text(r => r.gap === null ? '\u2014' : sgn(r.gap)); }
+    if (!rows.length) d3.select('#players').append('tr').append('td').attr('class', 'l').attr('colspan', COLS.length).text('Nobody matches these filters.');
+  }
+  function runs() {
+    const pos = $('runpos').value, by = d3.rollup(P.filter(r => r.pos === pos), g => g[0], r => r.team, r => r.gw);
+    // A club with no ranked player in this position still has fixtures, but no effect to show.
+    const rows = Array.from(by, ([team, g]) => ({team, g, avg: d3.mean(Array.from(g.values()), r => r.match)})).sort((a, b) => b.avg - a.avg), mx = d3.max(P, r => Math.abs(r.match)), col = d3.scaleLinear([-mx, 0, mx], ['#f3b7a6', '#ffffff', '#9fd8b6']);
+    d3.select('#runheads').selectAll('th').data(['Club', 'Average', ...GWS.map(g => 'GW ' + g)]).join('th').attr('class', (d, i) => i ? null : 'l').style('text-align', (d, i) => i > 1 ? 'center' : null).text(d => d);
+    const tr = d3.select('#run').selectAll('tr').data(rows).join('tr'); tr.selectAll('*').remove();
+    tr.append('td').attr('class', 'l big').text(r => r.team); tr.append('td').append('span').attr('class', r => tone(r.avg)).text(r => sgn(r.avg));
+    GWS.forEach(g => tr.append('td').attr('class', 'cell').style('background', r => r.g.get(g) ? col(r.g.get(g).match) : null).each(function (r) { const x = r.g.get(g), c = d3.select(this); if (!x) return c.text('\u2014'); c.append('span').text((x.venue === 'H' ? '' : '@') + x.opp); c.append('small').text(sgn(x.match)); }));
+  }
+  function draw() { matches(); players(); runs(); }
+  ['pos', 'who'].forEach(id => $(id).addEventListener('change', players)); $('find').addEventListener('input', players); $('runpos').addEventListener('change', runs);
+  function useTds(text, name) {
+    const rows = d3.csvParse(text.replace(/^\ufeff/, '')), cols = rows.columns, key = re => cols.find(c => re.test(c)), p = key(/^player|^name/i), v = key(/proj.?f.?pts/i), t = key(/^team/i);
+    if (!p || !v || !t) { $('tdsnote').textContent = 'That file needs Player, Team and ProjFPts columns. Download it from the weekly projections page.'; return; }
+    tds = d3.rollup(rows, g => new Map(g.map(r => [plain(r[p]), +r[v]])), r => CODE[r[t]] || r[t]);
+    const hit = P.filter(r => r.gw === GWS[0] && tdsFor(r) !== null).length;
+    $('tdsnote').textContent = `Comparing ${hit} players with ${name}. The file stays in your browser. TDS already allows for the opponent, so don't add the match effect on top.`; players();
+  }
+  $('tds').addEventListener('change', e => { const file = e.target.files[0]; if (file) file.text().then(t => useTds(t, file.name)); });
+  const top = d3.greatest(M.filter(r => r.gw === GWS[0]), r => Math.max(r.home_lead, r.away_lead)), side = top.home_lead >= top.away_lead, best = ['D', 'M', 'F'].map(p => d3.greatest(P.filter(r => r.gw === GWS[0] && r.pos === p && r.xi !== 'no'), r => r.proj));
+  const l = d3.select('#lede'); l.append('span').text(`In GW${GWS[0]}, `); l.append('b').text(side ? top.home : top.away); l.append('span').text(` should lead for longest: ${pct(side ? top.home_lead : top.away_lead)} of the match ${side ? 'against' : 'at'} ${side ? top.away : top.home}. Top projections: `);
+  best.forEach((r, i) => { l.append('b').text(r.player); l.append('span').text(` (${r.pos}, ${f('.1f')(r.proj)})` + [', ', ' and ', '.'][i]); });
+  draw(); window.__fc = {useTds, P, M};
+})();
+</script>
+</div>
+</body>
+</html>

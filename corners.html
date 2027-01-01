@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corners</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+:root { --color-fg:#101418; --color-fg-muted:#5b6672; --color-bg:#ffffff; --color-panel:#f2f4f5; --color-border-line:#e1e5e8;
+  --color-ok:#1a7f37; --color-bad:#c62828; --cds-chart-axis:#9aa3ab; --cds-chart-grid:#eceff1; --cds-chart-reference:#8a939b;
+  --cds-text-secondary:#5b6672; --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:16px; --cds-gap-lg:24px; --cds-gap-xl:40px; }
+html, body { margin:0; background:var(--color-bg); color:var(--color-fg); }
+body { padding: 24px clamp(14px, 3vw, 32px) 48px; }
+.mm { max-width: 1240px; margin: 0 auto; }
+.dash-select { font: inherit; font-size: 15px; color: var(--color-fg); background-color: var(--color-bg); border: 1px solid var(--color-fg-muted); border-radius: 3px; padding: 8px 10px; min-height: 42px; }
+:root { --font-anthropic-serif: Georgia, 'Times New Roman', serif; --cds-font-size-caption:13px; --cds-font-size-body:15px; --cds-font-size-heading:18px; --cds-font-size-title:30px;
+  --cds-font-weight-medium:600; --cds-pad-lg:18px; --cds-radius:6px; --cds-surface-popover:#ffffff; --cds-border:#d5dade; --cds-shadow-popover:0 4px 14px rgba(0,0,0,.12); }
+body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+</style>
+</head>
+<body>
+<script type="text/csv" id="data-corners">
+CORNERS_CSV
+</script>
+<script type="text/csv" id="data-shots">
+CORNER_SHOTS_CSV
+</script>
+<script type="text/csv" id="data-second">
+CORNER_SECOND_CSV
+</script>
+<script type="text/csv" id="data-kp">
+KEYPASS_CSV
+</script>
+<div class="mm">
+<style>
+.fsl{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.fsl-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.fsl-lede{margin:0;color:var(--color-fg)}
+.fsl-sub{margin:0;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.fsl-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:flex-end}
+.fsl-controls label{display:flex;flex-direction:column;gap:var(--cds-gap-xs);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fsl-gw{display:flex;flex-direction:column;gap:var(--cds-gap-xs);font-size:var(--cds-font-size-body);color:var(--color-fg);width:260px;max-width:100%;font-variant-numeric:tabular-nums}
+.fsl-range{position:relative;height:42px;cursor:pointer;touch-action:pan-y}
+.fsl-range::before,.fsl-fill{content:"";position:absolute;top:18px;height:6px;border-radius:3px;pointer-events:none}
+.fsl-range::before{left:0;right:0;background:var(--cds-border)}
+.fsl-fill{background:var(--color-ok)}
+.fsl-range input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
+.fsl-range input::-webkit-slider-runnable-track{background:none;border:0}
+.fsl-range input::-moz-range-track{background:none;border:0}
+.fsl-range input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--color-ok);box-sizing:border-box;cursor:grab}
+.fsl-range input::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--color-ok);box-sizing:border-box;cursor:grab}
+.fsl-range input:focus-visible{outline:none}
+.fsl-range input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(26,127,55,.35)}
+.fsl-range input:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px rgba(26,127,55,.35)}
+.fsl-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0}
+.fsl-card h2{margin:0;font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)}
+.fsl-card p{margin:0}
+.fsl-why{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.fsl-axis{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
+.fsl-chart{position:relative;min-height:340px;width:100%}
+.fsl-chart svg{display:block;width:100%}
+.fsl-chart .tick text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.fsl-chart .domain,.fsl-chart .tick line{stroke:var(--cds-chart-axis)}
+.fsl-chart .grid line{stroke:var(--cds-chart-grid)}
+.fsl-chart .avg{stroke:var(--cds-chart-reference);stroke-dasharray:4 4}
+.fsl-chart .lbl{font-size:11px;fill:var(--color-fg);paint-order:stroke;stroke:var(--color-panel);stroke-width:3px;pointer-events:none}
+.fsl-chart .lbl.pin{font-weight:600}
+.fsl-chart .dot{cursor:pointer}
+.fsl-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);line-height:1.4;max-width:240px;z-index:2}
+.fsl-tip b{font-weight:600}
+.fsl-quads{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--cds-gap-xs) var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0;padding:0;list-style:none}
+.fsl-quads b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.fsl-legend{display:flex;gap:var(--cds-gap-md);flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fsl-sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.fsl-err{color:var(--color-bad)}
+.fsl-notes summary{cursor:pointer}
+.fsl-notes{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fsl-notes ul{margin:var(--cds-gap-sm) 0 0;padding-left:1.2em}
+@media print{.fsl-card{break-inside:avoid}}
+
+.gk-wrap{overflow-x:auto}
+.gk-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-body);font-variant-numeric:tabular-nums}
+.gk-table th{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);text-align:right;padding:6px 10px;border-bottom:1px solid var(--cds-border);vertical-align:bottom}
+.gk-table td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.gk-table .l{text-align:left}
+.gk-table .grp th{border-bottom:0;padding-bottom:0;text-align:right;font-weight:400}
+.gk-table .grp .l{text-align:left}
+.gk-table td.big{font-weight:600}
+.gk-table small{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin-left:4px}
+.gk-tag{display:inline-block;font-size:var(--cds-font-size-caption);padding:1px 8px;border-radius:10px;border:1px solid}
+.gk-tag.good{color:var(--color-ok);background:#e8f5ec}
+.gk-tag.poor{color:var(--color-bad);background:#fdecec}
+@media (max-width:600px){
+  .gk-table{font-size:14px} .gk-table th,.gk-table td{padding:7px 6px} .gk-table .first{display:none}
+  .gk-table .l:first-child{position:sticky;left:0;background:var(--color-panel)}
+}
+.fsl-legend svg{vertical-align:-2px;margin-right:4px}
+
+.ck-wrap{overflow:auto;max-height:620px}
+.ck-wrap .gk-table th{position:sticky;top:0;background:var(--color-panel);z-index:1}
+.gk-table th button{all:unset;cursor:pointer;color:inherit}
+.gk-table th button:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.gk-table th[aria-sort] button{color:var(--color-fg);text-decoration:underline;text-underline-offset:3px}
+</style>
+
+<div class="fsl">
+  <header>
+    <h1 class="fsl-title">Corners into key passes, 2026/27</h1>
+    <p class="fsl-lede" id="lede"></p>
+    <p class="fsl-sub">So far, a good rate in one set of matches hasn't predicted the next. Read this as what has happened. To plan ahead, go by who has the job now.</p>
+  </header>
+
+  <section class="fsl-card">
+    <div class="fsl-controls">
+      <div class="fsl-gw" role="group" aria-label="Gameweek range">
+        <span id="gwlabel">GW</span>
+        <div class="fsl-range" id="gwrange"><i class="fsl-fill"></i>
+          <input type="range" id="gwFrom" min="1" step="1" aria-label="Gameweek range, first end">
+          <input type="range" id="gwTo" min="1" step="1" aria-label="Gameweek range, second end">
+        </div>
+      </div>
+      <label>Minimum corners<select class="dash-select" id="min"><option>1</option><option>5</option><option selected>10</option><option>20</option><option>30</option></select></label>
+      <label>Club<select class="dash-select" id="club"><option value="">All clubs</option></select></label>
+    </div>
+  </section>
+
+  <section class="fsl-card" id="funnel">
+    <h2 id="fh"></h2>
+    <p class="fsl-why">Each dot is a taker. The shaded band is where about 80% of takers would land if everyone were exactly average. Colored dots are outside it.</p>
+    <p class="fsl-axis">↑ Corners that became a key pass</p>
+    <div class="fsl-chart" id="chart"></div>
+    <p class="fsl-axis">→ Corners taken</p>
+  </section>
+
+  <section class="fsl-card" id="takers">
+    <h2>Every taker</h2>
+    <p class="fsl-why">Click a heading to sort. A first-ball assist is a corner that was scored straight away. A second-ball assist came after a flick-on, rebound or recycled corner. The last two columns are the latest five gameweeks, whatever the slider says.</p>
+    <div class="gk-wrap ck-wrap"><table class="gk-table"><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+
+  <section class="fsl-card" id="clubs">
+    <h2>By club, including second balls</h2>
+    <p class="fsl-why" id="clubline"></p>
+    <div class="gk-wrap"><table class="gk-table"><thead><tr><th class="l">Club</th><th>Corners</th><th>Key<br>passes</th><th>Corner<br>KP%</th><th>Short %</th><th>Shots from<br>corners</th><th>Shots per<br>100 corners</th><th>Corner xG</th><th>Goals</th><th>First-ball<br>assists</th></tr></thead><tbody id="clubrows"></tbody></table></div>
+  </section>
+
+  <details class="fsl-notes"><summary>How it's counted</summary><ul>
+    <li>A corner is any pass Sofascore starts at the corner flag. It counts as a key pass when that first ball leads straight to a shot. A short corner that is worked back and crossed counts as no key pass, even if the cross creates a chance, so teams that go short are marked down.</li>
+    <li>Short means the first pass travelled under 20 metres. That cut-off is ours, not Opta's.</li>
+    <li>Shot xG is Sofascore's, from the shot nearest to where the corner landed. Goals are shots Sofascore tags as coming from a corner.</li>
+    <li>A second-ball assist is a corner goal no first ball set up, where the official assist went to a corner taker. When there is no official assist, it goes to a taker Fantrax gave one more assist than the official data does. Treat those as very likely, not certain.</li>
+    <li>FPts from corners = the key passes plus the assists, first and second ball.</li>
+    <li>Corners: Sofascore. Fantrax assists, positions and season key passes: The Draft Society scouting app.</li>
+  </ul></details>
+</div>
+<script>
+(function () {
+  const read = id => d3.csvParse(document.getElementById('data-' + id).textContent.trim());
+  const num = (rows, ks) => (rows.forEach(r => ks.forEach(k => { r[k] = +r[k]; })), rows);
+  const corners = num(read('corners'), ['gw', 'short', 'kp', 'assist']), shots = num(read('shots'), ['gw', 'shots', 'xg', 'goals']), second = num(read('second'), ['gw']), kps = num(read('kp'), ['gw', 'kp']);
+  const $ = id => document.getElementById(id), LAST = d3.max(shots, r => r.gw), f = d3.format, pct = (a, b) => b ? 100 * a / b : 0;
+  const assistPts = p => p === 'D' || p === 'G' ? 7 : 6;
+  let sort = 'n', dir = -1;
+  const ends = [$('gwFrom'), $('gwTo')]; ends.forEach((el, i) => { el.max = LAST; el.value = i ? LAST : 1; });
+  d3.select('#club').selectAll('option.c').data(Array.from(new Set(shots.map(r => r.club))).sort()).join('option').attr('class', 'c').attr('value', d => d).text(d => d);
+
+  function takers(a, b) {
+    const inR = r => r.gw >= a && r.gw <= b, sec = d3.rollup(second.filter(inR), g => g.length, r => r.player), season = d3.rollup(kps.filter(inR), g => d3.sum(g, r => r.kp), r => r.player), l5 = d3.group(corners.filter(r => r.gw > LAST - 5), r => r.player);
+    return Array.from(d3.group(corners.filter(inR), r => r.player), ([player, g]) => {
+      const n = g.length, kp = d3.sum(g, r => r.kp), L = g.filter(r => r.side === 'L'), R = g.filter(r => r.side === 'R'), first = d3.sum(g, r => r.assist), sb = sec.get(player) || 0, last = d3.greatest(g, r => r.gw), all = season.get(player) || 0, five = l5.get(player) || [];
+      const pts = 2 * kp + (first + sb) * assistPts(last.pos);
+      return {player, club: last.club, pos: last.pos, n, kp, rate: pct(kp, n), ast: first + sb, first, sb, kl: d3.sum(L, r => r.kp), l: L.length, kr: d3.sum(R, r => r.kp), r: R.length, short: pct(d3.sum(g, r => r.short), n), xg: d3.sum(g, r => +r.xg), pts, ppc: pts / n, share: all ? Math.min(100, pct(kp, all)) : null, n5: five.length, k5: d3.sum(five, r => r.kp)};
+    });
+  }
+  const COLS = [['player', 'Player', 'l'], ['club', 'Club', 'l'], ['pos', 'Pos', 'l'], ['n', 'Corners', 'd'], ['kp', 'Key<br>passes', 'd'], ['rate', 'Corner<br>KP%', '.1f'], ['ast', 'Assists', 'd'], ['first', 'First<br>ball', 'd'], ['sb', 'Second<br>ball', 'd'], ['kl', 'KP from<br>left', 'd'], ['l', 'Left<br>corners', 'd'], ['kr', 'KP from<br>right', 'd'], ['r', 'Right<br>corners', 'd'], ['short', 'Short %', '.1f'], ['xg', 'xG of shots<br>created', '.2f'], ['pts', 'FPts from<br>corners', 'd'], ['ppc', 'FPts per<br>corner', '.2f'], ['share', '% of his KP<br>from corners', '.1f'], ['n5', `Corners<br>GW${Math.max(1, LAST - 4)}–${LAST}`, 'd'], ['k5', `KP<br>GW${Math.max(1, LAST - 4)}–${LAST}`, 'd']];
+  d3.select('#heads').selectAll('th').data(COLS).join('th').attr('class', c => c[2] === 'l' ? 'l' : null).append('button').attr('type', 'button').html(c => c[1]).on('click', (e, c) => { if (sort === c[0]) dir *= -1; else { sort = c[0]; dir = c[2] === 'l' ? 1 : -1; } draw(); });
+
+  function table(rows) {
+    d3.selectAll('#heads th').attr('aria-sort', c => c[0] === sort ? (dir < 0 ? 'descending' : 'ascending') : null);
+    rows = rows.slice().sort((a, b) => dir * d3.ascending(a[sort], b[sort]) || b.n - a.n);
+    const tr = d3.select('#rows').selectAll('tr').data(rows).join('tr'); tr.selectAll('*').remove();
+    COLS.forEach(([k, , fmt]) => tr.append('td').attr('class', fmt === 'l' ? 'l' : k === sort ? 'big' : null).text(d => fmt === 'l' ? d[k] : d[k] === null ? '—' : f(fmt)(d[k])));
+  }
+  function clubs(a, b) {
+    const inR = r => r.gw >= a && r.gw <= b, C = d3.group(corners.filter(inR), r => r.club);
+    const rows = Array.from(d3.group(shots.filter(inR), r => r.club), ([club, g]) => { const c = C.get(club) || [], n = c.length, kp = d3.sum(c, r => r.kp), s = d3.sum(g, r => r.shots); return [club, n, kp, pct(kp, n), pct(d3.sum(c, r => r.short), n), s, pct(s, n), d3.sum(g, r => r.xg), d3.sum(g, r => r.goals), d3.sum(c, r => r.assist)]; }).sort((p, q) => q[3] - p[3]);
+    const F = [null, 'd', 'd', '.1f', '.1f', 'd', '.1f', '.2f', 'd', 'd'];
+    d3.select('#clubrows').selectAll('tr').data(rows).join('tr').selectAll('td').data(d => d).join('td').attr('class', (d, i) => i ? null : 'l').text((d, i) => i ? f(F[i])(d) : d);
+    const first = d3.sum(rows, r => r[9]), sb = second.filter(inR).length;
+    $('clubline').textContent = `Takers were credited with an assist on ${first + sb} of ${d3.sum(rows, r => r[8])} goals from corners: ${first} from the first ball and ${sb} from second balls. Shots here include second balls.`;
+  }
+  function chart(rows, p0) {
+    const el = $('chart'); el.replaceChildren();
+    if (!rows.length) { el.textContent = 'No takers match these filters.'; return; }
+    const W = el.clientWidth, H = W < 560 ? 380 : 460, m = {t: 14, r: 16, b: 28, l: 44}, mn = d3.min(rows, r => r.n), mx = d3.max(rows, r => r.n);
+    const x = d3.scaleLinear([Math.max(0, mn - 2), mx + 4], [m.l, W - m.r]), y = d3.scaleLinear([0, Math.max(40, d3.max(rows, r => r.rate) + 3)], [H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Corners taken against the share that became key passes, with the league average and the range luck alone would give');
+    svg.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+    const xs = d3.range(Math.max(1, mn - 2), mx + 4.5, .5);
+    svg.append('path').datum(xs).attr('d', d3.area().x(x).y0(n => y(Math.max(0, 100 * p0 - band(n, p0)))).y1(n => Math.max(m.t, y(100 * p0 + band(n, p0))))).style('fill', '#9aa3ab').style('opacity', .22);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 560 ? 5 : 8).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(t => t + '%').tickSizeOuter(0));
+    svg.append('line').attr('class', 'avg').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(100 * p0)).attr('y2', y(100 * p0));
+    const isOut = r => Math.abs(r.rate - 100 * p0) > band(r.n, p0), COLOR = '#6a4ce2';
+    const dots = svg.append('g').selectAll('circle').data(rows.slice().sort((a, b) => isOut(a) - isOut(b))).join('circle').attr('cx', r => x(r.n)).attr('cy', r => y(r.rate)).attr('r', 5).style('fill', r => isOut(r) ? COLOR : '#9aa3ab').style('stroke', 'var(--color-panel)').style('stroke-width', 1.5);
+    const boxes = [{x0: W - m.r - 92, x1: W - m.r, y0: y(100 * p0) - 18, y1: y(100 * p0)}];
+    svg.append('text').attr('class', 'lbl').attr('x', W - m.r).attr('y', y(100 * p0) - 6).attr('text-anchor', 'end').text('League average');
+    const at = r => rows.filter(q => q.n === r.n && q.kp === r.kp), last = r => /^(Bruno|Enzo|Mateus) Fern/.test(r.player) ? r.player : / (De|Le|Mac) \S+$/.test(r.player) ? r.player.split(' ').slice(-2).join(' ') : r.player.split(' ').pop();
+    const big = d3.quantile(rows.map(r => r.n).sort(d3.ascending), .8);
+    rows.filter(r => (isOut(r) || r.n >= big) && at(r)[0] === r).sort((a, b) => isOut(b) - isOut(a) || b.n - a.n).forEach(r => {
+      const text = at(r).map(last).join(', '), w = text.length * 6 + 2;
+      for (const [dx, dy] of [[9, 4], [-9 - w, 4], [-w / 2, -10], [-w / 2, 19]]) {
+        const b = {x0: x(r.n) + dx, x1: x(r.n) + dx + w, y0: y(r.rate) + dy - 11, y1: y(r.rate) + dy + 3};
+        if (b.x1 > W - 2 || b.x0 < m.l || b.y1 > H - m.b || b.y0 < 0 || boxes.some(q => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0) || rows.some(q => (q.n !== r.n || q.kp !== r.kp) && x(q.n) + 5 > b.x0 && x(q.n) - 5 < b.x1 && y(q.rate) + 5 > b.y0 && y(q.rate) - 5 < b.y1)) continue;
+        boxes.push(b); svg.append('text').attr('class', 'lbl' + (isOut(r) ? ' pin' : '')).attr('x', b.x0).attr('y', b.y1 - 3).text(text); break;
+      }
+    });
+    const tip = d3.select(el).append('div').attr('class', 'fsl-tip').property('hidden', true);
+    svg.on('pointermove pointerdown', e => {
+      const [px, py] = d3.pointer(e, svg.node()), r = d3.least(rows, q => Math.hypot(x(q.n) - px, y(q.rate) - py));
+      if (!r || Math.hypot(x(r.n) - px, y(r.rate) - py) > 28) { tip.property('hidden', true); dots.attr('r', 5); return; }
+      dots.attr('r', q => q === r ? 7 : 5); tip.property('hidden', false).text('');
+      tip.append('b').text(at(r).map(q => `${q.player} (${q.club})`).join(', '));
+      tip.append('div').text(`${r.kp} key passes from ${r.n} corners, ${f('.1f')(r.rate)}%`); tip.append('div').text(`${f('.1f')(r.short)}% short, ${r.ast} assists`);
+      const w = tip.node().offsetWidth, h = tip.node().offsetHeight;
+      tip.style('left', Math.max(0, Math.min(W - w, x(r.n) + 12)) + 'px').style('top', (y(r.rate) - h - 10 < 0 ? y(r.rate) + 12 : y(r.rate) - h - 10) + 'px');
+    }).on('pointerleave', () => { tip.property('hidden', true); dots.attr('r', 5); });
+  }
+  const band = (n, p) => 128.16 * Math.sqrt(p * (1 - p) / n);
+  function draw() {
+    const [a, b] = ends.map(e => +e.value).sort((p, q) => p - q), span = Math.max(1, LAST - 1), at = v => `11px + (100% - 22px) * ${(v - 1) / span}`, fill = document.querySelector('.fsl-fill');
+    fill.style.left = `calc(${at(a)})`; fill.style.right = `calc(100% - (${at(b)}))`; $('gwlabel').textContent = a === b ? `GW ${a}` : `GW ${a} – ${b}`;
+    const all = takers(a, b), n = d3.sum(all, r => r.n), kp = d3.sum(all, r => r.kp), p0 = kp / n, min = +$('min').value, club = $('club').value;
+    const shown = all.filter(r => r.n >= min && (!club || r.club === club)), big = all.filter(r => r.n >= min), out = big.filter(r => Math.abs(r.rate - 100 * p0) > band(r.n, p0)).length;
+    const l = d3.select('#lede').text(a === b ? `In GW${a}, takers turned ` : `Over GW${a} to GW${b}, takers turned `);
+    l.append('b').text(f(',')(kp)); l.append('span').text(' of '); l.append('b').text(f(',')(n)); l.append('span').text(' corners straight into a key pass, or '); l.append('b').text(f('.1f')(100 * p0) + '%'); l.append('span').text('. That rate is the corner KP%.');
+    $('fh').textContent = big.length ? `${big.length - out} of ${big.length} takers sit inside the luck band` : 'No takers with that many corners';
+    table(shown); clubs(a, b); chart(shown, p0);
+  }
+  ends.forEach(e => e.addEventListener('input', draw)); ['min', 'club'].forEach(id => $(id).addEventListener('change', draw));
+  $('gwrange').addEventListener('click', ev => {
+    if (ends.includes(ev.target)) return;
+    const q = ev.currentTarget.getBoundingClientRect(), v = Math.max(1, Math.min(LAST, Math.round(1 + (ev.clientX - q.left - 11) / (q.width - 22) * (LAST - 1))));
+    (Math.abs(+ends[0].value - v) <= Math.abs(+ends[1].value - v) ? ends[0] : ends[1]).value = v; draw();
+  });
+  let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; draw(); } });
+  draw(); window.__ck = {takers};
+})();
+</script>
+</div>
+</body>
+</html>

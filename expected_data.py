@@ -72,7 +72,7 @@ def build(apps, shot_file, gw_file):
             teams = team_of.get((gw, r["Player"]), [])
             who, team = (r["Player"], teams[0]) if len(teams) == 1 else (None, None)
         if who:
-            xa.append({"gw": gw, "player": who, "team": team, "xa": r["xA"]})
+            xa.append({"gw": gw, "player": who, "team": team, "xa": r["xA"], "xg": r.get("xG", "")})
     return shots, xa
 
 
